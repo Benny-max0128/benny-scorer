@@ -324,7 +324,7 @@ body.app main{padding-top:6px}
 <main id="main"><p class="note">載入中…</p></main>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="modal"></div>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -688,7 +688,7 @@ function rescueSet(src){const {games,logs,teams}=src;const out=[];const cloud=ne
   return out}
 function vRescue(){const items=rescueSet(scanLocal());
   return `<h2>資料救援</h2><p class="note">這裡會列出「這台裝置上有、但雲端沒有」的比賽紀錄。按「上傳到雲端」就會存進 Google 試算表；也可以下載備份檔保存。</p>
-  <div class="row"><button data-act="nav" data-v="live">← 回比賽列表</button><label class="filebtn">📂 匯入備份檔（擁有者用）<input type="file" id="bkfile" accept=".json,application/json" hidden></label></div>
+  <div class="row"><button data-act="nav" data-v="live">← 回比賽列表</button><label class="filebtn">📂 匯入備份檔（擁有者用）<input type="file" id="bkfile" accept=".json,application/json" hidden></label><button data-act="demo">🏀 載入示範比賽（練習用）</button></div>
   ${items.length?`<ul class="glist">${items.map(it=>`<li><span class="g"><b>${esc(it.g.H.name)} ${it.h} : ${it.a} ${esc(it.g.A.name)}</b><br><span class="note">${esc(it.g.date)}・${it.evN} 筆紀錄${it.inCloud?`・雲端缺少 ${it.missing} 筆`:'・雲端沒有這場'}${it.rebuilt?'・比賽設定已遺失，已用紀錄重建（隊名或背號可能需要修正）':''}</span></span>
    <button class="pri" data-act="rup" data-g="${esc(it.gid)}">上傳到雲端</button><button data-act="rdl" data-g="${esc(it.gid)}">下載備份檔</button></li>`).join('')}</ul>`:'<p class="warnline">這台裝置上沒有找到需要救援的比賽。請用「當天記錄的那台裝置、同一個瀏覽器或 App」打開記錄台再來這裡看。</p>'}`}
 async function uploadRescue(src,gids){let ok=0,fail=0;const items=rescueSet(src).filter(it=>!gids||gids.includes(it.gid));
@@ -777,6 +777,12 @@ const A={
  pteam:d=>{S.pteam=d.t;S.player=null;render()},
  ncx:()=>{const g=cur();ask(g.noclock?'改成使用計時器？之後的上場時間才會開始計算。':'這場改成不計時？上場時間和最後 2 分鐘的規則將不再計算。',()=>{stopClock();g.noclock=!g.noclock;saveGame(g);render()})},
  pdf:d=>makePdf(d.g),
+ demo:()=>ask('載入一場示範比賽到雲端？會新增兩支「示範」球隊和一場完整四節的比賽，大家都看得到。之後可以在比賽列表和球隊名單刪除。',async()=>{
+   if(S.mode!=='db'){toast('目前沒有連上雲端，請連網後再試',1);return}
+   try{const d=await (await fetch('demo.json?v='+Date.now(),{cache:'no-store'})).json();if(!d||d.app!=='班尼宇宙記錄台')throw 0;
+     const r=await uploadRescue({games:d.games||{},logs:d.logs||{},teams:d.teams||{}});const gid=Object.keys(d.games||{})[0];
+     toast(r.fail?'有部分資料沒存進去，請再按一次':r.ok?'示範比賽已載入 ✓':'示範比賽已經在雲端了',!!r.fail);
+     if(gid&&S.games.some(g=>g.id===gid))A.box({g:gid});else render()}catch(e){toast('載入失敗，請稍後再試',1)}}),
  rup:async d=>{if(S.mode!=='db'){toast('目前沒有連上雲端，請連網後再試',1);return}const r=await uploadRescue(scanLocal(),[d.g]);
    toast(r.ok&&!r.fail?'已上傳到雲端 ✓':'上傳失敗：請確認網路或記錄密碼後再試',!(r.ok&&!r.fail))},
  rdl:d=>{const src=scanLocal();const it=rescueSet(src).find(x=>x.gid===d.g);if(!it)return;
