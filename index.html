@@ -1030,6 +1030,15 @@ function applyDocs(docs){let ch=false;
       if(m&&id.endsWith('__'+DEV)){const h=new Set((c.ev||[]).map(e=>e.id));S.logs[id]={...c,ev:[...(c.ev||[]),...(m.ev||[]).filter(e=>!h.has(e.id))],del:[...new Set([...(c.del||[]),...(m.del||[])])]}}
       else S.logs[id]=c}}
   if(ch)VER++;return ch}
+/* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
+   (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
+const APPV='2026121102';
+function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
+  const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
+  if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(v))}).catch(()=>{})}
+setTimeout(checkUpdate,1500);setInterval(checkUpdate,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function poll(){clearTimeout(POLL);let ok=false;
   try{const r=await fetch(API+(API.includes('?')?'&':'?')+'op=list&since='+Math.max(0,SINCE-20000)+'&t='+Date.now());const j=await r.json();
     if(!j||!j.ok)throw 0;S.pinOn=!!j.pin;const first=S.mode==='loading';const ch=applyDocs(j.docs||[]);SINCE=j.now;ok=true;S.net=true;
