@@ -206,6 +206,7 @@ body.app .lgpill{display:none}
 .lgc.add{border:2px dashed color-mix(in srgb,#a8780f 50%,#fff);border-top-width:2px;align-items:center;justify-content:center;color:#7d5a08;font-weight:700;font-size:18px;cursor:pointer;background:color-mix(in srgb,#a8780f 4%,#fff)}
 .livebox{border:2px solid var(--warn);border-radius:12px;padding:10px 14px;margin:10px 0 16px;background:color-mix(in srgb,var(--warn) 6%,#fff)}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{flex-direction:row;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:15px;background:#fff}.chk input{width:20px;height:20px;min-height:0}
+.padh.q5{flex-wrap:wrap;gap:6px}.padh.q5 .hint{flex:1 1 100%}.padh.q5 .row{flex-wrap:wrap}
 th.sth{cursor:pointer;-webkit-user-select:none;user-select:none}th.sth:hover{color:var(--fc)}th .sorti{color:var(--fc);font-weight:700}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0 20px}
 .lead{border:1px solid var(--line);border-top:5px solid var(--lc);border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.06);overflow:hidden}
@@ -337,7 +338,7 @@ body.app main{padding-top:6px}
 <main id="main"><p class="note">載入中…</p></main>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="modal"></div>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -460,12 +461,17 @@ function tick(){const n=performance.now(),d=(n-C.ts)/1000;C.ts=n;C.left=Math.max
   if(C.left<=0||(C.shot<=0&&!shotOff())){const which=C.left<=0?'#clk':'#shot';stopClock();const el=$(which);if(el){el.classList.remove('zero');void el.offsetWidth;el.classList.add('zero')}
     toast(C.left<=0?qname(cur()?.q||1)+' 時間到':'24 秒進攻時限到',1)}
   drawClock()}
-function startClock(){const g=cur();if(!g||g.status==='final'||C.run||C.left<=0)return;C.run=true;C.ts=performance.now();C.timer=setInterval(tick,100);drawClock()}
+function startClock(){const g=cur();if(!g||g.status==='final'||C.run||C.left<=0)return;if(S.q5){S.q5=null;S.subm=null;setTimeout(render,0)}C.run=true;C.ts=performance.now();C.timer=setInterval(tick,100);drawClock()}
 function stopClock(){if(!C.run)return;clearInterval(C.timer);C.run=false;const g=cur();if(g){g.left=Math.round(C.left);saveGame(g)}drawClock()}
 function loadClock(g){clearInterval(C.timer);C.run=false;C.left=g.left??qlen(g,g.q);C.shot=24}
 
 /* ---------- events ---------- */
 let LT=0,ARM=0;
+/* free throw with the shooter tapped first: keep the shooter selected for the next shot, say clearly what was recorded,
+   and let go of the shooter once the shots owed by the last foul are all in */
+function ftRec(s,p,k){const cue=S.cue&&S.cue.s===s?{...S.cue}:null;const g=cur();const prev=(evs(g).filter(e=>e.s===s&&e.p===p&&(e.k==='1m'||e.k==='1x')&&e.q===g.q).length);
+  addE({s,p,k});const n=cue?cue.done+1:prev+1;S.ftk=cue?`第 ${n}／${cue.n} 球`:`第 ${n} 球`;
+  if(cue&&n>=cue.n){S.sel=null;S.ftk=null}render()}
 function arm(){clearTimeout(ARM);ARM=setTimeout(()=>{if((S.act||S.sel)&&!S.fmode){S.act=null;S.sel=null;render();toast('超過 10 秒沒有完成，已自動取消選取')}},10000)}
 function addE(o,quiet){const g=cur();if(!g)return null;if(g.status==='final'){toast('這場比賽已結束，請先重新開啟');return null}
   const now=Date.now();if(S.lastE&&S.lastE.k===o.k&&S.lastE.s===o.s&&S.lastE.p===o.p&&now-S.lastAt<700&&!['1m','1x','foul','cfoul','start','sub'].includes(o.k)){return null}
@@ -545,6 +551,10 @@ function subCheck(g,s,LU,sel){const pr=present(g,s);const ps=(g[s].roster||[]).f
   if(after<5&&elig>0)return{ok:false,after,msg:`換完場上只有 ${after} 人。請再點 ${5-after} 位要上場的人。`};
   return{ok:true,after,msg:after<5?`板凳已沒有可上場的球員，場上將是 ${after} 人。`:''}}
 function subView(g,s,LU){const pr=present(g,s);const ps=(g[s].roster||[]).filter(p=>pr.includes(p.id)).sort((a,b)=>(+a.num||0)-(+b.num||0));
+  if(S.q5&&S.q5.s===s){const ids=S.q5.ids;const ok=ps.filter(p=>!pStat(g,p.id).out);const need=Math.min(5,ok.length);const nn=x=>x.map(id=>'#'+((g[s].roster||[]).find(p=>p.id===id)||{}).num).join(' ');
+    return `<div class="subv"><div class="lab" style="margin-top:0"><b>${qname(g.q)}開始・${esc(g[s].name)}</b>：點這節上場的 <b>${need}</b> 人（已選 ${ids.length}/${need}）</div>
+     <div class="chips">${ps.map(p=>{const o=pStat(g,p.id).out;return `<button class="chip${ids.includes(p.id)?' on':''}" data-act="q5p" data-s="${s}" data-p="${esc(p.id)}" ${o?'disabled':''}><b>${esc(p.num)}</b><small>${esc(o?(o.startsWith('5')?'5犯離場':'離場'):p.name+(LU.on[s].has(p.id)?'・上節在場':''))}</small></button>`}).join('')}</div>
+     <div class="row" style="align-items:center"><button class="pri" data-act="q5ok" data-s="${s}" ${ids.length===need?'':'disabled'}>確認上場：${nn(ids)||'—'}</button><button data-act="q5same" data-s="${s}">跟上一節一樣</button><button data-act="q5skip">略過</button></div></div>`}
   const ch=(p,w,on,dis)=>`<button class="chip${on?' on':''}" data-act="${w}" data-s="${s}" data-p="${esc(p.id)}" data-w="${LU.on[s].has(p.id)?'on':'bench'}" ${dis?'disabled':''}><b>${esc(p.num)}</b><small>${esc(dis||p.name)}</small></button>`;
   if(!LU.st[s]){const sel=S.st5[s]||[];const need=Math.min(5,ps.length);return `<div class="subv"><div class="lab" style="margin-top:0">點選先發 <b>${need}</b> 人（已選 ${sel.length}/${need}）</div><div class="chips">${ps.map(p=>ch(p,'s5',sel.includes(p.id),!sel.includes(p.id)&&sel.length>=need?'':'')).join('')}</div>
     <div class="row" style="align-items:center"><button class="pri" data-act="s5ok" data-s="${s}" ${sel.length===need?'':'disabled'}>確認先發</button><span class="note">${sel.length===need?'':`還要選 ${need-sel.length} 人`}</span></div></div>`}
@@ -562,18 +572,19 @@ const okFor=(p,k)=>p==='coach'?k==='foul':p==='team'?(k==='reb'||k==='tov'):true
 function pad(g){if(g.status==='final')return '';
   const LU=lineup(g),GL=gameLines(g);const info=id=>{const l=GL[id]||line();const f=pStat(g,id).fs.length;return `${l.pts}分 ${l.reb}板 ${l.ast}助・${f}犯`};
   const chips=s=>{const pr=present(g,s);const all=(g[s].roster||[]).filter(p=>pr.includes(p.id)).sort((a,b)=>(+a.num||0)-(+b.num||0));
-    const lu=LU.st[s];const ps=lu?all.filter(p=>LU.on[s].has(p.id)):all;const bench=lu?all.filter(p=>!LU.on[s].has(p.id)):[];
-    const sp=S.subm===s?[...(S.st5[s]||[]),...(S.subPick&&S.subPick.s===s?[...S.subPick.out,...S.subPick.in]:[])]:[];
+    const q5=S.q5&&S.q5.s===s;const lu=LU.st[s]&&!q5;const ps=lu?all.filter(p=>LU.on[s].has(p.id)):all;const bench=lu?all.filter(p=>!LU.on[s].has(p.id)):[];
+    const sp=S.q5&&S.q5.s===s?S.q5.ids:S.subm===s?[...(S.st5[s]||[]),...(S.subPick&&S.subPick.s===s?[...S.subPick.out,...S.subPick.in]:[])]:[];
     const one=(id,label,sub,out,inf)=>{const on=(S.sel&&S.sel.s===s&&S.sel.p===id)||sp.includes(id);const dim=S.act&&!okFor(id,S.act);
       return `<button class="chip${on?' on':''}${out?' out':''}${inf?' pl':' ex'}" data-act="pick" data-s="${s}" data-p="${esc(id)}" ${dim?'disabled':''}><b>${esc(label)}</b><small>${esc(sub)}</small>${inf?`<i>${esc(out||inf)}</i>`:''}</button>`};
-    return `<div class="cside" style="--tc:${s==='H'?'var(--home)':'var(--away)'}"><div class="ct"><span class="ctn">${esc(g[s].name)}</span><span class="cbt"><button class="${S.subm===s?'on':''}" data-act="subx" data-s="${s}">${lu?'換人':'設定先發'}</button><button data-act="to" data-s="${s}">暫停</button><button data-act="attx" data-s="${s}" title="出席和新增球員">＋球員</button></span></div><div class="chips">${ps.map(p=>one(p.id,p.num,p.name,pStat(g,p.id).out,info(p.id))).join('')}${one('team','隊','失誤/籃板')}${one('coach','教','教練犯規',cStat(g,s).out)}${lu&&bench.length?`<button class="chip bt2${S.bench[s]?' on2':''}" data-act="bench" data-s="${s}"><b>${S.bench[s]?'▴':'▾'}</b><small>板凳 ${bench.length}</small></button>`:''}</div>
-     ${lu?(S.bench[s]?`<div class="chips bench">${bench.map(p=>one(p.id,p.num,p.name,pStat(g,p.id).out,info(p.id))).join('')}</div>`:''):'<p class="note" style="margin:4px 0 0">還沒設定先發，先顯示全部出席球員</p>'}</div>`};
+    return `<div class="cside" style="--tc:${s==='H'?'var(--home)':'var(--away)'}"><div class="ct"><span class="ctn">${esc(g[s].name)}</span><span class="cbt"><button class="${S.subm===s?'on':''}" data-act="subx" data-s="${s}">${q5?'本節上場':lu?'換人':'設定先發'}</button><button data-act="to" data-s="${s}">暫停</button><button data-act="attx" data-s="${s}" title="出席和新增球員">＋球員</button></span></div><div class="chips">${ps.map(p=>one(p.id,p.num,p.name,pStat(g,p.id).out,info(p.id))).join('')}${one('team','隊','失誤/籃板')}${one('coach','教','教練犯規',cStat(g,s).out)}${lu&&bench.length?`<button class="chip bt2${S.bench[s]?' on2':''}" data-act="bench" data-s="${s}"><b>${S.bench[s]?'▴':'▾'}</b><small>板凳 ${bench.length}</small></button>`:''}</div>
+     ${q5?'<p class="note" style="margin:4px 0 0">點這節上場的 5 人</p>':lu?(S.bench[s]?`<div class="chips bench">${bench.map(p=>one(p.id,p.num,p.name,pStat(g,p.id).out,info(p.id))).join('')}</div>`:''):'<p class="note" style="margin:4px 0 0">還沒設定先發，先顯示全部出席球員</p>'}</div>`};
   const sel=S.sel;const le=S.lastE&&evs(g).some(x=>x.id===S.lastE.id)?S.lastE:null;
   const lastTxt=le?`<span class="last">✓ 剛記錄：<b>${esc(g[le.s].name)} ${esc(le.p?pName(g,le.s,le.p):'')} ${esc(le.k==='foul'||le.k==='cfoul'?code(le):le.k==='start'?'先發':le.k==='sub'?'換人':le.off?'進攻犯規失誤':le.k==='reb'?(le.r==='o'?'進攻籃板':'防守籃板'):KL[le.k]||le.k)}</b></span>`:'';
   const cue=S.cue&&!sel&&!S.act&&!S.subm?`<b style="color:var(--warn)">接下來：${esc(g[S.cue.s].name)} 罰 ${S.cue.n} 球（已記 ${S.cue.done}）</b> → 點罰球的人，再按「罰進／罰沒進」`:'';
-  const hint=S.subm?`<b style="color:var(--gold2)">${LU.st[S.subm]?'換人':'設定先發'}中：${esc(g[S.subm].name)}</b>，可直接點${S.subm==='H'?'左':'右'}邊的球員`:sel?`已選 <b>${esc(g[sel.s].name)} ${esc(pName(g,sel.s,sel.p))}</b> → 點動作`:S.act?`動作 <b>${esc(QA.find(x=>x[0]===S.act)[1])}</b> → 點背號`:cue||lastTxt||'點背號再點動作（順序可以反過來）';
+  const ftNow=sel&&le&&le.s===sel.s&&le.p===sel.p&&(le.k==='1m'||le.k==='1x')&&S.ftk;
+  const hint=S.q5&&S.subm?`<b style="color:var(--fc)">${qname(g.q)}開始：${esc(g[S.subm].name)}</b> 點這節上場的 5 人`:S.subm?`<b style="color:var(--gold2)">${LU.st[S.subm]?'換人':'設定先發'}中：${esc(g[S.subm].name)}</b>，可直接點${S.subm==='H'?'左':'右'}邊的球員`:ftNow?`<span class="last">✓ 已記錄：<b>${esc(g[sel.s].name)} ${esc(pName(g,sel.s,sel.p))} ${le.k==='1m'?'罰進':'罰沒進'}</b>（${esc(S.ftk)}）</span>　下一球直接按「罰進／罰沒進」，罰完點別人或按取消`:sel?`已選 <b>${esc(g[sel.s].name)} ${esc(pName(g,sel.s,sel.p))}</b> → 點動作`:S.act?`動作 <b>${esc(QA.find(x=>x[0]===S.act)[1])}</b> → 點背號`:cue||lastTxt||'點背號再點動作（順序可以反過來）';
   const acts=QA.map(([k,l])=>{const dim=sel&&!okFor(sel.p,k);return `<button class="qa k-${QK[k]}${PTS[k]?' m':''}${S.act===k||(k==='foul'&&S.fmode)?' on':''}" data-act="qa" data-k="${k}" ${dim?'disabled':''}>${l}</button>`}).join('');
-  return `<section class="pad con${S.fmode&&sel?' fm':''}" aria-label="快速記錄"><div id="calert" role="status" aria-live="polite">${alHTML()}</div><div class="padh"><span class="hint">${hint}</span>${sel||S.act||S.fmode?'<button data-act="close">取消</button>':le&&!S.subm?'<button data-act="undo">↶ 撤銷這筆</button>':''}</div>
+  return `<section class="pad con${S.fmode&&sel?' fm':''}" aria-label="快速記錄"><div id="calert" role="status" aria-live="polite">${alHTML()}</div><div class="padh${S.q5&&S.subm?' q5':''}"><span class="hint">${hint}</span>${S.q5&&S.subm?(()=>{const g0=g,s0=S.q5.s;const ok=(g0[s0].roster||[]).filter(p=>present(g0,s0).includes(p.id)&&!pStat(g0,p.id).out).length;const need=Math.min(5,ok);return `<span class="row" style="margin:0;gap:6px"><button class="pri" data-act="q5ok" data-s="${s0}" ${S.q5.ids.length===need?'':'disabled'}>確認（${S.q5.ids.length}/${need}）</button><button data-act="q5same" data-s="${s0}">跟上一節一樣</button><button data-act="q5skip">略過</button></span>`})():sel||S.act||S.fmode?'<button data-act="close">取消</button>':le&&!S.subm?'<button data-act="undo">↶ 撤銷這筆</button>':''}</div>
    <div class="cgrid">${chips('H')}${chips('A')}</div>${S.fmode&&sel?foulPanel(g):`<div class="acts">${acts}</div>`}</section>`}
 function foulPanel(g){const {s,p}=S.sel,coach=p==='coach',F=S.foul;
   const tc=s==='H'?'var(--home)':'var(--away)';const tf=teamFouls(g,s,g.q);const opts=coach?CB:FB;
@@ -852,17 +863,17 @@ const A={
  pinset:()=>askPin(),
  lx:()=>{S.lx=!S.lx;render()},
  ltab:d=>{S.ltab=d.t;render();const l=document.querySelector('.list');if(l)l.scrollTop=0},
- pick:d=>{arm();if(S.subm===d.s&&d.p!=='team'&&d.p!=='coach'){const g=cur(),LU=lineup(g);if(!LU.st[d.s]){A.s5({s:d.s,p:d.p});return}if(pStat(g,d.p).out&&!LU.on[d.s].has(d.p))return;A.sw({s:d.s,p:d.p,w:LU.on[d.s].has(d.p)?'on':'bench'});return}
+ pick:d=>{arm();if(S.q5&&S.subm===d.s){if(d.p!=='team'&&d.p!=='coach')A.q5p(d);return}if(S.subm===d.s&&d.p!=='team'&&d.p!=='coach'){const g=cur(),LU=lineup(g);if(!LU.st[d.s]){A.s5({s:d.s,p:d.p});return}if(pStat(g,d.p).out&&!LU.on[d.s].has(d.p))return;A.sw({s:d.s,p:d.p,w:LU.on[d.s].has(d.p)?'on':'bench'});return}
   if(S.lx){S.lx=false}if(S.act){const k=S.act;S.act=null;if(!okFor(d.p,k)){toast('這個動作不能記在'+(d.p==='coach'?'教練':'全隊')+'身上');render();return}
     if(k==='foul'){S.sel={s:d.s,p:d.p};S.foul={b:d.p==='coach'?'C':'P',ft:0,c:false,off:false};S.fmode=true;render();return}
     addE({s:d.s,p:d.p,k});return}
-  S.sel={s:d.s,p:d.p};S.fmode=false;S.foul={b:d.p==='coach'?'C':'P',ft:0,c:false,off:false};render()},
- qa:d=>{if(!S.sel&&S.lastE&&S.lastE.k===d.k&&Date.now()-S.lastAt<700&&d.k!=='1m'&&d.k!=='1x')return;arm();if(S.subm){S.subm=null;S.subPick=null;S.st5={};S.subWarn=null}const k=d.k;if(!S.sel){S.act=S.act===k?null:k;render();return}
+  S.sel={s:d.s,p:d.p};S.ftk=null;S.fmode=false;S.foul={b:d.p==='coach'?'C':'P',ft:0,c:false,off:false};render()},
+ qa:d=>{if(!S.sel&&S.lastE&&S.lastE.k===d.k&&Date.now()-S.lastAt<700&&d.k!=='1m'&&d.k!=='1x')return;arm();if(S.subm){S.subm=null;S.subPick=null;S.st5={};S.subWarn=null}const k=d.k;S.q5=null;if(!S.sel){S.act=S.act===k?null:k;render();return}
   if(!okFor(S.sel.p,k))return;if(k==='foul'){S.fmode=true;render();return}
-  const {s,p}=S.sel;if(!(k==='1m'||k==='1x'))S.sel=null;addE({s,p,k})},
+  const {s,p}=S.sel;if(!(k==='1m'||k==='1x')){S.sel=null;addE({s,p,k});return}ftRec(s,p,k)},
  foff:()=>{S.foul.off=!S.foul.off;render()},
  close:()=>{S.sel=null;S.act=null;S.fmode=false;render()},
- subx:d=>{S.subWarn=null;S.ltab=d.s;S.scrollSub=S.subm!==d.s;S.subm=S.subm===d.s?null:d.s;S.subPick=null;S.st5={};render()},
+ subx:d=>{S.subWarn=null;S.q5=null;S.ltab=d.s;S.scrollSub=S.subm!==d.s;S.subm=S.subm===d.s?null:d.s;S.subPick=null;S.st5={};render()},
  s5:d=>{const a=S.st5[d.s]||[];S.st5[d.s]=a.includes(d.p)?a.filter(x=>x!==d.p):a.length>=5?a:[...a,d.p];render()},
  s5ok:d=>{const ids=S.st5[d.s]||[];const g0=cur();const need=Math.min(5,present(g0,d.s).length);if(ids.length!==need)return;S.st5={};S.subm=null;addE({s:d.s,k:'start',ids});toast(cur()[d.s].name+' 先發已設定')},
  sw:d=>{S.subWarn=null;let sel=S.subPick;if(!sel||sel.s!==d.s)sel=S.subPick={s:d.s,out:[],in:[]};const key=d.w==='on'?'out':'in';
@@ -878,7 +889,7 @@ const A={
  att:d=>{const g=cur();const pr=present(g,d.s);const i=pr.indexOf(d.p);
   if(i>=0&&evs(g).some(e=>e.p===d.p)){toast('這位球員已有紀錄，不能設為缺席',1);return}
   g[d.s].present=i>=0?pr.filter(x=>x!==d.p):[...pr,d.p];saveGame(g);render()},
- st:d=>{const {s,p}=S.sel;if(!(d.k==='1m'||d.k==='1x'))S.sel=null;addE({s,p,k:d.k})},
+ st:d=>{const {s,p}=S.sel;if(!(d.k==='1m'||d.k==='1x')){S.sel=null;addE({s,p,k:d.k});return}ftRec(s,p,d.k)},
  fb:d=>{S.foul.b=d.b;render()},fft:d=>{S.foul.ft=+d.n;render()},fc:()=>{S.foul.c=!S.foul.c;render()},
  rec:()=>{const {s,p}=S.sel,F=S.foul;S.sel=null;S.fmode=false;const off=F.off&&p!=='coach'&&F.b==='P';
   addE({s,p,k:p==='coach'?'cfoul':'foul',b:F.b,ft:off?0:F.ft,c:F.c},off);if(off)addE({s,p,k:'tov',off:1})},
@@ -887,7 +898,15 @@ const A={
  clk:d=>{const g=cur();if(d.c==='go'){C.run?stopClock():startClock();return}
   if(d.c==='m'||d.c==='p'){C.left=Math.min(qlen(g,g.q),Math.max(0,C.left+(d.c==='p'?1:-1)));if(!C.run){g.left=Math.round(C.left);saveGame(g)}}
   else C.shot=+d.c;drawClock()},
- q:d=>{const g=cur();const n=g.q+(+d.d);if(n<1)return;if(!d.ok){ask(+d.d>0?`確定進入${qname(n)}？${!g.noclock&&C.left>0?'目前這節還剩 '+fmtT(C.left)+'，':''}時鐘會重設。`:`確定回到${qname(n)}？（用於修正）`,()=>A.q({d:d.d,ok:1}));return}stopClock();g.q=n;g.left=qlen(g,n);C.left=g.left;C.shot=24;saveGame(g);S.sel=null;
+ q5p:d=>{const g=cur();if(!S.q5||S.q5.s!==d.s)return;if(pStat(g,d.p).out){toast(pName(g,d.s,d.p)+' 已離場，不能上場',1);return}const ids=S.q5.ids;const ok=(g[d.s].roster||[]).filter(p=>present(g,d.s).includes(p.id)&&!pStat(g,p.id).out).length;
+   S.q5.ids=ids.includes(d.p)?ids.filter(x=>x!==d.p):ids.length>=Math.min(5,ok)?ids:[...ids,d.p];render()},
+ q5ok:d=>{const g=cur();if(!S.q5||S.q5.s!==d.s)return;const on=lineup(g).on[d.s],ids=S.q5.ids;const out=[...on].filter(x=>!ids.includes(x)),inn=ids.filter(x=>!on.has(x));
+   if(out.length||inn.length)addE({s:d.s,k:'sub',out,in:inn},true);toast(`${g[d.s].name} ${qname(g.q)}上場已設定`);A.q5next(d)},
+ q5same:d=>{S.q5&&(S.q5.ids=[]);A.q5next(d)},
+ q5next:d=>{const g=cur(),o=opp(d.s);if(d.s==='H'&&lineup(g).st[o]){S.q5={s:o,ids:[]};S.subm=o;S.ltab=o}else{S.q5=null;S.subm=null}render()},
+ q5skip:()=>{S.q5=null;S.subm=null;render()},
+ q:d=>{const g=cur();const n=g.q+(+d.d);if(n<1)return;if(!d.ok){ask(+d.d>0?`確定進入${qname(n)}？${!g.noclock&&C.left>0?'目前這節還剩 '+fmtT(C.left)+'，':''}時鐘會重設。`:`確定回到${qname(n)}？（用於修正）`,()=>A.q({d:d.d,ok:1}));return}stopClock();const fwd=+d.d>0;g.q=n;g.left=qlen(g,n);C.left=g.left;C.shot=24;saveGame(g);S.sel=null;S.act=null;S.fmode=false;S.subPick=null;S.st5={};
+  {const LU0=lineup(g);const f=['H','A'].find(x=>LU0.st[x]);S.q5=fwd&&f?{s:f,ids:[]}:null;S.subm=S.q5?f:null;if(S.q5)S.ltab=f}
   toast(qname(n)+(n===3&&d.d==='1'?'：下半場暫停重新計算':n>=5?'：團隊犯規沿用第 4 節':''));render()},
  undo:()=>{const g=cur();const list=evs(g);if(!list.length)return;const e=list[list.length-1];removeEv(g,e.id);toast('已復原：'+pName(g,e.s,e.p||'')+' '+(KL[e.k]||code(e)));render()},
  del:d=>{const g=cur();ask('刪除這筆紀錄？',()=>{removeEv(g,d.e);render()})},
