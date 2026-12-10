@@ -219,6 +219,7 @@ body.app .lgpill{display:none}
 @media (min-width:900px){body:not(.app){display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto 1fr}body:not(.app) header{grid-column:1/-1}
  body:not(.app) #side{display:block;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:14px 12px 40px;border-right:1px solid var(--line);background:rgba(255,255,255,.85)}body:not(.app) main{grid-column:2;margin:0;max-width:none;min-width:0}}
 @media (max-width:899px){body.sideopen #side{display:block;position:fixed;z-index:60;top:0;left:0;bottom:0;width:min(330px,86vw);overflow:auto;background:#fff;padding:16px 12px 40px;box-shadow:4px 0 24px rgba(0,0,0,.2)}body.sideopen #sideback{display:block;position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.35)}}
+.plq{flex:1 1 280px;max-width:420px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-size:16px;background:#fff}
 th.sth{cursor:pointer;-webkit-user-select:none;user-select:none}th.sth:hover{color:var(--fc)}th .sorti{color:var(--fc);font-weight:700}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0 20px}
 .lead{border:1px solid var(--line);border-top:5px solid var(--lc);border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.06);overflow:hidden}
@@ -809,9 +810,10 @@ function vPlayers(){if(!S.games.length)return '<h2>球員數據</h2><p class="no
   const all=S.pteam?every.filter(c=>c.tid===S.pteam):every;const sel=all.find(c=>c.id===S.player);
   const tbar=`<div class="seg"><button class="${S.pteam?'':'on'}" data-act="pteam" data-t="">全部球隊</button>${Object.entries(tms).map(([id,n])=>`<button class="${S.pteam===id?'on':''}" data-act="pteam" data-t="${esc(id)}">${esc(n)}</button>`).join('')}</div>`;
   return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'只計算這個聯盟／組別的比賽':'累計所有比賽'}（含進行中）。點選球員看每場表現，點欄位標題可以排序。</p>${tbar}
-  ${sel?detail(sel):leaders(all)}
+  <div class="row" style="margin:6px 0 10px"><input id="pl-q" class="plq" type="search" placeholder="🔍 搜尋球員：名字、背號或球隊" value="${esc(S.plq||'')}" autocomplete="off" aria-label="搜尋球員"><span class="note" id="pl-n"></span></div>
+  <div id="pl-top">${sel?detail(sel):leaders(all)}</div>
   <h3 style="margin:8px 0">全部球員</h3><div class="scroll"><table class="sortable stick1" data-sid="pl"><thead><tr><th class="l">球員</th><th class="l">球隊</th><th>出席</th><th>場均時間</th><th>+/-</th><th>得分</th><th>場均</th><th title="進球/出手">投籃</th><th>投籃%</th><th title="進球/出手">兩分</th><th>兩分%</th><th title="進球/出手">三分</th><th>三分%</th><th title="進球/出手">罰球</th><th>罰球%</th><th>籃板</th><th>進攻</th><th>防守</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th title="場均效率值">效率</th></tr></thead><tbody>
-  ${all.map(c=>`<tr class="click" data-act="pl" data-p="${esc(c.id)}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}/${c.tg}</td><td>${c.gp?fmtM(c.min/c.gp):'—'}</td><td>${c.pm>0?'+':''}${c.pm}</td><td>${c.pts}</td><td><b>${avg(c.pts,c.gp)}</b></td><td>${c.fgm}/${c.fga}</td><td>${pct(c.fgm,c.fga)}</td><td><b>${c.fgm-c.tpm}/${c.fga-c.tpa}</b></td><td>${pct(c.fgm-c.tpm,c.fga-c.tpa)}</td><td>${c.tpm}/${c.tpa}</td><td>${pct(c.tpm,c.tpa)}</td><td>${c.ftm}/${c.fta}</td><td>${pct(c.ftm,c.fta)}</td><td>${c.reb}</td><td>${c.oreb}</td><td>${c.dreb}</td><td>${c.ast}</td><td>${c.stl}</td><td>${c.blk}</td><td>${c.tov}</td><td>${c.pf}</td><td class="eff">${avg(effOf(c),c.gp)}</td></tr>`).join('')}</tbody></table></div>`}
+  ${all.map(c=>`<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}/${c.tg}</td><td>${c.gp?fmtM(c.min/c.gp):'—'}</td><td>${c.pm>0?'+':''}${c.pm}</td><td>${c.pts}</td><td><b>${avg(c.pts,c.gp)}</b></td><td>${c.fgm}/${c.fga}</td><td>${pct(c.fgm,c.fga)}</td><td><b>${c.fgm-c.tpm}/${c.fga-c.tpa}</b></td><td>${pct(c.fgm-c.tpm,c.fga-c.tpa)}</td><td>${c.tpm}/${c.tpa}</td><td>${pct(c.tpm,c.tpa)}</td><td>${c.ftm}/${c.fta}</td><td>${pct(c.ftm,c.fta)}</td><td>${c.reb}</td><td>${c.oreb}</td><td>${c.dreb}</td><td>${c.ast}</td><td>${c.stl}</td><td>${c.blk}</td><td>${c.tov}</td><td>${c.pf}</td><td class="eff">${avg(effOf(c),c.gp)}</td></tr>`).join('')}</tbody></table></div>`}
 const LB=[['pts','得分王','var(--c-make)'],['reb','籃板王','var(--c-reb)'],['ast','助攻王','var(--c-ast)'],['stl','抄截王','var(--c-def)'],['blk','火鍋王（阻攻）','var(--c-tov)'],['eff','效率王','var(--c-eff)']];
 function leaders(all){const q=all.filter(c=>c.gp>0&&c.gp>=Math.ceil(c.tg/2));if(!q.length)return '';
   const card=([k,t,col])=>{const top=q.map(c=>({c,v:(k==='eff'?effOf(c):c[k])/c.gp})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.c.gp-a.c.gp).slice(0,5);
@@ -853,7 +855,7 @@ function render(){const app=S.view==='live'&&!!cur()&&S.mode!=='loading';documen
   S.ro=false;const banner=S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'';
   const KS=['.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null});
   $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,home:vHome}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
-  if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();drawClock()}
+  if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();drawClock()}
 
 /* ---------- sortable tables: click a column header; the choice survives re-renders ---------- */
 const SORT={};
@@ -866,7 +868,11 @@ function applySorts(){document.querySelectorAll('table.sortable').forEach(tb=>{c
   const mov=rows.filter(r=>!fix.includes(r)).map((r,j)=>({r,j,v:sortVal(r.cells[st.i]?.textContent)}));
   mov.sort((a,b)=>{if(a.v===null||b.v===null)return a.v===b.v?a.j-b.j:a.v===null?1:-1;if(typeof a.v==='number'&&typeof b.v==='number')return (a.v-b.v)*st.d||a.j-b.j;return String(a.v).localeCompare(String(b.v),'zh-Hant')*st.d||a.j-b.j});
   mov.forEach(x=>body.appendChild(x.r));fix.filter(r=>!r.classList.contains('tot')).forEach(r=>body.appendChild(r));fix.filter(r=>r.classList.contains('tot')).forEach(r=>body.appendChild(r))})}
-document.addEventListener('input',e=>{if(e.target.id==='side-q'){S.q=e.target.value;renderSide()}});
+document.addEventListener('input',e=>{if(e.target.id==='side-q'){S.q=e.target.value;renderSide()}if(e.target.id==='pl-q'){S.plq=e.target.value;applyPlq()}});
+/* filter the players table in place so the search box keeps focus while typing */
+function applyPlq(){const t=document.querySelector('table[data-sid=pl]');if(!t)return;const q=(S.plq||'').trim().toLowerCase().replace(/^#/,'');let n=0,all=0;
+  for(const r of t.tBodies[0].rows){all++;const k=r.dataset.k||'';const ok=!q||k.includes(q)||k.split(' ').includes(q);r.hidden=!ok;if(ok)n++}
+  const top=$('#pl-top');if(top)top.hidden=!!q&&!S.player;const c=$('#pl-n');if(c)c.textContent=q?`找到 ${n} 位`:''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('sideopen');if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.lgc.add')){e.preventDefault();A.lgnew()}});
 document.addEventListener('click',e=>{const th=e.target.closest('th.sth');if(!th)return;const sid=th.dataset.sid,i=+th.dataset.ci,cur0=SORT[sid];
   if(cur0&&cur0.i===i){if(cur0.d===-1)cur0.d=1;else delete SORT[sid]}else{const tb=th.closest('table');const v=sortVal(tb.tBodies[0]?.rows[0]?.cells[i]?.textContent);SORT[sid]={i,d:typeof v==='string'?1:-1}}
@@ -1032,7 +1038,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121102';
+const APPV='2026121103';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
