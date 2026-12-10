@@ -678,7 +678,7 @@ function vHome(){const live=S.games.filter(g=>g.status==='live');
     <div class="meta"><span>${x.nt} 隊</span><span>${x.fin} 場已完成</span>${x.lv?`<span style="background:var(--warn);color:#fff">${x.lv} 場進行中</span>`:''}${x.dv.length?`<span>組別：${x.dv.map(esc).join('、')}</span>`:''}${x.last?`<span>最近 ${esc(x.last)}</span>`:''}</div>
     <button class="go" data-act="lgo" data-l="${esc(n)}">進入 →</button>${n?`<button class="ed" data-act="lged" data-l="${esc(n)}">編輯</button>`:''}</div>`};
   const names=leagues();const hasNone=S.games.some(g=>!g.league);
-  return `<h2>選擇聯盟</h2><p class="note">點一個聯盟進去，記錄台、戰績排名和球員數據就只會顯示這個聯盟。之後可以從上方「🏆」隨時切換。</p>
+  return `<h2>選擇聯盟</h2>
   ${live.length?`<div class="livebox"><b>進行中的比賽</b><ul class="glist" style="margin:6px 0 0">${live.map(g=>`<li><span class="g"><b>${esc(g.H.name)} ${score(g,'H')} : ${score(g,'A')} ${esc(g.A.name)}</b><br><span class="note">${esc(g.league||'友誼賽')}・${qname(g.q)}</span></span><button class="pri" data-act="lgopen" data-g="${esc(g.id)}">繼續記錄</button></li>`).join('')}</ul></div>`:''}
   ${S.lgnew||S.lgedit?lgForm():''}
   <div class="lgrid">${names.map(n=>card(n,n,lcol(n))).join('')}${hasNone?card('','友誼賽・未分聯盟','#667085'):''}
