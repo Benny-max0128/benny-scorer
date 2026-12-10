@@ -614,7 +614,7 @@ function logView(g){const list=evs(g);let h=0,a=0;const rows=list.map(e=>{if(e.s
 function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().toISOString().slice(0,10);const lastLoc=byNew().filter(inL).map(g=>g.loc).find(Boolean)||byNew().map(g=>g.loc).find(Boolean)||'';const lg0=S.L!==null?S.L:(leagues()[0]||'');const nextNo=lg0?S.games.filter(g=>g.league===lg0).length+1:'';const LD=S.L?lgDoc(S.L):null;const dvs=LD&&LD.divs&&LD.divs.length?LD.divs:null;
   const opt=sel=>t.map((x,i)=>`<option value="${esc(x.id)}" ${i===sel?'selected':''}>${esc(x.name)}</option>`).join('');
   const games=S.games.filter(inL).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
-  return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?'<p class="note">這個聯盟還沒設定參賽球隊，下面先列出全部球隊。可以到「球隊名單」把球隊加入這個聯盟。</p>':''}<h2>開始一場比賽</h2>${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
+  return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?`<p class="note">這個聯盟的參賽球隊${(lgDoc(S.L)?.teams||[]).length?'還不到 2 隊':'還沒設定'}，下面先列出全部球隊。對手可以到「球隊名單」建立並加入這個聯盟。</p>`:''}<h2>開始一場比賽</h2>${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
   <form class="row" data-form="newgame"><label>主隊<select id="g-h">${opt(0)}</select></label><label>客隊<select id="g-a">${opt(1)}</select></label>
    <label>日期<input id="g-d" type="date" value="${today}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" placeholder="例如：2026 冬季聯賽" value="${esc(lg0)}"></label>`}${dvs?`<label>組別<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></label>`:`<label>組別<input id="g-v" list="divs" placeholder="例如：男子組（可空白）" value=""></label>`}
    <label>場次<input id="g-no" inputmode="numeric" style="width:6em" value="${nextNo}"></label><label>地點<input id="g-loc" list="locs" placeholder="例如：碧華國小" value="${esc(lastLoc)}"></label>
@@ -660,7 +660,7 @@ function sideList(){const q=(S.q||'').trim().toLowerCase();const has=x=>String(x
     sec('比賽',G.map(g=>it('box',`data-g="${esc(g.id)}"`,`${g.H.name} ${score(g,'H')}:${score(g,'A')} ${g.A.name}`,g.date||'','#e8590c',false,g.status==='live'?1:0)));
   return out||'<p class="note" style="margin:10px">找不到符合的聯盟、球隊、球員或比賽。</p>'}
 function renderSide(){const el=$('#side');if(!el)return;const res=$('#side-res');
-  if(!res){el.innerHTML=`<input class="sq" id="side-q" type="search" placeholder="🔍 搜尋聯盟、球隊、球員、比賽" value="${esc(S.q||'')}" autocomplete="off" aria-label="搜尋"><div id="side-res">${sideList()}</div>`;return}
+  if(!res){el.innerHTML=`<input class="sq" id="side-q" type="search" placeholder="🔍 搜尋球隊、球員、比賽" value="${esc(S.q||'')}" autocomplete="off" aria-label="搜尋"><div id="side-res">${sideList()}</div>`;return}
   res.innerHTML=sideList()}
 function ensureLg(n){let d=lgDoc(n);if(!d){const used=new Set();for(const g of S.games)if(g.league===n){used.add(g.H.tid);used.add(g.A.tid)}d={id:'lg-'+uid(),kind:'league',created:Date.now(),name:n,divs:uniq(S.games.filter(g=>g.league===n).map(g=>g.div)),teams:[...used].filter(Boolean),note:''};S.leagues.push(d)}return d}
 const inL=g=>S.L===null||(S.L===''?!g.league:g.league===S.L);
