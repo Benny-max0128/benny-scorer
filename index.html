@@ -339,6 +339,7 @@ body.app main{padding-top:6px}
 @media(prefers-reduced-motion:reduce){.zero{animation:none}}
 .tpick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}.tpick button{min-height:40px;padding:4px 14px;border-radius:999px;font-weight:600}.tpick button.on{background:var(--fc);border-color:var(--fc);color:#fff}
 .roster .pname{all:unset;cursor:pointer;color:inherit;font:inherit;padding:8px 0;display:inline-block;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fc) 45%,transparent);text-underline-offset:4px}.roster .pname:hover,.roster .pname:focus-visible{color:var(--fc)}
+.dvpick button{font-size:17px;padding:6px 18px;min-height:46px}.dvpick button small{margin-left:6px;font-weight:400;opacity:.75;font-size:13px}.dvsec{margin:14px 0 22px}.dvh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding-left:10px;border-left:5px solid var(--fc)}.dvh .note{font-weight:400;font-size:14px}
 </style>
 </head>
 <body>
@@ -618,12 +619,15 @@ function logView(g){const list=evs(g);let h=0,a=0;const rows=list.map(e=>{if(e.s
     const nums=ids=>(ids||[]).map(id=>pName(g,e.s,id).split(' ')[0]).join(' ');const what=e.k==='start'?'先發：'+nums(e.ids):e.k==='sub'?`換人：${nums(e.in)} 上，${nums(e.out)} 下`:e.k==='foul'||e.k==='cfoul'?`${(e.k==='cfoul'?CB:FB)[e.b]?.l||''} ${code(e)}`:e.off?'進攻犯規失誤':e.k==='reb'?(e.r==='o'?'進攻籃板':'防守籃板'):KL[e.k]||e.k;
     return `<li><span class="t">${e.q<=4?'Q'+e.q:'OT'+(e.q-4)} ${fmtT(e.t)}</span><span><b style="color:${e.s==='H'?'var(--home)':'var(--away)'}">${esc(g[e.s].name)}</b> ${esc(e.p?pName(g,e.s,e.p):'')} ${esc(what)}</span><span class="s">${PTS[e.k]?h+'–'+a:e.k==='reb'&&g.status!=='final'?`<button class="flip" data-act="rflip" data-e="${esc(e.id)}">改${e.r==='o'?'防守':'進攻'}</button>`:''}</span>${g.status==='final'?'<span></span>':`<button data-act="del" data-e="${esc(e.id)}" aria-label="刪除這筆">✕</button>`}</li>`});
   return `<section class="log"><h3>比賽紀錄（${list.length} 筆）</h3><p class="note">最新的在最上面。右側是當時比分。</p><ol>${rows.reverse().join('')||'<li><span></span><span class="note">還沒有紀錄。點選球員就能開始記錄。</span></li>'}</ol></section>`}
-function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().toISOString().slice(0,10);const lastLoc=byNew().filter(inL).map(g=>g.loc).find(Boolean)||byNew().map(g=>g.loc).find(Boolean)||'';const lg0=S.L!==null?S.L:(leagues()[0]||'');const nextNo=lg0?S.games.filter(g=>g.league===lg0).length+1:'';const LD=S.L?lgDoc(S.L):null;const dvs=LD&&LD.divs&&LD.divs.length?LD.divs:null;
-  const opt=sel=>t.map((x,i)=>`<option value="${esc(x.id)}" ${i===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+function setupTeams(){const LD=S.L?lgDoc(S.L):null;if(!lgDivs(LD))return;const v=$('#g-v');const h=$('#g-h'),a=$('#g-a');if(!v||!h||!a)return;
+  const all=lgTeams()||S.teams;const list=all.filter(x=>tdivOf(LD,x.id)===v.value);const use=list.length>=2?list:all;
+  const o=sel=>use.map((x,i)=>`<option value="${esc(x.id)}" ${i===sel?'selected':''}>${esc(x.name)}</option>`).join('');h.innerHTML=o(0);a.innerHTML=o(1)}
+function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().toISOString().slice(0,10);const lastLoc=byNew().filter(inL).map(g=>g.loc).find(Boolean)||byNew().map(g=>g.loc).find(Boolean)||'';const lg0=S.L!==null?S.L:(leagues()[0]||'');const nextNo=lg0?S.games.filter(g=>g.league===lg0).length+1:'';const LD=S.L?lgDoc(S.L):null;const dvs=LD&&LD.divs&&LD.divs.length?LD.divs:null;const DV=lgDivs(LD);const t0=DV?t.filter(x=>tdivOf(LD,x.id)===DV[0]):t;
+  const opt=sel=>(t0.length>=2?t0:t).map((x,i)=>`<option value="${esc(x.id)}" ${i===sel?'selected':''}>${esc(x.name)}</option>`).join('');
   const games=S.games.filter(inL).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
   return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?`<p class="note">這個聯盟的參賽球隊${(lgDoc(S.L)?.teams||[]).length?'還不到 2 隊':'還沒設定'}，下面先列出全部球隊。對手可以到「球隊名單」建立並加入這個聯盟。</p>`:''}<h2>開始一場比賽</h2>${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
-  <form class="row" data-form="newgame"><label>主隊<select id="g-h">${opt(0)}</select></label><label>客隊<select id="g-a">${opt(1)}</select></label>
-   <label>日期<input id="g-d" type="date" value="${today}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" placeholder="例如：2026 冬季聯賽" value="${esc(lg0)}"></label>`}${dvs?`<label>組別<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></label>`:`<label>組別<input id="g-v" list="divs" placeholder="例如：男子組（可空白）" value=""></label>`}
+  <form class="row" data-form="newgame">${dvs?`<label>${DV?'分區':'組別'}<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></label>`:''}<label>主隊${DV?'（左・淺色）':''}<select id="g-h">${opt(0)}</select></label><label>客隊${DV?'（右・深色）':''}<select id="g-a">${opt(1)}</select></label>
+   <label>日期<input id="g-d" type="date" value="${today}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" placeholder="例如：2026 冬季聯賽" value="${esc(lg0)}"></label>`}${dvs?'':`<label>組別<input id="g-v" list="divs" placeholder="例如：男子組（可空白）" value=""></label>`}
    <label>場次<input id="g-no" inputmode="numeric" style="width:6em" value="${nextNo}"></label><label>地點<input id="g-loc" list="locs" placeholder="例如：碧華國小" value="${esc(lastLoc)}"></label>
    <label>備註<input id="g-n" placeholder="例如：季後賽"></label>${dlists()}
    <label style="flex:1 1 100%">名單來不及輸入？直接打主隊背號<input id="g-hn" inputmode="numeric" placeholder="可空白，例如：4 7 11 23"></label>
@@ -648,6 +652,9 @@ function filt(lk,dk,allLabel){const ls=leagues(),lg=S[lk]||'';const ds=divs(lg);
 function leagues(){const c={};for(const g of S.games.slice().sort((a,b)=>(b.created||0)-(a.created||0)))if(g.league&&!(g.league in c))c[g.league]=1;
   for(const l of S.leagues.slice().sort((a,b)=>(b.created||0)-(a.created||0)))if(l.name&&!(l.name in c))c[l.name]=1;return Object.keys(c)}
 const lgDoc=n=>S.leagues.find(l=>l.name===n)||null;
+/* divisions (e.g. 東區／西區): a league lists divs, and tdiv maps team id -> division */
+const lgDivs=LD=>LD&&LD.divs&&LD.divs.length&&LD.tdiv&&Object.values(LD.tdiv).some(v=>LD.divs.includes(v))?LD.divs:null;
+const tdivOf=(LD,tid)=>LD&&LD.tdiv&&LD.divs&&LD.divs.includes(LD.tdiv[tid])?LD.tdiv[tid]:'';
 /* sidebar: league list, and search across leagues, teams, players and games */
 function sideList(){const q=(S.q||'').trim().toLowerCase();const has=x=>String(x||'').toLowerCase().includes(q);
   const it=(act,attrs,label,small,col,cur,lv)=>`<button class="si${cur?' cur':''}" data-act="${act}" ${attrs} style="--sc:${col||'#a8780f'}"><i></i><span>${esc(label)}</span>${lv?`<small class="lv">${lv} 進行中</small>`:''}${small!==''?`<small>${esc(small)}</small>`:''}</button>`;
@@ -700,7 +707,8 @@ function lgForm(){const ed=S.lgedit;const d=ed?(lgDoc(ed)||{name:ed,divs:uniq(S.
    <label style="flex:1 1 260px">排名方式<select id="lg-rk">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===(d.rank||'wd')?'selected':''}>${v}</option>`).join('')}</select></label>
    <label style="flex:1 1 100%">說明（可空白）<input id="lg-note" maxlength="80" placeholder="例如：每週六晚上・碧華國小" value="${esc(d.note||'')}"></label></div>
    <div class="lab" style="margin-top:8px">參賽球隊（可之後再加，也可以在「球隊名單」加入）</div>
-   <div class="chk">${S.teams.map(t=>`<label><input type="checkbox" name="lgt" value="${esc(t.id)}" ${sel.has(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')||'<span class="note">還沒有球隊，建立聯盟後到「球隊名單」新增。</span>'}</div>
+   ${(d.divs||[]).length?'<p class="note" style="margin:2px 0 6px">有分組別時，可以在球隊後面選它屬於哪一區；戰績排名會分區顯示。</p>':''}
+   <div class="chk">${S.teams.map(t=>`<label><input type="checkbox" name="lgt" value="${esc(t.id)}" ${sel.has(t.id)?'checked':''}>${esc(t.name)}${(d.divs||[]).length?`<select name="lgtd" data-t="${esc(t.id)}" aria-label="${esc(t.name)} 的分區" style="min-height:32px;padding:0 6px;margin-left:4px"><option value="">未分區</option>${d.divs.map(v=>`<option ${(d.tdiv||{})[t.id]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}</label>`).join('')||'<span class="note">還沒有球隊，建立聯盟後到「球隊名單」新增。</span>'}</div>
    <div class="row" style="margin-top:12px"><button class="pri">${ed?'儲存':'建立聯盟'}</button><button type="button" data-act="lgcancel">取消</button>${ed&&lgDoc(ed)?`<button type="button" data-act="lgdel" data-l="${esc(ed)}">刪除聯盟</button>`:''}</div></form>`}
 /* ranking rules, chosen per league (stored on the league as rank) */
 const RANKS={wd:'比戰績（勝率），同戰績比分差',wh:'比戰績，同戰績先比對戰成績，再比分差',fiba:'FIBA 積分（勝 2 負 1），同分先比對戰'};
@@ -717,14 +725,21 @@ function standings(list,rule='wd'){const T={};const get=(s,g)=>{const k=g[s].tid
       T[hk].hp+=h>a?2:1;T[ak].hp+=a>h?2:1;T[hk].hd+=h-a;T[ak].hd+=a-h;T[hk].hf+=h;T[ak].hf+=a}}
   const main=rule==='fiba'?(x,y)=>y.pts-x.pts:(x,y)=>wp(y)-wp(x);
   return rows.sort((x,y)=>main(x,y)||y.hp-x.hp||y.hd-x.hd||y.hf-x.hf||diff(y)-diff(x)||y.pf-x.pf)}
-function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;
-  if(S.L!==null){const pool=S.games.filter(inL);const ds=uniq([...((S.L&&lgDoc(S.L)||{}).divs||[]),...pool.map(g=>g.div)]);if(S.dv&&!ds.includes(S.dv))S.dv='';gs=pool.filter(g=>!S.dv||g.div===S.dv);
-    fl=`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>${ds.length?`<div class="row"><label>組別<select data-ch="flt" data-k="dv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.dv?'selected':''}>${esc(d)}</option>`).join('')}</select></label></div>`:''}`}
-  else{if(S.lg===undefined)S.lg=ls[0]||'';fl=filt('lg','dv','全部比賽');gs=fgames(S.lg,S.dv)}const rk=rankOf();const rows=standings(gs,rk);const fb=rk==='fiba';
-  return `<h2>戰績排名</h2>${fl}
-  <div class="row"><label>排名方式<select data-ch="rank">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===rk?'selected':''}>${v}</option>`).join('')}</select></label></div>
-  ${rows.length?`<div class="scroll"><table class="sortable" data-sid="st"><thead><tr><th>名次</th><th class="l">球隊</th><th>出賽</th><th>勝</th><th>負</th><th>勝率</th>${fb?'<th>積分</th>':''}<th>得分</th><th>失分</th><th>分差</th><th class="l">近況</th></tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr><td class="num" style="font-size:22px;font-weight:700;text-align:right">${i+1}</td><td class="l"><b>${esc(r.name)}</b>${r.tie?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r.w,r.gp)}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${r.pf}</td><td>${r.pa}</td><td>${rk==='wd'?'<b>':''}${r.pf-r.pa>0?'+':''}${r.pf-r.pa}${rk==='wd'?'</b>':''}</td><td class="l">${r.form.slice(-5).join(' ')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">這個聯盟還沒有已結束的比賽。</p>'}`}
+function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);
+  if(S.L!==null){const pool=S.games.filter(inL);const ds=uniq([...((LD||{}).divs||[]),...pool.map(g=>g.div)]);if(S.dv&&!ds.includes(S.dv))S.dv='';gs=DV?pool:pool.filter(g=>!S.dv||g.div===S.dv);
+    fl=`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>${ds.length?(DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="sdv" data-d=""${S.dv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="sdv" data-d="${esc(d)}"${S.dv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:`<div class="row"><label>組別<select data-ch="flt" data-k="dv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.dv?'selected':''}>${esc(d)}</option>`).join('')}</select></label></div>`):''}`}
+  else{if(S.lg===undefined)S.lg=ls[0]||'';fl=filt('lg','dv','全部比賽');gs=fgames(S.lg,S.dv)}const rk=rankOf();const fb=rk==='fiba';
+  const tbl=(rows,sid)=>`<div class="scroll"><table class="sortable" data-sid="${sid}"><thead><tr><th>名次</th><th class="l">球隊</th><th>出賽</th><th>勝</th><th>負</th><th>勝率</th>${fb?'<th>積分</th>':''}<th>得分</th><th>失分</th><th>分差</th><th class="l">近況</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td class="num" style="font-size:22px;font-weight:700;text-align:right">${i+1}</td><td class="l"><b>${esc(r.name)}</b>${r.tie&&r.gp?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gp?pct(r.w,r.gp):'—'}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${r.pf}</td><td>${r.pa}</td><td>${rk==='wd'?'<b>':''}${r.pf-r.pa>0?'+':''}${r.pf-r.pa}${rk==='wd'?'</b>':''}</td><td class="l">${r.form.slice(-5).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
+  const head=`<h2>戰績排名</h2>${fl}
+  <div class="row"><label>排名方式<select data-ch="rank">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===rk?'selected':''}>${v}</option>`).join('')}</select></label></div>`;
+  if(DV){const mem=new Set(LD.teams||[]);const secs=(S.dv?[S.dv]:DV).map((d,i)=>{const ids=new Set(S.teams.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).map(t=>t.id));
+      const rows=standings(gs.filter(g=>ids.has(g.H.tid)||ids.has(g.A.tid)),rk).filter(r=>ids.has(r.k));
+      for(const t of S.teams)if(ids.has(t.id)&&!rows.some(r=>r.k===t.id))rows.push({k:t.id,name:t.name,gp:0,w:0,l:0,pf:0,pa:0,pts:0,form:[]});
+      return `<section class="dvsec"><h3 class="dvh">${esc(d)}<span class="note">${ids.size} 隊</span></h3>${ids.size?tbl(rows,'st'+i):'<p class="note">這一區還沒有球隊。到「球隊名單」或聯盟「編輯」設定分區。</p>'}</section>`}).join('');
+    return head+secs+(gs.some(g=>g.status==='final')?'':'<p class="note">還沒有已結束的比賽，打完的比賽會自動算進所屬分區。</p>')}
+  const rows=standings(gs,rk);
+  return head+(rows.length?tbl(rows,'st'):'<p class="note">這個聯盟還沒有已結束的比賽。</p>')}
 function gEdit(g){const side=s=>`<div class="card" style="--tc:${s==='H'?'var(--home)':'var(--away)'};border-top:4px solid var(--tc)"><label class="lab">隊名<input data-ch="gtn" data-g="${esc(g.id)}" data-s="${s}" value="${esc(g[s].name)}"></label>
    <div class="ged">${(g[s].roster||[]).map(p=>`<div class="row" style="margin:4px 0"><input data-ch="gpn" data-g="${esc(g.id)}" data-s="${s}" data-p="${esc(p.id)}" data-f="num" value="${esc(p.num)}" style="width:5em" inputmode="numeric" aria-label="背號"><input data-ch="gpn" data-g="${esc(g.id)}" data-s="${s}" data-p="${esc(p.id)}" data-f="name" value="${esc(p.name)}" style="flex:1" aria-label="姓名"></div>`).join('')}</div></div>`;
   const F=[['date','日期','date'],['league','聯盟／賽季'],['div','組別'],['no','場次'],['loc','地點'],['name','備註'],['photo','照片連結（貼上網址）','url'],['video','影片連結（貼上網址）','url']];
@@ -841,11 +856,15 @@ function detail(c){const gs=c.games.slice().sort((a,b)=>(a.g.date||'').localeCom
   <div class="lab">每場得分（由舊到新）</div><div class="bars">${gs.map(x=>`<div class="bar"><span>${esc(x.g.date)} vs ${esc(x.opp)}</span><span class="tr"><i style="width:${x.l.pts/mx*100}%"></i></span><span class="v">${x.l.pts}</span></div>`).join('')}</div>
   <div class="scroll"><table class="sortable stick1" data-sid="pg"><thead><tr><th class="l">日期</th><th class="l">對手</th><th>勝負</th><th>時間</th><th>+/-</th><th>得分</th><th>投籃</th><th>兩分</th><th>三分</th><th>罰球</th><th>籃板(攻/守)</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th>效率</th></tr></thead><tbody>
   ${gs.map(x=>{const l=x.l;return `<tr><td>${esc(x.g.date)}</td><td class="l">${esc(x.opp)}</td><td>${x.g.status==='live'?'進行中':x.res>0?'勝':x.res<0?'負':'和'}</td><td>${fmtM(l.min)}</td><td>${l.pm>0?'+':''}${l.pm}</td><td><b>${l.pts}</b></td><td>${l.fgm}/${l.fga}</td><td>${l.fgm-l.tpm}/${l.fga-l.tpa}</td><td>${l.tpm}/${l.tpa}</td><td>${l.ftm}/${l.fta}</td><td>${l.reb} <span class="note">(${l.oreb}/${l.dreb})</span></td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.pf}</td><td class="eff">${effOf(l)}</td></tr>`}).join('')}</tbody></table></div></section>`}
-function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[]);const order=S.L?S.teams.slice().sort((a,b)=>(mem.has(b.id)?1:0)-(mem.has(a.id)?1:0)):S.teams;const pick=S.tsel&&order.find(t=>t.id===S.tsel)||null;
+function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[]);const order=S.L?S.teams.slice().sort((a,b)=>(mem.has(b.id)?1:0)-(mem.has(a.id)?1:0)):S.teams;
+  const DV=lgDivs(LD);const OTH='__other';if(DV&&S.tdv!==OTH&&!DV.includes(S.tdv))S.tdv=DV[0];
+  const inDv=t=>!DV?true:S.tdv===OTH?!(mem.has(t.id)&&tdivOf(LD,t.id)):mem.has(t.id)&&tdivOf(LD,t.id)===S.tdv;
+  const shown=order.filter(inDv);const pick=S.tsel&&shown.find(t=>t.id===S.tsel)||null;const hasOth=DV&&order.some(t=>!(mem.has(t.id)&&tdivOf(LD,t.id)));
   return `<h2>球隊名單</h2>${S.L?`<p class="note">目前聯盟：<b>${esc(S.L)}</b>。標「參賽中」的球隊會出現在這個聯盟的開賽選單；新建立的球隊會自動加入這個聯盟。</p>`:''}<form class="row" data-form="newteam"><label>新球隊名稱<input id="t-n" required></label><button class="pri">建立球隊</button></form>
   ${S.teams.some(t=>t.sample)?'<p class="note">標示「範例」的球隊是示範資料，可以直接修改或刪除。</p>':''}
-  ${order.length>1?`<div class="tpick" role="toolbar" aria-label="選擇球隊"><button data-act="tsel" data-t=""${pick?'':' class="on" aria-pressed="true"'}>全部</button>${order.map(t=>`<button data-act="tsel" data-t="${esc(t.id)}"${pick&&pick.id===t.id?' class="on" aria-pressed="true"':''}>${esc(t.name)}</button>`).join('')}</div>`:''}
-  <div class="cards">${(pick?[pick]:order).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span> <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
+  ${DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區">${DV.map(d=>`<button data-act="tdv" data-d="${esc(d)}"${S.tdv===d?' class="on" aria-pressed="true"':''}>${esc(d)}<small>${order.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).length} 隊</small></button>`).join('')}${hasOth?`<button data-act="tdv" data-d="${OTH}"${S.tdv===OTH?' class="on" aria-pressed="true"':''}>其他球隊</button>`:''}</div>`:''}
+  ${shown.length>1?`<div class="tpick" role="toolbar" aria-label="選擇球隊"><button data-act="tsel" data-t=""${pick?'':' class="on" aria-pressed="true"'}>${DV&&S.tdv!==OTH?'全部'+esc(S.tdv):'全部'}</button>${shown.map(t=>`<button data-act="tsel" data-t="${esc(t.id)}"${pick&&pick.id===t.id?' class="on" aria-pressed="true"':''}>${esc(t.name)}</button>`).join('')}</div>`:''}
+  <div class="cards">${(pick?[pick]:shown).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span>${LD&&LD.divs&&LD.divs.length?` <select data-ch="tdv1" data-t="${esc(t.id)}" aria-label="分區" style="min-height:34px;padding:2px 8px"><option value="">未分區</option>${LD.divs.map(d=>`<option ${tdivOf(LD,t.id)===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''} <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
    <ul class="roster">${(t.roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<li><span class="n">#${esc(p.num)}</span><span><button class="pname" data-act="rp" data-t="${esc(t.id)}" data-p="${esc(p.id)}" title="看 ${esc(p.name)} 的數據">${esc(p.name)}</button></span><button data-act="delp" data-t="${esc(t.id)}" data-p="${esc(p.id)}">移除</button></li>`).join('')||'<li class="note">還沒有球員</li>'}</ul>
    <form class="row" data-form="addp" data-t="${esc(t.id)}"><label>背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名<input name="nm" required></label><button>加入</button></form>
    <button data-act="deltm" data-t="${esc(t.id)}">刪除球隊</button><p class="note">已記錄的比賽不受影響，球員數據會保留。</p></div>`).join('')}</div>`}
@@ -980,6 +999,8 @@ const A={
  pl:d=>{S.player=S.player===d.p?null:d.p;render();window.scrollTo({top:0,behavior:'smooth'})},plx:()=>{S.player=null;render()},
  delp:d=>{const t=S.teams.find(x=>x.id===d.t);t.roster=(t.roster||[]).filter(p=>p.id!==d.p);saveTeam(t);render()},
  rp:d=>{S.view='players';S.plg='';S.pdv='';S.pteam=d.t;S.player=d.p;S.plq='';render();window.scrollTo(0,0)},
+ sdv:d=>{S.dv=d.d;render()},
+ tdv:d=>{S.tdv=d.d;S.tsel=null;render()},
  tsel:d=>{S.tsel=d.t||null;render();const m=$('#main');m&&m.scrollIntoView({block:'start'})},
  deltm:d=>{const t=S.teams.find(x=>x.id===d.t);ask(`刪除球隊「${t.name}」？已記錄的比賽不會被刪除。`,()=>{delTeam(d.t);render()})},
  yes:()=>{const f=S.confirm&&S.confirm.fn;S.confirm=null;drawModal();f&&f()},no:()=>{S.confirm=null;drawModal()}
@@ -1005,7 +1026,7 @@ const FORMS={
  newteam:()=>{const n=$('#t-n').value.trim();if(!n)return;const t={id:uid(),name:n,roster:[]};S.teams.push(t);saveTeam(t);if(S.L){const d=ensureLg(S.L);d.teams=uniq([...(d.teams||[]),t.id]);saveLeague(d)}render()},
  league:f=>{const n=$('#lg-n').value.trim();if(!n)return;const ed=S.lgedit;if(n!==ed&&leagues().includes(n)){toast('已經有同名的聯盟',1);return}
    const dv=uniq($('#lg-d').value.split(/[,，、]/).map(x=>x.trim()));const tm=[...f.querySelectorAll('input[name=lgt]:checked')].map(i=>i.value);const note=$('#lg-note').value.trim();
-   let d=ed?lgDoc(ed):null;if(!d){d={id:'lg-'+uid(),kind:'league',created:Date.now()};S.leagues.push(d)}Object.assign(d,{name:n,divs:dv,teams:tm,note,rank:($('#lg-rk')||{}).value||d.rank||'wd'});saveLeague(d);
+   let d=ed?lgDoc(ed):null;if(!d){d={id:'lg-'+uid(),kind:'league',created:Date.now()};S.leagues.push(d)}const td={...(d.tdiv||{})};f.querySelectorAll('select[name=lgtd]').forEach(x=>{td[x.dataset.t]=x.value});Object.assign(d,{name:n,divs:dv,teams:tm,note,tdiv:td,rank:($('#lg-rk')||{}).value||d.rank||'wd'});saveLeague(d);
    if(ed&&n!==ed){for(const g of S.games)if(g.league===ed){g.league=n;saveGame(g)}if(S.L===ed)S.L=n}
    const wasNew=!ed;S.lgnew=false;S.lgedit=null;if(wasNew){enterL(n);S.view='live';toast('聯盟已建立 ✓');render();window.scrollTo(0,0)}else{toast('已儲存');render()}},
  addp:f=>{const t=S.teams.find(x=>x.id===f.dataset.t);const num=f.num.value.trim(),nm=f.nm.value.trim();if(!num)return;
@@ -1028,12 +1049,15 @@ document.addEventListener('change',e=>{const t=e.target;
     saveGame(g);toast('已儲存');return}
   if(t.dataset.ch==='ginfo'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const f=t.dataset.f,v=t.value.trim();
     if((f==='photo'||f==='video')&&v&&!safeUrl(v)){toast('請貼上 http 或 https 開頭的完整網址',1);return}g[f]=v;saveGame(g);toast('已儲存');return}
+  if(t.dataset.ch==='tdv1'){const d=ensureLg(S.L);d.tdiv={...(d.tdiv||{}),[t.dataset.t]:t.value};saveLeague(d);toast(t.value?'已設為'+t.value:'已設為未分區');render();return}
+  if(t.id==='g-v'&&t.tagName==='SELECT'){setupTeams();return}
   if(t.dataset.ch==='rank'){const v=t.value;if(S.L){const d=ensureLg(S.L);d.rank=v;saveLeague(d)}else S.rank0=v;toast('排名方式已更新');render();return}
   if(t.dataset.ch==='flt'){const k=t.dataset.k;S[k]=t.value;if(k==='lg')S.dv='';if(k==='plg')S.pdv='';S.player=null;render();return}if(t.dataset.ch==='tname'){const tm=S.teams.find(x=>x.id===t.dataset.t);const v=t.value.trim();if(tm&&v){tm.name=v;saveTeam(tm)}}});
-document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(()=>{if(!document.activeElement?.matches('input,select'))render()},0)}});
+document.addEventListener('focusout',()=>{if(S.pending&&!formOpen()){S.pending=false;setTimeout(()=>{if(!document.activeElement?.matches('input,select'))render()},0)}});
 
 /* ---------- boot ---------- */
-function refresh(){if(document.activeElement&&document.activeElement.matches('input,select')){S.pending=true;return}render()}
+const formOpen=()=>S.view==='home'&&(S.lgedit||S.lgnew);
+function refresh(){if(formOpen()||document.activeElement&&document.activeElement.matches('input,select')){S.pending=true;return}render()}
 function useLocal(){if(S.mode!=='loading')return;S.mode='local';store=local();render()}
 const UNS=[];
 /* viewers without edit rights get their own full scorer, stored on their device, separate from the owner's cloud data */
@@ -1057,7 +1081,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121110';
+const APPV='2026121111';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
