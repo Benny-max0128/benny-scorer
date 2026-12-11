@@ -337,7 +337,6 @@ body.app main{padding-top:6px}
 @media(orientation:portrait){.live .cgrid{grid-template-columns:minmax(0,1fr)}.live .chips{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(orientation:landscape) and (min-width:700px) and (min-height:700px){.live .chip.pl{min-height:66px}.live .chip.pl b{font-size:32px}.live .chip.pl small{font-size:17px}.live .chip.pl i{font-size:14px}.live .qa{min-height:56px}.live .chip.ex{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.zero{animation:none}}
-.imp{margin:12px 0}.imp summary{cursor:pointer;font-weight:700;color:var(--fc);min-height:40px;display:flex;align-items:center}.imp textarea{font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px}
 </style>
 </head>
 <body>
@@ -840,7 +839,6 @@ function detail(c){const gs=c.games.slice().sort((a,b)=>(a.g.date||'').localeCom
   ${gs.map(x=>{const l=x.l;return `<tr><td>${esc(x.g.date)}</td><td class="l">${esc(x.opp)}</td><td>${x.g.status==='live'?'進行中':x.res>0?'勝':x.res<0?'負':'和'}</td><td>${fmtM(l.min)}</td><td>${l.pm>0?'+':''}${l.pm}</td><td><b>${l.pts}</b></td><td>${l.fgm}/${l.fga}</td><td>${l.fgm-l.tpm}/${l.fga-l.tpa}</td><td>${l.tpm}/${l.tpa}</td><td>${l.ftm}/${l.fta}</td><td>${l.reb} <span class="note">(${l.oreb}/${l.dreb})</span></td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.pf}</td><td class="eff">${effOf(l)}</td></tr>`}).join('')}</tbody></table></div></section>`}
 function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[]);const order=S.L?S.teams.slice().sort((a,b)=>(mem.has(b.id)?1:0)-(mem.has(a.id)?1:0)):S.teams;
   return `<h2>球隊名單</h2>${S.L?`<p class="note">目前聯盟：<b>${esc(S.L)}</b>。標「參賽中」的球隊會出現在這個聯盟的開賽選單；新建立的球隊會自動加入這個聯盟。</p>`:''}<form class="row" data-form="newteam"><label>新球隊名稱<input id="t-n" required></label><button class="pri">建立球隊</button></form>
-  <details class="imp"><summary>批次匯入名單（從試算表貼上）</summary><form data-form="imp"><p class="note">每行一位球員：隊名、背號、姓名。可以直接從試算表選「科系／背號／姓名」三欄複製貼上。已經有的球隊會補上缺的球員，沒有的球隊會自動建立${S.L?`並加入「${esc(S.L)}」`:''}。</p><textarea id="imp-t" rows="8" style="width:100%" placeholder="化材	0	陳秀銘&#10;化材	5	陳憲傳"></textarea><div class="row"><button class="pri">匯入</button></div></form></details>
   ${S.teams.some(t=>t.sample)?'<p class="note">標示「範例」的球隊是示範資料，可以直接修改或刪除。</p>':''}
   <div class="cards">${order.map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span> <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
    <ul class="roster">${(t.roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<li><span class="n">#${esc(p.num)}</span><span>${esc(p.name)}</span><button data-act="delp" data-t="${esc(t.id)}" data-p="${esc(p.id)}">移除</button></li>`).join('')||'<li class="note">還沒有球員</li>'}</ul>
@@ -997,20 +995,6 @@ const FORMS={
   if((g[s].roster||[]).some(p=>p.num===num)){toast(`#${num} 已經有人使用`,1);return}
   const p={id:uid(),num,name:nm};const pr=present(g,s);g[s].roster=[...(g[s].roster||[]),p];g[s].present=[...pr,p.id];saveGame(g);
   const t=S.teams.find(x=>x.id===g[s].tid);if(t){t.roster=[...(t.roster||[]),clone(p)];saveTeam(t)}render();toast(`已加入 #${num} ${nm}`)},
- imp:async f=>{const ta=$('#imp-t');const txt=(ta&&ta.value)||'';const rows=[];
-   for(const raw of txt.split(/\r?\n/)){const ln=raw.trim();if(!ln)continue;let c=/[\t,，]/.test(ln)?ln.split(/\s*[\t,，]\s*/):ln.split(/\s+/);
-     if(c.length<3)continue;const tn=c[0].trim(),num=String(c[1]).trim().replace(/^'/,''),nm=c.slice(2).join(/[\t,，]/.test(ln)?'':' ').trim();
-     if(!tn||!/^\d{1,4}$/.test(num)||!nm)continue;rows.push({tn,num,nm:/[\t,，]/.test(ln)?c[2].trim():nm})}
-   if(!rows.length){toast('沒有讀到球員：每行要有 隊名、背號、姓名',1);return}
-   const LD=S.L?ensureLg(S.L):null;const mem=new Set(LD&&LD.teams||[]);const touched=new Map();let nt=0,np=0,skip=[];
-   for(const r of rows){let t=touched.get(r.tn)||S.teams.find(x=>x.name.trim()===r.tn&&mem.has(x.id))||S.teams.find(x=>x.name.trim()===r.tn);
-     if(!t){t={id:uid(),name:r.tn,roster:[]};S.teams.push(t);nt++}touched.set(r.tn,t);const R=t.roster||(t.roster=[]);
-     const same=R.find(p=>p.num===r.num);if(same){if(same.name!==r.nm)skip.push(`${r.tn} #${r.num} ${r.nm}`);continue}
-     R.push({id:uid(),num:r.num,name:r.nm});np++}
-   if(LD){LD.teams=uniq([...(LD.teams||[]),...[...touched.values()].map(t=>t.id)])}
-   VER++;render();const list=[...touched.values()];
-   if(S.mode==='local'){store.set()}else{let i=0;for(const t of list){lsSet('scorer.bkt.'+t.id,t);toast(`匯入中…（${++i}／${list.length} 隊）`);await put('teams/'+t.id,t)}if(LD)await put('teams/'+LD.id,LD)}
-   toast(`匯入完成：新增 ${nt} 隊、${np} 位球員${skip.length?`；${skip.length} 位背號已被別人使用，沒有匯入（${skip.slice(0,3).join('、')}${skip.length>3?'…':''}）`:''}`,skip.length?1:0);const t2=$('#imp-t');if(t2)t2.value='';render()},
  newteam:()=>{const n=$('#t-n').value.trim();if(!n)return;const t={id:uid(),name:n,roster:[]};S.teams.push(t);saveTeam(t);if(S.L){const d=ensureLg(S.L);d.teams=uniq([...(d.teams||[]),t.id]);saveLeague(d)}render()},
  league:f=>{const n=$('#lg-n').value.trim();if(!n)return;const ed=S.lgedit;if(n!==ed&&leagues().includes(n)){toast('已經有同名的聯盟',1);return}
    const dv=uniq($('#lg-d').value.split(/[,，、]/).map(x=>x.trim()));const tm=[...f.querySelectorAll('input[name=lgt]:checked')].map(i=>i.value);const note=$('#lg-note').value.trim();
@@ -1066,7 +1050,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121107';
+const APPV='2026121108';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
