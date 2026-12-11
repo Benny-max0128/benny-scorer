@@ -471,9 +471,9 @@ function restoreBk(){if(S.ro||S.mode!=='db')return;let n=0;try{for(let i=0;i<loc
     const L=myLog(bk.gid);const have=new Set(L.ev.map(e=>e.id));const miss=(bk.ev||[]).filter(e=>!have.has(e.id));const dmiss=(bk.del||[]).filter(x=>!(L.del||[]).includes(x));
     if(miss.length||dmiss.length){L.ev=[...L.ev,...miss];L.del=[...(L.del||[]),...dmiss];n+=miss.length;saveLog(bk.gid)}}}catch(e){}
   if(n){render();toast(`已從這台裝置的備份補回 ${n} 筆還沒存到雲端的紀錄`,1)}}
-function local(){let d={teams:[],games:[]};try{d=JSON.parse(localStorage.getItem('scorer.v1'))||d}catch(e){}
+function local(){let d={teams:[],games:[]};const seed=window.SCORER_SEED;/* test site: built-in simulated data, kept in memory only */if(seed)d=seed;else try{d=JSON.parse(localStorage.getItem('scorer.v1'))||d}catch(e){}
   S.teams=(d.teams||[]).filter(t=>t.kind!=='league');S.sched=d.sched||[];S.leagues=(d.leagues||[]).concat((d.teams||[]).filter(t=>t.kind==='league'));S.games=d.games||[];S.logs=d.logs||{};VER++;
-  const persist=()=>{try{localStorage.setItem('scorer.v1',JSON.stringify({teams:S.teams,leagues:S.leagues,games:S.games,logs:S.logs,sched:S.sched}))}catch(e){}};
+  const persist=()=>{if(seed)return;try{localStorage.setItem('scorer.v1',JSON.stringify({teams:S.teams,leagues:S.leagues,games:S.games,logs:S.logs,sched:S.sched}))}catch(e){}};
   return{set:async()=>persist(),del:async()=>persist()}}
 async function put(path,obj){if(!store)return;const data=clone(obj);
   if(Q[path]){Q[path].next=data;return}Q[path]={next:null};let d=data;
@@ -978,7 +978,7 @@ function vRules(){const R=[['P','個人犯規，沒有罰球'],['P1 P2 P3','個�
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('app'))wake(true)});
 function render(){if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(isAdm()?'管理者':'記錄員')+' ✓':'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.textContent=S.view==='home'?'🏆 選擇聯盟':'🏆 '+lgName()}
-  S.ro=false;const banner=S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'';
+  S.ro=false;const banner=S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'';
   const KS=['.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null});
   $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
   if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();drawClock()}
@@ -1200,7 +1200,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121117';
+const APPV='2026121118';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
