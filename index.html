@@ -197,6 +197,8 @@ table{font-size:13px}th,td{padding:6px 4px}
 .bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}
 }
 .win{color:#e03131}
+th .en{display:block;font-size:11px;font-weight:600;color:#98a2b3;letter-spacing:.02em;margin-top:2px}
+.seg.mode small{font-weight:500;opacity:.75}
 .who{border-radius:999px;min-height:36px;padding:4px 14px;font-weight:700;background:#fff;border:1px solid #d0d5dd;color:#344054;white-space:nowrap}.who.in{border-color:var(--fc);color:var(--fc)}body.app .who{display:none}
 .lgpill{border-radius:999px;border:1px solid color-mix(in srgb,#a8780f 45%,#fff);background:color-mix(in srgb,#a8780f 9%,#fff);color:#7d5a08;font-weight:700;min-height:36px;padding:4px 14px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.app .lgpill{display:none}
@@ -444,6 +446,16 @@ function toInfo(g,s){const q=g.q,t=evs(g).filter(e=>e.k==='to'&&e.s===s);
   return{used:t.filter(e=>e.q===q).length,lim:1,h:'本延長賽'}}
 const pct=(m,a)=>a?(Math.round(m/a*1000)/10)+'%':'—';
 const avg=(v,n)=>n?(Math.round(v/n*10)/10).toFixed(1):'—';
+/* bilingual column header (中文 + English abbreviation), as on bballhot */
+const th2=(zh,en,cls)=>`<th${cls?` class="${cls}"`:''}>${zh}<small class="en">${en}</small></th>`;
+/* totals or per-game for one number */
+const pv=(v,n,per)=>per?avg(v,n):String(v);
+/* the shooting / rebounding / defence columns shared by the team and player tables */
+const STATH=()=>th2('三分進','3PM')+th2('三分出手','3PA')+th2('三分%','3P%')+th2('兩分進','2PM')+th2('兩分出手','2PA')+th2('兩分%','2P%')+th2('罰進','FTM')+th2('罰球出手','FTA')+th2('罰球%','FT%')+th2('進攻籃板','OR')+th2('防守籃板','DR')+th2('總籃板','TRB')+th2('抄截','ST')+th2('助攻','AST')+th2('火鍋','BS')+th2('失誤','TO')+th2('犯規','PF');
+const STATD=(c,n,per)=>{const v=x=>pv(x,n,per);const m2=c.fgm-c.tpm,a2=c.fga-c.tpa;return `<td>${v(c.tpm)}</td><td>${v(c.tpa)}</td><td>${pct(c.tpm,c.tpa)}</td><td>${v(m2)}</td><td>${v(a2)}</td><td>${pct(m2,a2)}</td><td>${v(c.ftm)}</td><td>${v(c.fta)}</td><td>${pct(c.ftm,c.fta)}</td><td>${v(c.oreb)}</td><td>${v(c.dreb)}</td><td><b>${v(c.reb)}</b></td><td>${v(c.stl)}</td><td>${v(c.ast)}</td><td>${v(c.blk)}</td><td>${v(c.tov)}</td><td>${v(c.pf)}</td>`};
+const modeBar=(act,cur)=>`<div class="seg mode" role="group" aria-label="總數或場均"><button class="${cur==='tot'?'on':''}" data-act="${act}" data-m="tot">總數 <small>Totals</small></button><button class="${cur==='avg'?'on':''}" data-act="${act}" data-m="avg">場均 <small>Per game</small></button></div>`;
+/* team totals from finished games, keyed like standings (team id, or name for teams typed in on the fly) */
+function teamTotals(gs){const T={};for(const g of gs){if(g.status!=='final')continue;const L=gameLines(g);for(const s of ['H','A']){const k=g[s].tid||g[s].name;const t=T[k]||(T[k]=line());for(const p of g[s].roster||[]){const l=L[p.id];if(!l)continue;for(const f in t)if(typeof l[f]==='number')t[f]+=l[f]}}}return T}
 const fmt=s=>{if(s>=60){const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')}return (Math.floor(s*10)/10).toFixed(1)};
 const fmtT=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function pName(g,s,pid){if(pid==='coach')return '教練';if(pid==='team')return '全隊';const p=(g[s].roster||[]).find(x=>x.id===pid);return p?`#${p.num} ${p.name}`:''}
@@ -807,10 +819,11 @@ function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;const
   if(S.L!==null){const pool=S.games.filter(inL);const ds=uniq([...((LD||{}).divs||[]),...pool.map(g=>g.div)]);if(S.dv&&!ds.includes(S.dv))S.dv='';gs=DV?pool:pool.filter(g=>!S.dv||g.div===S.dv);
     fl=`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>${ds.length?(DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="sdv" data-d=""${S.dv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="sdv" data-d="${esc(d)}"${S.dv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:`<div class="row"><label>組別<select data-ch="flt" data-k="dv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.dv?'selected':''}>${esc(d)}</option>`).join('')}</select></label></div>`):''}`}
   else{if(S.lg===undefined)S.lg=ls[0]||'';fl=filt('lg','dv','全部比賽');gs=fgames(S.lg,S.dv)}const rk=rankOf();const fb=rk==='fiba';
-  const tbl=(rows,sid)=>`<div class="scroll"><table class="sortable" data-sid="${sid}"><thead><tr><th>名次</th><th class="l">球隊</th><th>出賽</th><th>勝</th><th>負</th><th>勝率</th>${fb?'<th>積分</th>':''}<th>得分</th><th>失分</th><th>分差</th><th class="l">近況</th></tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr><td class="num" style="font-size:22px;font-weight:700;text-align:right">${i+1}</td><td class="l"><b>${esc(r.name)}</b>${r.tie&&r.gp?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gp?pct(r.w,r.gp):'—'}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${r.pf}</td><td>${r.pa}</td><td>${rk==='wd'?'<b>':''}${r.pf-r.pa>0?'+':''}${r.pf-r.pa}${rk==='wd'?'</b>':''}</td><td class="l">${r.form.slice(-5).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
+  const TT=teamTotals(gs);const per=(S.tmode||'tot')==='avg';const z=line();
+  const tbl=(rows,sid)=>`<div class="scroll"><table class="sortable stick2" data-sid="${sid}"><thead><tr>${th2('排名','#')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${th2('勝','W')}${th2('負','L')}${th2('勝率','PCT')}${fb?th2('積分','RP'):''}${th2('得分','P')}${th2('失分','PA')}${th2('分差','DIFF')}${th2('效率','EFF')}${STATH()}${th2('近況','FORM','l')}</tr></thead><tbody>
+  ${rows.map((r,i)=>{const c=TT[r.k]||z;const d=r.pf-r.pa;return `<tr><td class="num" style="font-size:22px;font-weight:700;text-align:right">${i+1}</td><td class="l"><b>${esc(r.name)}</b>${r.tie&&r.gp?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gp?pct(r.w,r.gp):'—'}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${pv(r.pf,r.gp,per)}</td><td>${pv(r.pa,r.gp,per)}</td><td>${rk==='wd'?'<b>':''}${d>0?'+':''}${per?avg(d,r.gp):d}${rk==='wd'?'</b>':''}</td><td class="eff">${pv(effOf(c),r.gp,per)}</td>${STATD(c,r.gp,per)}<td class="l">${r.form.slice(-5).join(' ')}</td></tr>`}).join('')}</tbody></table></div>`;
   const head=`<h2>戰績排名</h2>${fl}
-  <div class="row"><label>排名方式<select data-ch="rank">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===rk?'selected':''}>${v}</option>`).join('')}</select></label></div>`;
+  <div class="row"><label>排名方式<select data-ch="rank">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===rk?'selected':''}>${v}</option>`).join('')}</select></label>${modeBar('tmode',S.tmode||'tot')}</div>`;
   if(DV){const mem=new Set(LD.teams||[]);const secs=(S.dv?[S.dv]:DV).map((d,i)=>{const ids=new Set(S.teams.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).map(t=>t.id));
       const rows=standings(gs.filter(g=>ids.has(g.H.tid)||ids.has(g.A.tid)),rk).filter(r=>ids.has(r.k));
       for(const t of S.teams)if(ids.has(t.id)&&!rows.some(r=>r.k===t.id))rows.push({k:t.id,name:t.name,gp:0,w:0,l:0,pf:0,pa:0,pts:0,form:[]});
@@ -918,8 +931,8 @@ function vPlayers(){if(!S.games.length)return '<h2>球員數據</h2><p class="no
   return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'只計算這個聯盟／組別的比賽':'累計所有比賽'}（含進行中）。點選球員看每場表現，點欄位標題可以排序。</p>${tbar}
   <div class="row" style="margin:6px 0 10px"><input id="pl-q" class="plq" type="search" placeholder="🔍 搜尋球員：名字、背號或球隊" value="${esc(S.plq||'')}" autocomplete="off" aria-label="搜尋球員"><span class="note" id="pl-n"></span></div>
   <div id="pl-top">${sel?detail(sel):(S.player?noGames(S.player):'')+leaders(all)}</div>
-  <h3 style="margin:8px 0">全部球員</h3><div class="scroll"><table class="sortable stick1" data-sid="pl"><thead><tr><th class="l">球員</th><th class="l">球隊</th><th>出席</th><th>場均時間</th><th>+/-</th><th>得分</th><th>場均</th><th title="進球/出手">投籃</th><th>投籃%</th><th title="進球/出手">兩分</th><th>兩分%</th><th title="進球/出手">三分</th><th>三分%</th><th title="進球/出手">罰球</th><th>罰球%</th><th>籃板</th><th>進攻</th><th>防守</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th title="場均效率值">效率</th></tr></thead><tbody>
-  ${all.map(c=>`<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}/${c.tg}</td><td>${c.gp?fmtM(c.min/c.gp):'—'}</td><td>${c.pm>0?'+':''}${c.pm}</td><td>${c.pts}</td><td><b>${avg(c.pts,c.gp)}</b></td><td>${c.fgm}/${c.fga}</td><td>${pct(c.fgm,c.fga)}</td><td><b>${c.fgm-c.tpm}/${c.fga-c.tpa}</b></td><td>${pct(c.fgm-c.tpm,c.fga-c.tpa)}</td><td>${c.tpm}/${c.tpa}</td><td>${pct(c.tpm,c.tpa)}</td><td>${c.ftm}/${c.fta}</td><td>${pct(c.ftm,c.fta)}</td><td>${c.reb}</td><td>${c.oreb}</td><td>${c.dreb}</td><td>${c.ast}</td><td>${c.stl}</td><td>${c.blk}</td><td>${c.tov}</td><td>${c.pf}</td><td class="eff">${avg(effOf(c),c.gp)}</td></tr>`).join('')}</tbody></table></div>`}
+  <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><h3 style="margin:0">全部球員</h3>${modeBar('pmode',S.pmode||'tot')}</div><div class="scroll"><table class="sortable stick1" data-sid="pl"><thead><tr>${th2('球員','PLAYER','l')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${th2('時間','MIN')}${th2('得分','P')}${th2('效率','EFF')}${th2('投籃%','FG%')}${STATH()}${th2('正負值','+/-')}</tr></thead><tbody>
+  ${all.map(c=>{const per=(S.pmode||'tot')==='avg';const n=c.gp;return `<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}</td><td>${n?fmtM(per?c.min/n:c.min):'—'}</td><td><b>${pv(c.pts,n,per)}</b></td><td class="eff">${pv(effOf(c),n,per)}</td><td>${pct(c.fgm,c.fga)}</td>${STATD(c,n,per)}<td>${c.pm>0?'+':''}${per?avg(c.pm,n):c.pm}</td></tr>`}).join('')}</tbody></table></div>`}
 function noGames(pid){let p=null,t=null;for(const x of S.teams){const f=(x.roster||[]).find(r=>r.id===pid);if(f){p=f;t=x;break}}if(!p)return '';
   return `<div class="card" style="margin:10px 0"><h3 style="margin:0 0 4px">#${esc(p.num)} ${esc(p.name)}<span class="note" style="font-weight:400;margin-left:8px">${esc(t.name)}</span></h3><p class="note" style="margin:0 0 8px">${S.plg?'這個聯盟／組別':'目前'}還沒有這位球員的比賽紀錄，出賽後數據會出現在這裡。</p><button data-act="plx">看全部球員</button></div>`}
 const LB=[['pts','得分王','var(--fc)'],['reb','籃板王','var(--fc)'],['ast','助攻王','var(--fc)'],['stl','抄截王','var(--fc)'],['blk','火鍋王（阻攻）','var(--fc)'],['eff','效率王','var(--fc)']];
@@ -1006,6 +1019,7 @@ function allowAct(a){if(ADM.has(a)&&!isAdm()){noPerm(1);return false}if(REC.has(
 body[data-role=view] :is(${sel(REC,'act')},${sel(RECF,'form')},#boxp [data-act=open]){display:none!important}
 body:not([data-role=admin]) input[data-ch=tname]{pointer-events:none;border-color:transparent;background:transparent}`;document.head.appendChild(st)}
 const A={
+ tmode:d=>{S.tmode=d.m;render()},pmode:d=>{S.pmode=d.m;render()},
  who:()=>{if(!AUTH.tok){askLogin();return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
  lgo:d=>{enterL(d.all?null:d.l);S.tsel='';if(!['teams','stand','players','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
  lgopen:d=>{const g=S.games.find(x=>x.id===d.g);if(g)enterL(g.league||'');A.open(d)},
@@ -1186,7 +1200,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121116';
+const APPV='2026121117';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
