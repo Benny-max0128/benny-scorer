@@ -14,9 +14,8 @@
    COLOUR fixed night palette: black #0a0a0b, gold #d4af37, ivory ink; home blue and away red kept for instant team recognition, orange for warnings
    TYPE Barlow Condensed for numbers + Noto Sans TC for text
    LAYOUT laptop: scoreboard band, two team sheets side by side, log below; phone: stacked, action sheet sticky at bottom */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#ffffff;--ink:#1b1f27;--mute:#667085;--line:#e3e7ee;--panel:#f3f5f8;--home:#1c64d6;--away:#d6332a;--warn:#e8590c;--board:#11151c;--led:#f6c945;--gold:#b8892a;--gold2:#c99a33;--goldg:linear-gradient(135deg,#e2b955,#b8892a 50%,#7d5c0e);--fc:#e8590c;--c-make:#2f9e44;--c-miss:#7a8494;--c-reb:#0f8fa8;--c-ast:#7048e8;--c-def:#e08600;--c-tov:#d6336c;--c-foul:#e03131;--c-eff:#b8892a}
-/* function colours: 記錄台 orange, 戰績排名 teal, 球員數據 green, 球隊名單 purple, 規則速查 slate */
-body[data-view=home],nav [data-v=home]{--fc:#a8780f}body[data-view=live],body[data-view=box],body[data-view=rescue],nav [data-v=live]{--fc:#e8590c}body[data-view=stand],nav [data-v=stand]{--fc:#0b7285}body[data-view=players],nav [data-v=players]{--fc:#2f9e44}body[data-view=teams],nav [data-v=teams]{--fc:#9c36b5}body[data-view=rules],nav [data-v=rules]{--fc:#495057}body[data-view=sched],nav [data-v=sched]{--fc:#1971c2}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#ffffff;--ink:#1b1f27;--mute:#667085;--line:#e3e7ee;--panel:#f3f5f8;--home:#1c64d6;--away:#d6332a;--warn:#e8590c;--board:#11151c;--led:#f6c945;--gold:#b8892a;--gold2:#c99a33;--goldg:linear-gradient(135deg,#e2b955,#b8892a 50%,#7d5c0e);--fc:#946b0f;--c-make:#2f9e44;--c-miss:#6b7480;--c-reb:#6b7480;--c-ast:#6b7480;--c-def:#6b7480;--c-tov:#e03131;--c-foul:#e03131;--c-eff:#b8892a}
+/* one accent colour (gold) for every page; colour is kept only where it means something: home blue / away red, make green, foul/turnover red */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20110%20120%22%20fill%3D%22%23c89b2e%22%20fill-opacity%3D%22.07%22%3E%3Cpath%20d%3D%22M8%204C30%2034%2040%2072%2034%20116C50%2076%2044%2036%2014%202Z%22/%3E%3Cpath%20d%3D%22M40%200C60%2032%2068%2070%2060%20118C78%2076%2072%2034%2046%20-2Z%22/%3E%3Cpath%20d%3D%22M72%208C88%2036%2094%2070%2086%20112C102%2074%2098%2040%2078%206Z%22/%3E%3C/svg%3E") right -40px bottom -30px/min(60vw,520px) no-repeat fixed;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -36,7 +35,7 @@ header h1 b{font:italic 800 27px/1 "Barlow Condensed",sans-serif;background:var(
 header h1 small{display:block;font:500 12px/1.2 "Noto Sans TC",sans-serif;color:var(--mute);margin-top:3px;letter-spacing:.02em}
 header h1{font:700 22px/1.1 "Noto Sans TC",sans-serif;margin:0;letter-spacing:-.01em}
 nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{flex:none}
-nav button{background:#fff;color:var(--fc);border-color:color-mix(in srgb,var(--fc) 35%,#fff);font-weight:600}
+nav button{background:#fff;color:#344054;border-color:#d0d5dd;font-weight:600}
 nav button.cur{background:var(--fc);border-color:var(--fc);color:#fff;font-weight:700}
 main h2{border-left:6px solid var(--fc);padding-left:12px}
 main{padding:16px max(3vw,16px) 40px;max-width:1320px;margin:0 auto}
@@ -348,10 +347,10 @@ body.app main{padding-top:6px}
 .svs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}.svs i{font-style:normal;color:#98a2b3;font-size:13px}.svs small{flex-basis:100%}
 .svs .sl,.svs .sr{font-weight:700;font-size:17px;padding:3px 10px;border-radius:8px}.svs .sl{background:#f8f9fa;border:1px solid #dee2e6}.svs .sr{background:#343a40;color:#fff}
 .sact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}.sact button{min-height:38px;padding:2px 12px}.ssc{font:700 20px "Barlow Condensed",system-ui}
-.tag.sres{background:#e7f5ff;color:#1971c2}.tag.sp{background:#fff3bf;color:#8a6d00}.tag.sx{background:#f1f3f5;color:#868e96;text-decoration:line-through}
-.stoday{border-top:4px solid #1971c2;margin:8px 0 14px}.stoday h3{margin:0 0 8px}.spin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tag.sres{background:#f6efe0;color:#7d5a08}.tag.sp{background:#fff3bf;color:#8a6d00}.tag.sx{background:#f1f3f5;color:#868e96;text-decoration:line-through}
+.stoday{border-top:4px solid var(--fc);margin:8px 0 14px}.stoday h3{margin:0 0 8px}.spin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media(max-width:600px){.sit{grid-template-columns:auto 1fr}.sact{grid-column:1/-1;justify-content:flex-start}}
-.tdy{background:#1971c2;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
+.tdy{background:var(--fc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
 .tag.slive{background:#fff0e6;color:#e8590c;font-weight:700}
 </style>
 </head>
@@ -742,16 +741,16 @@ function sideList(){const q=(S.q||'').trim().toLowerCase();const has=x=>String(x
   const G=S.games.filter(g=>has(g.H.name)||has(g.A.name)||has(g.date)||has(g.loc)||has(g.league)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12);
   const sec=(h,arr)=>arr.length?`<h4>${h}</h4>${arr.join('')}`:'';
   const out=sec('聯盟',L.map(n=>it('lgo',`data-l="${esc(n)}"`,n,cnt(n).length+' 場',lcol(n),false,0)))+
-    sec('球隊',T.map(t=>it('sidet',`data-t="${esc(t.id)}"`,t.name,(t.roster||[]).length+' 人','#9c36b5',false,0)))+
-    sec('球員',P.slice(0,20).map(({t,p})=>it('sidep',`data-p="${esc(p.id)}"`,'#'+p.num+' '+(p.name||''),t.name,'#2f9e44',false,0)))+
-    sec('比賽',G.map(g=>it('box',`data-g="${esc(g.id)}"`,`${g.H.name} ${score(g,'H')}:${score(g,'A')} ${g.A.name}`,g.date||'','#e8590c',false,g.status==='live'?1:0)));
+    sec('球隊',T.map(t=>it('sidet',`data-t="${esc(t.id)}"`,t.name,(t.roster||[]).length+' 人','#667085',false,0)))+
+    sec('球員',P.slice(0,20).map(({t,p})=>it('sidep',`data-p="${esc(p.id)}"`,'#'+p.num+' '+(p.name||''),t.name,'#667085',false,0)))+
+    sec('比賽',G.map(g=>it('box',`data-g="${esc(g.id)}"`,`${g.H.name} ${score(g,'H')}:${score(g,'A')} ${g.A.name}`,g.date||'','#667085',false,g.status==='live'?1:0)));
   return out||'<p class="note" style="margin:10px">找不到符合的聯盟、球隊、球員或比賽。</p>'}
 function renderSide(){const el=$('#side');if(!el)return;const res=$('#side-res');
   if(!res){el.innerHTML=`<input class="sq" id="side-q" type="search" placeholder="🔍 搜尋球隊、球員、比賽" value="${esc(S.q||'')}" autocomplete="off" aria-label="搜尋"><div id="side-res">${sideList()}</div>`;return}
   res.innerHTML=sideList()}
 function ensureLg(n){let d=lgDoc(n);if(!d){const used=new Set();for(const g of S.games)if(g.league===n){used.add(g.H.tid);used.add(g.A.tid)}d={id:'lg-'+uid(),kind:'league',created:Date.now(),name:n,divs:uniq(S.games.filter(g=>g.league===n).map(g=>g.div)),teams:[...used].filter(Boolean),note:''};S.leagues.push(d)}return d}
 const inL=g=>S.L===null||(S.L===''?!g.league:g.league===S.L);
-const LCOL=['#e8590c','#1971c2','#2f9e44','#9c36b5','#0b7285','#c2255c','#a8780f','#5f3dc4'];
+const LCOL=['#946b0f'];
 const lcol=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return LCOL[h%LCOL.length]};
 const lgName=()=>S.L===null?'全部比賽':S.L===''?'友誼賽・未分聯盟':S.L;
 function lgTeams(){const d=S.L?lgDoc(S.L):null;const ids=d&&d.teams||[];const t=S.teams.filter(x=>ids.includes(x.id));return t.length>=2?t:null}
@@ -917,7 +916,7 @@ function vPlayers(){if(!S.games.length)return '<h2>球員數據</h2><p class="no
   ${all.map(c=>`<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}/${c.tg}</td><td>${c.gp?fmtM(c.min/c.gp):'—'}</td><td>${c.pm>0?'+':''}${c.pm}</td><td>${c.pts}</td><td><b>${avg(c.pts,c.gp)}</b></td><td>${c.fgm}/${c.fga}</td><td>${pct(c.fgm,c.fga)}</td><td><b>${c.fgm-c.tpm}/${c.fga-c.tpa}</b></td><td>${pct(c.fgm-c.tpm,c.fga-c.tpa)}</td><td>${c.tpm}/${c.tpa}</td><td>${pct(c.tpm,c.tpa)}</td><td>${c.ftm}/${c.fta}</td><td>${pct(c.ftm,c.fta)}</td><td>${c.reb}</td><td>${c.oreb}</td><td>${c.dreb}</td><td>${c.ast}</td><td>${c.stl}</td><td>${c.blk}</td><td>${c.tov}</td><td>${c.pf}</td><td class="eff">${avg(effOf(c),c.gp)}</td></tr>`).join('')}</tbody></table></div>`}
 function noGames(pid){let p=null,t=null;for(const x of S.teams){const f=(x.roster||[]).find(r=>r.id===pid);if(f){p=f;t=x;break}}if(!p)return '';
   return `<div class="card" style="margin:10px 0"><h3 style="margin:0 0 4px">#${esc(p.num)} ${esc(p.name)}<span class="note" style="font-weight:400;margin-left:8px">${esc(t.name)}</span></h3><p class="note" style="margin:0 0 8px">${S.plg?'這個聯盟／組別':'目前'}還沒有這位球員的比賽紀錄，出賽後數據會出現在這裡。</p><button data-act="plx">看全部球員</button></div>`}
-const LB=[['pts','得分王','var(--c-make)'],['reb','籃板王','var(--c-reb)'],['ast','助攻王','var(--c-ast)'],['stl','抄截王','var(--c-def)'],['blk','火鍋王（阻攻）','var(--c-tov)'],['eff','效率王','var(--c-eff)']];
+const LB=[['pts','得分王','var(--fc)'],['reb','籃板王','var(--fc)'],['ast','助攻王','var(--fc)'],['stl','抄截王','var(--fc)'],['blk','火鍋王（阻攻）','var(--fc)'],['eff','效率王','var(--fc)']];
 function leaders(all){const q=all.filter(c=>c.gp>0&&c.gp>=Math.ceil(c.tg/2));if(!q.length)return '';
   const card=([k,t,col])=>{const top=q.map(c=>({c,v:(k==='eff'?effOf(c):c[k])/c.gp})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.c.gp-a.c.gp).slice(0,5);
     return `<section class="lead" style="--lc:${col}"><h3>${t}<span class="note" style="font-weight:400;margin-left:auto">場均</span></h3><ol>${top.map((x,i)=>`<li data-act="pl" data-p="${esc(x.c.id)}"><span class="r">${i+1}</span><span><b>#${esc(x.c.num)} ${esc(x.c.name)}</b><small>${esc(x.c.team)}・${x.c.gp} 場</small></span><span class="v">${(Math.round(x.v*10)/10).toFixed(1)}</span></li>`).join('')||'<li><span></span><span class="note">還沒有數據</span><span></span></li>'}</ol></section>`};
@@ -1167,7 +1166,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121112';
+const APPV='2026121113';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
