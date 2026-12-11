@@ -772,7 +772,7 @@ const LCOL=['#946b0f'];
 const lcol=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return LCOL[h%LCOL.length]};
 const lgName=()=>S.L===null?'全部比賽':S.L===''?'友誼賽・未分聯盟':S.L;
 function lgTeams(){const d=S.L?lgDoc(S.L):null;const ids=d&&d.teams||[];const t=S.teams.filter(x=>ids.includes(x.id));return t.length>=2?t:null}
-function enterL(n){S.L=n;S.lg=n===null?'':n;S.dv='';S.plg=n===null?'':n;S.pdv='';S.player=null;S.lgedit=null;S.lgnew=false;try{localStorage.setItem('scorer.L',JSON.stringify(n))}catch(e){}}
+function enterL(n){/* test site: each simulated league is loaded on its own */if(window.SCORER_TEST_GO&&window.SCORER_TEST_GO(n))return;S.L=n;S.lg=n===null?'':n;S.dv='';S.plg=n===null?'':n;S.pdv='';S.player=null;S.lgedit=null;S.lgnew=false;try{localStorage.setItem('scorer.L',JSON.stringify(n))}catch(e){}}
 function vHome(){const live=S.games.filter(g=>g.status==='live');
   const stat=n=>{const gs=S.games.filter(g=>n===''?!g.league:g.league===n);const d=lgDoc(n);const tids=new Set(d&&d.teams||[]);for(const g of gs){tids.add(g.H.tid||g.H.name);tids.add(g.A.tid||g.A.name)}
     const last=gs.map(g=>g.date).filter(Boolean).sort().pop();const dv=uniq([...(d&&d.divs||[]),...gs.map(g=>g.div)]);
@@ -1200,7 +1200,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121118';
+const APPV='2026121119';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
