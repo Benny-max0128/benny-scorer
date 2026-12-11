@@ -197,6 +197,12 @@ table{font-size:13px}th,td{padding:6px 4px}
 .bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}
 }
 .win{color:#e03131}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.tgrid .tt{min-height:64px;padding:8px 6px;border-radius:12px;font-weight:700;line-height:1.25;word-break:break-all;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tgrid .tt small{font-weight:500;color:#667085;font-size:12px;margin-top:3px}
+.tgrid .tt.on{background:var(--fc);border-color:var(--fc);color:#fff}.tgrid .tt.on small{color:#fff}
+.cards.one{grid-template-columns:minmax(0,1fr)}.tgrid{scroll-margin-top:10px}
+@media(max-width:520px){.tgrid{gap:6px}.tgrid .tt{font-size:14px;min-height:58px;padding:6px 3px}}
 th .en{display:block;font-size:11px;font-weight:600;color:#98a2b3;letter-spacing:.02em;margin-top:2px}
 .seg.mode small{font-weight:500;opacity:.75}
 .who{border-radius:999px;min-height:36px;padding:4px 14px;font-weight:700;background:#fff;border:1px solid #d0d5dd;color:#344054;white-space:nowrap}.who.in{border-color:var(--fc);color:var(--fc)}body.app .who{display:none}
@@ -950,12 +956,13 @@ function detail(c){const gs=c.games.slice().sort((a,b)=>(a.g.date||'').localeCom
 function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[]);const order=S.L?S.teams.filter(t=>mem.has(t.id)):S.teams;
   const DV=lgDivs(LD);const OTH='__other';if(DV&&S.tdv!==OTH&&!DV.includes(S.tdv))S.tdv=DV[0];
   const inDv=t=>!DV?true:S.tdv===OTH?!tdivOf(LD,t.id):tdivOf(LD,t.id)===S.tdv;
-  const shown=order.filter(inDv);const pick=S.tsel&&shown.find(t=>t.id===S.tsel)||null;const hasOth=DV&&order.some(t=>!tdivOf(LD,t.id));
+  const shown=order.filter(inDv);const pick=S.tsel&&shown.find(t=>t.id===S.tsel)||(shown.length===1?shown[0]:null);const hasOth=DV&&order.some(t=>!tdivOf(LD,t.id));
   return `<h2>球隊名單</h2>${S.L?`<p class="note">目前聯盟：<b>${esc(S.L)}</b>，只顯示這個聯盟的球隊。${isAdm()?'新建立的球隊會自動加入這個聯盟；要加入其他已有的球隊，到「聯盟」頁按「編輯」勾選。':''}</p>`:''}<form class="row" data-form="newteam"><label>新球隊名稱<input id="t-n" required></label><button class="pri">建立球隊</button></form>
   ${S.teams.some(t=>t.sample)?'<p class="note">標示「範例」的球隊是示範資料，可以直接修改或刪除。</p>':''}
   ${DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區">${DV.map(d=>`<button data-act="tdv" data-d="${esc(d)}"${S.tdv===d?' class="on" aria-pressed="true"':''}>${esc(d)}<small>${order.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).length} 隊</small></button>`).join('')}${hasOth?`<button data-act="tdv" data-d="${OTH}"${S.tdv===OTH?' class="on" aria-pressed="true"':''}>其他球隊</button>`:''}</div>`:''}
-  ${shown.length>1?`<div class="tpick" role="toolbar" aria-label="選擇球隊"><button data-act="tsel" data-t=""${pick?'':' class="on" aria-pressed="true"'}>${DV&&S.tdv!==OTH?'全部'+esc(S.tdv):'全部'}</button>${shown.map(t=>`<button data-act="tsel" data-t="${esc(t.id)}"${pick&&pick.id===t.id?' class="on" aria-pressed="true"':''}>${esc(t.name)}</button>`).join('')}</div>`:''}
-  <div class="cards">${(pick?[pick]:shown).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span>${LD&&LD.divs&&LD.divs.length?` <select data-ch="tdv1" data-t="${esc(t.id)}" aria-label="分區" style="min-height:34px;padding:2px 8px"><option value="">未分區</option>${LD.divs.map(d=>`<option ${tdivOf(LD,t.id)===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''} <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
+  ${shown.length?`<div class="tgrid" role="group" aria-label="選擇球隊">${shown.map(t=>`<button class="tt${pick&&pick.id===t.id?' on':''}" data-act="tsel" data-t="${esc(t.id)}" aria-pressed="${pick&&pick.id===t.id?'true':'false'}">${esc(t.name)}<small>${(t.roster||[]).length} 人</small></button>`).join('')}</div>`:'<p class="note">這裡還沒有球隊。</p>'}
+  ${pick?'':shown.length?'<p class="note">點上面的球隊，就會在這裡顯示球員名單。</p>':''}
+  <div class="cards one" id="tcard">${(pick?[pick]:[]).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span>${LD&&LD.divs&&LD.divs.length?` <select data-ch="tdv1" data-t="${esc(t.id)}" aria-label="分區" style="min-height:34px;padding:2px 8px"><option value="">未分區</option>${LD.divs.map(d=>`<option ${tdivOf(LD,t.id)===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''} <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
    <ul class="roster">${(t.roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<li><span class="n">#${esc(p.num)}</span><span><button class="pname" data-act="rp" data-t="${esc(t.id)}" data-p="${esc(p.id)}" title="看 ${esc(p.name)} 的數據">${esc(p.name)}</button></span><button data-act="delp" data-t="${esc(t.id)}" data-p="${esc(p.id)}">移除</button></li>`).join('')||'<li class="note">還沒有球員</li>'}</ul>
    <form class="row" data-form="addp" data-t="${esc(t.id)}"><label>背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名<input name="nm" required></label><button>加入</button></form>
    ${isAdm()?`<button data-act="deltm" data-t="${esc(t.id)}">刪除球隊</button><p class="note">已記錄的比賽不受影響，球員數據會保留。</p>`:''}</div>`).join('')}</div>`}
@@ -1111,7 +1118,7 @@ const A={
  spre:d=>{const x=S.sched.find(y=>y.id===d.s);if(!x)return;if(x.league!==undefined&&x.league!==S.L)enterL(x.league);S.pre=x.id;S.gid=null;S.view='live';render();window.scrollTo(0,0)},spx:()=>{S.pre=null;render()},
  sdv:d=>{S.dv=d.d;render()},
  tdv:d=>{S.tdv=d.d;S.tsel=null;render()},
- tsel:d=>{S.tsel=d.t||null;render();const m=$('#main');m&&m.scrollIntoView({block:'start'})},
+ tsel:d=>{S.tsel=S.tsel===d.t?null:(d.t||null);render();if(S.tsel){const c=document.querySelector('.tgrid');c&&c.scrollIntoView({behavior:'smooth',block:'start'})}},
  deltm:d=>{const t=S.teams.find(x=>x.id===d.t);ask(`刪除球隊「${t.name}」？已記錄的比賽不會被刪除。`,()=>{delTeam(d.t);render()})},
  yes:()=>{const f=S.confirm&&S.confirm.fn;S.confirm=null;drawModal();f&&f()},no:()=>{S.confirm=null;drawModal()}
 };
@@ -1137,7 +1144,7 @@ const FORMS={
   if((g[s].roster||[]).some(p=>p.num===num)){toast(`#${num} 已經有人使用`,1);return}
   const p={id:uid(),num,name:nm};const pr=present(g,s);g[s].roster=[...(g[s].roster||[]),p];g[s].present=[...pr,p.id];saveGame(g);
   const t=isAdm()&&S.teams.find(x=>x.id===g[s].tid);if(t){t.roster=[...(t.roster||[]),clone(p)];saveTeam(t)}render();toast(`已加入 #${num} ${nm}`)},
- newteam:()=>{const n=$('#t-n').value.trim();if(!n)return;const t={id:uid(),name:n,roster:[]};S.teams.push(t);saveTeam(t);if(S.L){const d=ensureLg(S.L);d.teams=uniq([...(d.teams||[]),t.id]);saveLeague(d)}render()},
+ newteam:()=>{const n=$('#t-n').value.trim();if(!n)return;const t={id:uid(),name:n,roster:[]};S.teams.push(t);saveTeam(t);S.tsel=t.id;if(S.L){const d=ensureLg(S.L);d.teams=uniq([...(d.teams||[]),t.id]);saveLeague(d)}render()},
  league:f=>{const n=$('#lg-n').value.trim();if(!n)return;const ed=S.lgedit;if(n!==ed&&leagues().includes(n)){toast('已經有同名的聯盟',1);return}
    const dv=uniq($('#lg-d').value.split(/[,，、]/).map(x=>x.trim()));const tm=[...f.querySelectorAll('input[name=lgt]:checked')].map(i=>i.value);const note=$('#lg-note').value.trim();
    let d=ed?lgDoc(ed):null;if(!d){d={id:'lg-'+uid(),kind:'league',created:Date.now()};S.leagues.push(d)}const td={...(d.tdiv||{})};f.querySelectorAll('select[name=lgtd]').forEach(x=>{td[x.dataset.t]=x.value});Object.assign(d,{name:n,divs:dv,teams:tm,note,tdiv:td,rank:($('#lg-rk')||{}).value||d.rank||'wd'});saveLeague(d);
@@ -1200,7 +1207,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121119';
+const APPV='2026121120';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
