@@ -14,10 +14,10 @@
    COLOUR fixed night palette: black #0a0a0b, gold #d4af37, ivory ink; home blue and away red kept for instant team recognition, orange for warnings
    TYPE Barlow Condensed for numbers + Noto Sans TC for text
    LAYOUT laptop: scoreboard band, two team sheets side by side, log below; phone: stacked, action sheet sticky at bottom */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#ffffff;--ink:#1b1f27;--mute:#667085;--line:#e3e7ee;--panel:#f3f5f8;--home:#1c64d6;--away:#d6332a;--warn:#e8590c;--board:#11151c;--led:#f6c945;--gold:#b8892a;--gold2:#c99a33;--goldg:linear-gradient(135deg,#e2b955,#b8892a 50%,#7d5c0e);--fc:#946b0f;--c-make:#2f9e44;--c-miss:#6b7480;--c-reb:#6b7480;--c-ast:#6b7480;--c-def:#6b7480;--c-tov:#e03131;--c-foul:#e03131;--c-eff:#b8892a}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#ffffff;--ink:#1b1f27;--mute:#667085;--line:#e3e7ee;--panel:#f3f5f8;--home:#1c64d6;--away:#d6332a;--warn:#e8590c;--board:#11151c;--led:#f6c945;--gold:#7950f2;--gold2:#845ef7;--goldg:linear-gradient(135deg,#9775fa,#7950f2 50%,#4c2fa8);--fc:#6741d9;--c-make:#2f9e44;--c-miss:#6b7480;--c-reb:#6b7480;--c-ast:#6b7480;--c-def:#6b7480;--c-tov:#e03131;--c-foul:#e03131;--c-eff:#7950f2}
 /* one accent colour (gold) for every page; colour is kept only where it means something: home blue / away red, make green, foul/turnover red */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20110%20120%22%20fill%3D%22%23c89b2e%22%20fill-opacity%3D%22.07%22%3E%3Cpath%20d%3D%22M8%204C30%2034%2040%2072%2034%20116C50%2076%2044%2036%2014%202Z%22/%3E%3Cpath%20d%3D%22M40%200C60%2032%2068%2070%2060%20118C78%2076%2072%2034%2046%20-2Z%22/%3E%3Cpath%20d%3D%22M72%208C88%2036%2094%2070%2086%20112C102%2074%2098%2040%2078%206Z%22/%3E%3C/svg%3E") right -40px bottom -30px/min(60vw,520px) no-repeat fixed;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20110%20120%22%20fill%3D%22%237950f2%22%20fill-opacity%3D%22.07%22%3E%3Cpath%20d%3D%22M8%204C30%2034%2040%2072%2034%20116C50%2076%2044%2036%2014%202Z%22/%3E%3Cpath%20d%3D%22M40%200C60%2032%2068%2070%2060%20118C78%2076%2072%2034%2046%20-2Z%22/%3E%3Cpath%20d%3D%22M72%208C88%2036%2094%2070%2086%20112C102%2074%2098%2040%2078%206Z%22/%3E%3C/svg%3E") right -40px bottom -30px/min(60vw,520px) no-repeat fixed;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:6px 14px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -30,7 +30,7 @@ input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-
 .num,.big{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(3vw,16px) 10px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:inset 0 4px 0 var(--fc),0 1px 6px rgba(16,24,40,.05)}
 .brand{display:flex;align-items:center;gap:10px}
-.brand svg{width:34px;height:38px;flex:none}
+.brand svg{width:34px;height:34px;flex:none}
 header h1 b{font:italic 800 27px/1 "Barlow Condensed",sans-serif;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em}
 header h1 small{display:block;font:500 12px/1.2 "Noto Sans TC",sans-serif;color:var(--mute);margin-top:3px;letter-spacing:.02em}
 header h1{font:700 22px/1.1 "Noto Sans TC",sans-serif;margin:0;letter-spacing:-.01em}
@@ -158,11 +158,11 @@ tbody tr.click:hover{background:var(--panel)}
 tr.tot td{border-top:2px solid var(--ink);background:var(--panel)}
 .pdfsheet{position:fixed;left:-12000px;top:0;width:1100px;padding:28px 32px;background:#fff;color:#111;font:15px/1.5 "Noto Sans TC",sans-serif}
 .pdfsheet *{color:#111!important;background:transparent!important;box-shadow:none!important;border-color:#cfcfcf!important}
-.pdfsheet .pdfh{display:flex;align-items:baseline;gap:12px;border-bottom:3px solid #b8922a!important;padding-bottom:8px;margin-bottom:14px}
-.pdfsheet .pdfh b{font:italic 800 30px "Barlow Condensed",sans-serif;color:#8f6d14!important}.pdfsheet .pdfh span{color:#555!important}
-.pdfsheet h2{font-size:30px;margin:0 0 4px}.pdfsheet .card{border:1px solid #cfcfcf;border-top:5px solid #b8922a!important;break-inside:avoid}
+.pdfsheet .pdfh{display:flex;align-items:baseline;gap:12px;border-bottom:3px solid #7950f2!important;padding-bottom:8px;margin-bottom:14px}
+.pdfsheet .pdfh b{font:italic 800 30px "Barlow Condensed",sans-serif;color:#5f3dc4!important}.pdfsheet .pdfh span{color:#555!important}
+.pdfsheet h2{font-size:30px;margin:0 0 4px}.pdfsheet .card{border:1px solid #cfcfcf;border-top:5px solid #7950f2!important;break-inside:avoid}
 .pdfsheet table{font-size:14px}.pdfsheet th{color:#555!important}.pdfsheet tr.tot td{border-top:2px solid #111!important;background:#f2f2f2!important;font-weight:700}
-.pdfsheet .fig1{background:#f5f5f5!important}.pdfsheet .note{color:#555!important}.pdfsheet .tag{border:1px solid #b8922a}
+.pdfsheet .fig1{background:#f5f5f5!important}.pdfsheet .note{color:#555!important}.pdfsheet .tag{border:1px solid #7950f2}
 .pdfsheet .pdff{margin-top:14px;font-size:12px;color:#777!important}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 .bars{display:grid;gap:6px;margin:10px 0 16px}
@@ -199,7 +199,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 .win{color:#e03131}
 .myt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 8px}.myt label{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
 .myt select{min-height:40px;font-weight:600;border-color:var(--fc)}.myt .note{margin:0;font-size:13px}
-.scl.me{background:#f6ecd2;box-shadow:0 0 0 2px var(--fc) inset}.scl.fade{opacity:.38}.scl.fade:hover{opacity:.8}
+.scl.me{background:#ece7fd;box-shadow:0 0 0 2px var(--fc) inset}.scl.fade{opacity:.38}.scl.fade:hover{opacity:.8}
 .wkpick{margin:4px 0 8px}.wkpick button small{display:block;font-size:11px;font-weight:500;opacity:.8}
 .soff{border:1px dashed #d0d5dd;border-radius:10px;padding:8px 10px;color:#667085;background:#f9fafb;font-size:14px;align-self:start}.soff button{min-height:30px;padding:0 10px;font-size:12px;margin-left:6px}
 .tshort{display:flex;align-items:center;gap:8px;font-size:13px;color:#667085;margin:2px 0 6px}.tshort input{max-width:9em;min-height:34px;padding:2px 8px}
@@ -214,13 +214,13 @@ table{font-size:13px}th,td{padding:6px 4px}
 .stbl tbody th{font-size:12.5px;color:#667085;font-weight:600;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stbl tbody tr+tr td,.stbl tbody tr+tr th{border-top:1px solid #f3f4f6}
 .scl{width:100%;min-height:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 3px;padding:4px 2px;border:0;border-radius:7px;background:none;font-size:13.5px;font-weight:600;line-height:1.25;cursor:pointer}
-.scl:hover{background:#faf6ec}.scl.on{background:#f3e9cf}.scl.dim{opacity:.55;text-decoration:line-through}
+.scl:hover{background:#f6f3fe}.scl.on{background:#e9e3fd}.scl.dim{opacity:.55;text-decoration:line-through}
 .scl .sl,.scl .sr{padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-all}
 .scl .sl{background:#fff;border:1px solid #d0d5dd;color:#101828}.scl .sr{background:#344054;color:#fff;border:1px solid #344054}
 .scl .svs2{font-size:11px;color:#98a2b3;font-weight:500}
 .ssc2,.slv{flex-basis:100%;text-align:center;font-size:12.5px;font-variant-numeric:tabular-nums}.slv{color:#e03131;font-weight:700}
 .scl .tag{flex-basis:100%;text-align:center;font-size:11px;padding:0 6px}
-.spn{margin-top:6px;padding:8px;border-radius:8px;background:#faf6ec;font-size:14px;display:grid;gap:6px}
+.spn{margin-top:6px;padding:8px;border-radius:8px;background:#f6f3fe;font-size:14px;display:grid;gap:6px}
 .spb{display:flex;flex-wrap:wrap;gap:6px}.spb button{min-height:36px;padding:2px 12px}
 .sdone{margin-top:14px}.sdone>summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}
 @media(max-width:520px){.sdays{grid-template-columns:minmax(0,1fr);gap:5px}.stbl thead th.sdh{width:4.3em}.stbl th,.stbl td{padding:1px 3px}.stbl thead th{padding-bottom:2px}.scl{padding:2px 1px;font-size:13px}.scl .sl,.scl .sr{padding:0 4px;font-size:12.5px}.sd2{padding:2px 5px 3px}.swk{margin:4px 0 10px}.swk>h4{margin:0 0 4px}}
@@ -234,13 +234,13 @@ table{font-size:13px}th,td{padding:6px 4px}
 th .en{display:block;font-size:11px;font-weight:600;color:#98a2b3;letter-spacing:.02em;margin-top:2px}
 .seg.mode small{font-weight:500;opacity:.75}
 .who{border-radius:999px;min-height:36px;padding:4px 14px;font-weight:700;background:#fff;border:1px solid #d0d5dd;color:#344054;white-space:nowrap}.who.in{border-color:var(--fc);color:var(--fc)}body.app .who{display:none}
-.lgpill{border-radius:999px;border:1px solid color-mix(in srgb,#a8780f 45%,#fff);background:color-mix(in srgb,#a8780f 9%,#fff);color:#7d5a08;font-weight:700;min-height:36px;padding:4px 14px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgpill{border-radius:999px;border:1px solid color-mix(in srgb,#6741d9 45%,#fff);background:color-mix(in srgb,#6741d9 9%,#fff);color:#5f3dc4;font-weight:700;min-height:36px;padding:4px 14px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.app .lgpill{display:none}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:14px 0 24px}
-.lgc{position:relative;text-align:left;border:1px solid var(--line);border-top:6px solid var(--lc,#a8780f);border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.07);padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.lgc{position:relative;text-align:left;border:1px solid var(--line);border-top:6px solid var(--lc,#6741d9);border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.07);padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px}
 .lgc:hover{box-shadow:0 4px 14px rgba(16,24,40,.12)}.lgc h3{font-size:20px;margin:0;padding-right:70px}.lgc .meta{display:flex;flex-wrap:wrap;gap:6px}.lgc .meta span{font-size:13px;background:var(--panel);border-radius:999px;padding:3px 10px;color:var(--ink)}
-.lgc .go{margin-top:auto;align-self:flex-start;background:var(--lc,#a8780f);border-color:var(--lc,#a8780f);color:#fff;font-weight:700}.lgc .ed{position:absolute;top:10px;right:10px;min-height:34px;padding:2px 10px;font-size:13px}
-.lgc.add{border:2px dashed color-mix(in srgb,#a8780f 50%,#fff);border-top-width:2px;align-items:center;justify-content:center;color:#7d5a08;font-weight:700;font-size:18px;cursor:pointer;background:color-mix(in srgb,#a8780f 4%,#fff)}
+.lgc .go{margin-top:auto;align-self:flex-start;background:var(--lc,#6741d9);border-color:var(--lc,#6741d9);color:#fff;font-weight:700}.lgc .ed{position:absolute;top:10px;right:10px;min-height:34px;padding:2px 10px;font-size:13px}
+.lgc.add{border:2px dashed color-mix(in srgb,#6741d9 50%,#fff);border-top-width:2px;align-items:center;justify-content:center;color:#5f3dc4;font-weight:700;font-size:18px;cursor:pointer;background:color-mix(in srgb,#6741d9 4%,#fff)}
 .livebox{border:2px solid var(--warn);border-radius:12px;padding:10px 14px;margin:10px 0 16px;background:color-mix(in srgb,var(--warn) 6%,#fff)}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{flex-direction:row;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:15px;background:#fff}.chk input{width:20px;height:20px;min-height:0}
 .padh.q5{flex-wrap:wrap;gap:6px}.padh.q5 .hint{flex:1 1 100%}.padh.q5 .row{flex-wrap:wrap}
@@ -249,10 +249,10 @@ body.app .lgpill{display:none}
 #side .sq{width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-size:16px;background:#fff}
 #side h4{margin:16px 4px 6px;font-size:13px;color:var(--mute);letter-spacing:.06em}
 #side .si{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:9px;background:transparent;padding:9px 10px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
-#side .si:hover{background:var(--panel)}#side .si.cur{background:color-mix(in srgb,var(--sc,#a8780f) 13%,#fff);font-weight:700}
-#side .si i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc,#a8780f)}#side .si span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#side .si small{flex:none;color:var(--mute);font-size:13px}
+#side .si:hover{background:var(--panel)}#side .si.cur{background:color-mix(in srgb,var(--sc,#6741d9) 13%,#fff);font-weight:700}
+#side .si i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc,#6741d9)}#side .si span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#side .si small{flex:none;color:var(--mute);font-size:13px}
 #side .si .lv{background:var(--warn);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px}
-#side .add{margin-top:8px;width:100%;border:2px dashed color-mix(in srgb,#a8780f 50%,#fff);color:#7d5a08;background:#fff;font-weight:700}
+#side .add{margin-top:8px;width:100%;border:2px dashed color-mix(in srgb,#6741d9 50%,#fff);color:#5f3dc4;background:#fff;font-weight:700}
 @media (min-width:900px){body:not(.app){display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto 1fr}body:not(.app) header{grid-column:1/-1}
  body:not(.app) #side{display:block;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:14px 12px 40px;border-right:1px solid var(--line);background:rgba(255,255,255,.85)}body:not(.app) main{grid-column:2;margin:0;max-width:none;min-width:0}}
 @media (max-width:899px){body.sideopen #side{display:block;position:fixed;z-index:60;top:0;left:0;bottom:0;width:min(330px,86vw);overflow:auto;background:#fff;padding:16px 12px 40px;box-shadow:4px 0 24px rgba(0,0,0,.2)}body.sideopen #sideback{display:block;position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.35)}}
@@ -276,7 +276,7 @@ td.eff{font-weight:700;color:color-mix(in srgb,var(--c-eff) 85%,#000)}
 html,body{height:100%}
 body.app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 body.app header{flex:none;padding:6px max(2vw,10px);flex-wrap:nowrap}
-body.app header h1{font-size:16px;white-space:nowrap}body.app header h1 b{font-size:21px}body.app header h1 small{display:none}body.app .brand svg{width:24px;height:28px}
+body.app header h1{font-size:16px;white-space:nowrap}body.app header h1 b{font-size:21px}body.app header h1 small{display:none}body.app .brand svg{width:26px;height:26px}
 body.app nav button{min-height:36px;padding:4px 10px;font-size:14px}
 body.app main{flex:1;min-height:0;max-width:none;width:100%;padding:8px max(2vw,10px) 8px;display:flex;flex-direction:column}
 body.app main>.warnline{flex:none;margin:0 0 6px;padding:4px 10px;font-size:13px}
@@ -385,7 +385,7 @@ body.app main{padding-top:6px}
 .svs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}.svs i{font-style:normal;color:#98a2b3;font-size:13px}.svs small{flex-basis:100%}
 .svs .sl,.svs .sr{font-weight:700;font-size:17px;padding:3px 10px;border-radius:8px}.svs .sl{background:#f8f9fa;border:1px solid #dee2e6}.svs .sr{background:#343a40;color:#fff}
 .sact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}.sact button{min-height:38px;padding:2px 12px}.ssc{font:700 20px "Barlow Condensed",system-ui}
-.tag.sres{background:#f6efe0;color:#7d5a08}.tag.sp{background:#fff3bf;color:#8a6d00}.tag.sx{background:#f1f3f5;color:#868e96;text-decoration:line-through}
+.tag.sres{background:#f0ebfd;color:#5f3dc4}.tag.sp{background:#fff3bf;color:#8a6d00}.tag.sx{background:#f1f3f5;color:#868e96;text-decoration:line-through}
 .stoday{border-top:4px solid var(--fc);margin:8px 0 14px}.stoday h3{margin:0 0 8px}.spin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media(max-width:600px){.sit{grid-template-columns:auto 1fr}.sact{grid-column:1/-1;justify-content:flex-start}}
 .tdy{background:var(--fc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
@@ -394,8 +394,8 @@ body.app main{padding-top:6px}
 </head>
 <body>
 <header>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2b955"/><stop offset=".5" stop-color="#b8892a"/><stop offset="1" stop-color="#7d5c0e"/></linearGradient><symbol id="claw" viewBox="0 0 110 120"><path d="M8 4C30 34 40 72 34 116C50 76 44 36 14 2Z"/><path d="M40 0C60 32 68 70 60 118C78 76 72 34 46 -2Z"/><path d="M72 8C88 36 94 70 86 112C102 74 98 40 78 6Z"/></symbol></defs></svg>
-  <div class="brand"><svg aria-hidden="true" fill="url(#gg)"><use href="#claw"/></svg><h1><b>BallVerse</b><small>籃球記錄台</small></h1></div><button id="lgpill" class="lgpill" data-act="side" aria-label="聯盟列表和搜尋">🏆 選擇聯盟</button><button id="who" class="who" data-act="who" hidden>登入</button>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9775fa"/><stop offset=".5" stop-color="#7950f2"/><stop offset="1" stop-color="#4c2fa8"/></linearGradient><symbol id="claw" viewBox="0 0 110 120"><path d="M8 4C30 34 40 72 34 116C50 76 44 36 14 2Z"/><path d="M40 0C60 32 68 70 60 118C78 76 72 34 46 -2Z"/><path d="M72 8C88 36 94 70 86 112C102 74 98 40 78 6Z"/></symbol></defs></svg>
+  <div class="brand"><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f76707" stroke="#1b1f27" stroke-width="2"/><g fill="none" stroke="#1b1f27" stroke-width="2" stroke-linecap="round"><path d="M20 2v36M2 20h36M8.5 6.2c7.5 7.6 7.5 20 0 27.6M31.5 6.2c-7.5 7.6-7.5 20 0 27.6"/></g></svg><h1><b>BallVerse</b><small>籃球記錄台</small></h1></div><button id="lgpill" class="lgpill" data-act="side" aria-label="聯盟列表和搜尋">🏆 選擇聯盟</button><button id="who" class="who" data-act="who" hidden>登入</button>
   <nav id="nav">
     <button data-act="nav" data-v="home">聯盟</button>
     <button data-act="nav" data-v="live">記錄台</button>
@@ -818,7 +818,7 @@ const lgDivs=LD=>LD&&LD.divs&&LD.divs.length&&LD.tdiv&&Object.values(LD.tdiv).so
 const tdivOf=(LD,tid)=>LD&&LD.tdiv&&LD.divs&&LD.divs.includes(LD.tdiv[tid])?LD.tdiv[tid]:'';
 /* sidebar: league list, and search across leagues, teams, players and games */
 function sideList(){const q=(S.q||'').trim().toLowerCase();const has=x=>String(x||'').toLowerCase().includes(q);
-  const it=(act,attrs,label,small,col,cur,lv)=>`<button class="si${cur?' cur':''}" data-act="${act}" ${attrs} style="--sc:${col||'#a8780f'}"><i></i><span>${esc(label)}</span>${lv?`<small class="lv">${lv} 進行中</small>`:''}${small!==''?`<small>${esc(small)}</small>`:''}</button>`;
+  const it=(act,attrs,label,small,col,cur,lv)=>`<button class="si${cur?' cur':''}" data-act="${act}" ${attrs} style="--sc:${col||'#6741d9'}"><i></i><span>${esc(label)}</span>${lv?`<small class="lv">${lv} 進行中</small>`:''}${small!==''?`<small>${esc(small)}</small>`:''}</button>`;
   const cnt=n=>S.games.filter(g=>n===''?!g.league:g.league===n);
   if(!q){const names=leagues();const none=S.games.some(g=>!g.league);
     return `<h4>聯盟</h4>${names.map(n=>{const gs=cnt(n);return it('lgo',`data-l="${esc(n)}"`,n,gs.length+' 場',lcol(n),S.L===n&&S.view!=='home',gs.filter(g=>g.status==='live').length)}).join('')||'<p class="note" style="margin:4px 10px">還沒有聯盟</p>'}
@@ -839,7 +839,7 @@ function renderSide(){const el=$('#side');if(!el)return;const res=$('#side-res')
   res.innerHTML=sideList()}
 function ensureLg(n){let d=lgDoc(n);if(!d){const used=new Set();for(const g of S.games)if(g.league===n){used.add(g.H.tid);used.add(g.A.tid)}d={id:'lg-'+uid(),kind:'league',created:Date.now(),name:n,divs:uniq(S.games.filter(g=>g.league===n).map(g=>g.div)),teams:[...used].filter(Boolean),note:''};S.leagues.push(d)}return d}
 const inL=g=>S.L===null||(S.L===''?!g.league:g.league===S.L);
-const LCOL=['#946b0f'];
+const LCOL=['#6741d9'];
 const lcol=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return LCOL[h%LCOL.length]};
 const lgName=()=>S.L===null?'全部比賽':S.L===''?'友誼賽・未分聯盟':S.L;
 function lgTeams(){const d=S.L?lgDoc(S.L):null;const ids=d&&d.teams||[];const t=S.teams.filter(x=>ids.includes(x.id));return t.length>=2?t:null}
@@ -862,7 +862,7 @@ function vHome(){const live=S.games.filter(g=>g.status==='live');
 function lgForm(){const ed=S.lgedit;const d=ed?(lgDoc(ed)||{name:ed,divs:uniq(S.games.filter(g=>g.league===ed).map(g=>g.div)),teams:[],note:''}):{name:'',divs:[],teams:[],note:''};
   const used=new Set();if(ed)for(const g of S.games)if(g.league===ed){used.add(g.H.tid);used.add(g.A.tid)}
   const sel=new Set(d.teams&&d.teams.length?d.teams:[...used]);
-  return `<form class="card" data-form="league" style="border-top:5px solid #a8780f;margin:12px 0"><h3>${ed?'編輯聯盟':'新增聯盟'}</h3>
+  return `<form class="card" data-form="league" style="border-top:5px solid #6741d9;margin:12px 0"><h3>${ed?'編輯聯盟':'新增聯盟'}</h3>
    <div class="row"><label style="flex:1 1 260px">聯盟名稱<input id="lg-n" required maxlength="40" placeholder="例如：2026 冬季社會組聯賽" value="${esc(d.name)}"></label>
    <label style="flex:1 1 260px">組別（可空白，用逗號分開）<input id="lg-d" placeholder="例如：男子組, 女子組" value="${esc((d.divs||[]).join(', '))}"></label>
    <label style="flex:1 1 260px">排名方式<select id="lg-rk">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===(d.rank||'wd')?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1027,7 +1027,7 @@ function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[
   ${DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區">${DV.map(d=>`<button data-act="tdv" data-d="${esc(d)}"${S.tdv===d?' class="on" aria-pressed="true"':''}>${esc(d)}<small>${order.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).length} 隊</small></button>`).join('')}${hasOth?`<button data-act="tdv" data-d="${OTH}"${S.tdv===OTH?' class="on" aria-pressed="true"':''}>其他球隊</button>`:''}</div>`:''}
   ${shown.length?`<div class="tgrid" role="group" aria-label="選擇球隊">${shown.map(t=>`<button class="tt${pick&&pick.id===t.id?' on':''}" data-act="tsel" data-t="${esc(t.id)}" aria-pressed="${pick&&pick.id===t.id?'true':'false'}">${esc(t.name)}<small>${(t.roster||[]).length} 人</small></button>`).join('')}</div>`:'<p class="note">這裡還沒有球隊。</p>'}
   ${pick?'':shown.length?'<p class="note">點上面的球隊，就會在這裡顯示球員名單。</p>':''}
-  <div class="cards one" id="tcard">${(pick?[pick]:[]).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #a8780f"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${isAdm()?`<label class="tshort">賽程表用的簡稱<input data-ch="tshort" data-t="${esc(t.id)}" value="${esc(t.short||'')}" maxlength="6" placeholder="可空白，例如：機械"></label>`:''}${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#a8780f;color:#fff">參賽中</span>${LD&&LD.divs&&LD.divs.length?` <select data-ch="tdv1" data-t="${esc(t.id)}" aria-label="分區" style="min-height:34px;padding:2px 8px"><option value="">未分區</option>${LD.divs.map(d=>`<option ${tdivOf(LD,t.id)===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''} <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
+  <div class="cards one" id="tcard">${(pick?[pick]:[]).map(t=>`<div class="card"${S.L&&mem.has(t.id)?' style="border-top:5px solid #6741d9"':''}><h3><input data-ch="tname" data-t="${esc(t.id)}" value="${esc(t.name)}" aria-label="球隊名稱" style="flex:1;font-weight:700">${t.sample?'<span class="tag note">範例</span>':''}</h3>${isAdm()?`<label class="tshort">賽程表用的簡稱<input data-ch="tshort" data-t="${esc(t.id)}" value="${esc(t.short||'')}" maxlength="6" placeholder="可空白，例如：機械"></label>`:''}${S.L?(mem.has(t.id)?`<p style="margin:4px 0"><span class="tag" style="background:#6741d9;color:#fff">參賽中</span>${LD&&LD.divs&&LD.divs.length?` <select data-ch="tdv1" data-t="${esc(t.id)}" aria-label="分區" style="min-height:34px;padding:2px 8px"><option value="">未分區</option>${LD.divs.map(d=>`<option ${tdivOf(LD,t.id)===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''} <button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">移出這個聯盟</button></p>`:`<p style="margin:4px 0"><button data-act="lgtm" data-t="${esc(t.id)}" style="min-height:34px;padding:2px 10px">＋ 加入「${esc(S.L)}」</button></p>`):''}
    <ul class="roster">${(t.roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<li><span class="n">#${esc(p.num)}</span><span><button class="pname" data-act="rp" data-t="${esc(t.id)}" data-p="${esc(p.id)}" title="看 ${esc(p.name)} 的數據">${esc(p.name)}</button></span><button data-act="delp" data-t="${esc(t.id)}" data-p="${esc(p.id)}">移除</button></li>`).join('')||'<li class="note">還沒有球員</li>'}</ul>
    <form class="row" data-form="addp" data-t="${esc(t.id)}"><label>背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名<input name="nm" required></label><button>加入</button></form>
    ${isAdm()?`<button data-act="deltm" data-t="${esc(t.id)}">刪除球隊</button><p class="note">已記錄的比賽不受影響，球員數據會保留。</p>`:''}</div>`).join('')}</div>`}
@@ -1299,7 +1299,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121125';
+const APPV="2026121126";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
