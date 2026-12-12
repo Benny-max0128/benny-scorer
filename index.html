@@ -197,6 +197,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 .bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}
 }
 .win{color:#e03131}
+.sbulk{margin:0 0 12px}.sbulk summary{cursor:pointer;font-weight:600;color:var(--fc);padding:4px 0}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
 .tgrid .tt{min-height:64px;padding:8px 6px;border-radius:12px;font-weight:700;line-height:1.25;word-break:break-all;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .tgrid .tt small{font-weight:500;color:#667085;font-size:12px;margin-top:3px}
@@ -699,7 +700,7 @@ function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&
   const auth=!API||isAdm()?'':`<p class="note sauth">大家都看得到賽程；新增或修改賽程只有管理者可以。${AUTH.tok?'':'　<button data-act="login">登入</button>'}</p>`;
   return `<h2>賽程</h2>${S.L!==null?`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>`:''}${auth}
   ${DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="ssdv" data-d=""${S.sdv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="ssdv" data-d="${esc(d)}"${S.sdv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:''}
-  ${canSched()?(S.sedit&&(S.sedit!=='new'||S.L)?sForm():S.L?`<p><button class="pri" data-act="snew">＋ 預約比賽</button></p>`:'<p class="note">先在「聯盟」選一個聯盟，才能新增這個聯盟的預約比賽。</p>'):''}
+  ${canSched()?(S.sedit&&(S.sedit!=='new'||S.L)?sForm():S.L?`<p><button class="pri" data-act="snew">＋ 預約比賽</button></p><details class="sbulk"><summary>批次新增（一次貼上多場）</summary><p class="note">一行一場：<b>日期 時間 場地 左隊 右隊</b>，後面可以加備註。例如：<code>12/21 12:10 A 運管 AI</code>。隊名可以只打開頭（例如「機械」）。同一天、同時間、同場地已經有預約的，會改成新的對戰。</p><textarea id="sb-t" rows="8" style="width:100%;font-size:15px" placeholder="12/21 12:10 A 運管 AI&#10;12/21 13:10 A 國企 機械"></textarea><p><button class="pri" data-act="sbulk">預覽並新增</button></p></details>`:'<p class="note">先在「聯盟」選一個聯盟，才能新增這個聯盟的預約比賽。</p>'):''}
   <p class="note">左隊穿<b>淺色</b>、板凳在記錄台左側；右隊穿<b>深色</b>、板凳在右側。開始記錄時左隊＝主隊、右隊＝客隊。</p>
   <h3 class="dvh" style="margin-top:16px">即將進行</h3>${up.length?byDate(up).map(([d,xs])=>`<section class="sday${d===today?' today':''}"><h4>${dlabel(d)}${d===today?'<span class="tdy">今天</span>':''}</h4><ul class="slist">${xs.map(x=>sItem(x,{lg:S.L===null})).join('')}</ul></section>`).join(''):'<p class="note">目前沒有預約的比賽。</p>'}
   ${done.length?`<h3 class="dvh" style="margin-top:22px">已結束</h3>${byDate(done).map(([d,xs])=>`<section class="sday"><h4>${dlabel(d)}</h4><ul class="slist">${xs.map(x=>sItem(x,{lg:S.L===null})).join('')}</ul></section>`).join('')}`:''}`}
@@ -1015,7 +1016,7 @@ document.addEventListener('click',e=>{const th=e.target.closest('th.sth');if(!th
 /* ---------- roles: 一般人（只能看）／記錄員（記錄比賽）／管理者（全部）. The backend enforces the same rules. ---------- */
 const ROLE=()=>!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
 const isAdm=()=>ROLE()==='admin',canRec=()=>ROLE()==='admin'||ROLE()==='rec';
-const ADM=new Set('lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel pinset'.split(' '));
+const ADM=new Set('lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel sbulk pinset'.split(' '));
 const REC=new Set('pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl'.split(' '));
 const ADMF=new Set(['league','newteam','addp','sched']),RECF=new Set(['newgame','gadd','gaddq','clk']);
 const ADMC=new Set(['tname','tdv1','rank']),RECC=new Set(['gtn','gpn','ginfo']);
@@ -1114,6 +1115,8 @@ const A={
  rp:d=>{S.view='players';S.plg='';S.pdv='';S.pteam=d.t;S.player=d.p;S.plq='';render();window.scrollTo(0,0)},
  login:()=>askLogin(),logout:()=>{apiOp('logout',{tok:AUTH.tok});setAuth(null);S.sedit=null;toast('已登出');render()},
  ssdv:d=>{S.sdv=d.d;render()},snew:()=>{S.sedit='new';render()},sedit:d=>{S.sedit=d.s;render();const f=$('.sform');f&&f.scrollIntoView({block:'start',behavior:'smooth'})},scancel:()=>{S.sedit=null;render()},
+ sbulk:()=>{const L=S.L;const t=($('#sb-t')||{}).value||'';const {ok,bad}=parseBulk(t,L);if(!ok.length){toast(bad.length?'看不懂：'+bad[0]:'請先貼上賽程',1);return}
+   ask(`要把這 ${ok.length} 場加到「${L}」的賽程嗎？${bad.length?`（有 ${bad.length} 行看不懂，會略過：${bad.slice(0,3).join('；')}）`:''} 第一場：${dlabel(ok[0].date)} ${ok[0].time} ${ok[0].court} 場 ${tName(ok[0].H)} vs ${tName(ok[0].A)}`,()=>{applyBulk(ok,L);const ta=$('#sb-t');if(ta)ta.value=''})},
  sdel:d=>{const x=S.sched.find(y=>y.id===d.s);if(!x)return;ask(`刪除 ${dlabel(x.date)} ${x.time||''} ${tName(x.H)} vs ${tName(x.A)} 這場預約？已經記錄的比賽不會被刪除。`,()=>{delSched(d.s);S.sedit=null;render()})},
  spre:d=>{const x=S.sched.find(y=>y.id===d.s);if(!x)return;if(x.league!==undefined&&x.league!==S.L)enterL(x.league);S.pre=x.id;S.gid=null;S.view='live';render();window.scrollTo(0,0)},spx:()=>{S.pre=null;render()},
  sdv:d=>{S.dv=d.d;render()},
@@ -1122,6 +1125,24 @@ const A={
  deltm:d=>{const t=S.teams.find(x=>x.id===d.t);ask(`刪除球隊「${t.name}」？已記錄的比賽不會被刪除。`,()=>{delTeam(d.t);render()})},
  yes:()=>{const f=S.confirm&&S.confirm.fn;S.confirm=null;drawModal();f&&f()},no:()=>{S.confirm=null;drawModal()}
 };
+/* bulk schedule: "12/21 12:10 A 運管 AI 備註" per line */
+function parseBulk(text,L){const LD=lgDoc(L);const pool=teamsOfL(L);const ok=[],bad=[];const now=new Date();
+  const team=n=>{n=n.trim();return pool.find(t=>t.name===n)||(c=>c.length===1?c[0]:null)(pool.filter(t=>t.name.startsWith(n)))};
+  for(const raw of text.split(/\n/)){const line=raw.trim();if(!line)continue;const w=line.split(/\s+/);
+    const dm=(w[0]||'').match(/^(?:(\d{4})[-\/])?(\d{1,2})[-\/](\d{1,2})$/),tm=(w[1]||'').match(/^(\d{1,2})[:：](\d{2})$/),cm=(w[2]||'').match(/^([ABCabc])場?$/);
+    if(!dm||!tm||!cm||w.length<5){bad.push(line);continue}
+    let y=dm[1]?+dm[1]:now.getFullYear();const mo=+dm[2];if(!dm[1]&&mo<now.getMonth()+1-5)y++;
+    const h=team(w[3]),a=team(w[4]);if(!h||!a||h.id===a.id){bad.push(line+'（找不到隊名）');continue}
+    const dh=tdivOf(LD,h.id),da=tdivOf(LD,a.id);
+    ok.push({date:`${y}-${String(mo).padStart(2,'0')}-${String(+dm[3]).padStart(2,'0')}`,time:`${String(+tm[1]).padStart(2,'0')}:${tm[2]}`,court:cm[1].toUpperCase(),H:h.id,A:a.id,div:dh&&dh===da?dh:'',note:w.slice(5).join(' ')})}
+  return {ok,bad}}
+async function applyBulk(rows,L){let add=0,chg=0,same=0;const todo=[];
+  for(const v of rows){const ex=S.sched.find(x=>x.league===L&&x.date===v.date&&x.time===v.time&&x.court===v.court&&x.st!=='cancelled');
+    if(ex){if(ex.H===v.H&&ex.A===v.A){same++;continue}Object.assign(ex,{H:v.H,A:v.A,div:v.div},v.note?{note:v.note}:{},{by:AUTH.email||'',updated:Date.now()});chg++;todo.push(ex)}
+    else{const x={id:'s'+uid(),league:L,created:Date.now(),st:'',no:'',...v,by:AUTH.email||'',updated:Date.now()};S.sched.push(x);add++;todo.push(x)}}
+  VER++;render();
+  if(S.mode==='local')store.set();else for(let i=0;i<todo.length;i++){await put('sched/'+todo[i].id,todo[i]);toast(`賽程存進雲端 ${i+1}/${todo.length}`)}
+  toast(`完成：新增 ${add} 場、修改 ${chg} 場${same?`、${same} 場本來就有`:''}`)}
 const FORMS={
  sched:()=>{const h=$('#s-h').value,a=$('#s-a').value;if(!h||!a||h===a){toast('左隊和右隊不能相同',1);return}
    const v={date:$('#s-d').value,time:$('#s-t').value,court:$('#s-c').value,div:($('#s-v')||{}).value||'',H:h,A:a,st:$('#s-st').value,no:$('#s-no').value.trim(),note:$('#s-n').value.trim()};
@@ -1207,7 +1228,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV='2026121120';
+const APPV='2026121121';
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
