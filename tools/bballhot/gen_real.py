@@ -91,7 +91,7 @@ print('quarters', qs)
 for p, v in sorted(mins.items(), key=lambda x: -x[1]): print(p, fmt(v), round(v, 1))
 
 doc = CFG['doc'] if CFG else {'v': 1, 'src': 'bballhot', 'replace': True, 'league': '五虎盃', 'div': '東區', 'date': '2026-12-14', 'time': '13:10', 'court': 'C',
-       'loc': '淡江體育館', 'name': '數據來源：bballhot 逐球紀錄', 'qmin': 10, 'q': 4,
+       'loc': '淡江體育館', 'name': '', 'qmin': 10, 'q': 4,
        'H': {'team': '管科', 'players': [{'name': n} for n in ['楊傑宇', '陳俊才', '徐鏡濰', '蘇哲玄', '陳柏佑', '阮顥', '蔡雨龍', '黃柏澔']]},
        'A': {'team': '電機', 'players': [{'name': n} for n in ['黎光洋', '葉書佑', '許明捷', '張祐', '林建德', '廖笙安', '黃浩哲', '林侑緯', '韓亞倫', '李惇任', '張祖睿']]},
        }
