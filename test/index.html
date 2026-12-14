@@ -549,7 +549,9 @@ async function tryImport(){const path=new URLSearchParams(location.search).get('
   for(const s of ['H','A']){const t=pool.find(x=>x.name===d[s].team)||S.teams.find(x=>x.name===d[s].team);if(!t){toast('找不到球隊：'+d[s].team,1);clean();return}
     const roster=clone(t.roster||[]);const id={};
     for(const x of d[s].players){let p=roster.find(r=>r.name===x.name)||(x.num!=null&&roster.find(r=>r.num===String(x.num)));
-      if(!p){p={id:uid(),num:String(x.num??''),name:x.name};roster.push(p);miss.push(t.name+' '+x.name)}id[x.name]=p.id}
+      if(!p){p={id:uid(),num:String(x.num??''),name:x.name};roster.push(p);miss.push(t.name+' '+x.name)}
+      else if(x.num!=null&&p.num!==String(x.num))p.num=String(x.num);/* number worn in this game only; the team roster keeps its own */
+      id[x.name]=p.id}
     T[s]={t,roster,id}}
   /* the same game already here: only a game imported earlier from the same source may be replaced (d.replace) */
   const ex=S.games.find(g=>g.date===d.date&&g.H.tid===T.H.t.id&&g.A.tid===T.A.t.id&&(g.league||'')===(d.league||''));
@@ -1331,7 +1333,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121402";
+const APPV="2026121403";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
