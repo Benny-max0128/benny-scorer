@@ -224,6 +224,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 .spb{display:flex;flex-wrap:wrap;gap:6px}.spb button{min-height:36px;padding:2px 12px}
 .sdone{margin-top:14px}.sdone>summary{cursor:pointer;font-weight:700;font-size:16px;padding:4px 0}
 @media(max-width:520px){.sdays{grid-template-columns:minmax(0,1fr);gap:5px}.stbl thead th.sdh{width:4.3em}.stbl th,.stbl td{padding:1px 3px}.stbl thead th{padding-bottom:2px}.scl{padding:2px 1px;font-size:13px}.scl .sl,.scl .sr{padding:0 4px;font-size:12.5px}.sd2{padding:2px 5px 3px}.swk{margin:4px 0 10px}.swk>h4{margin:0 0 4px}}
+.numbtn{min-height:32px;padding:2px 12px;font-size:14px;font-weight:600}.numed{margin:6px 0 10px;padding:8px 10px;border:1px dashed color-mix(in srgb,var(--fc) 45%,#fff);border-radius:10px;background:color-mix(in srgb,var(--fc) 5%,#fff)}.numg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px}.numg label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;margin:0}.numg input{width:4.2em;min-height:38px;text-align:center;font-weight:700}
 .sbulk{margin:0 0 12px}.sbulk summary{cursor:pointer;font-weight:600;color:var(--fc);padding:4px 0}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
 .tgrid .tt{min-height:64px;padding:8px 6px;border-radius:12px;font-weight:700;line-height:1.25;word-break:break-all;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -651,9 +652,11 @@ function addNums(g,s,str){const nums=[...new Set(String(str).split(/[\s,，、.]
   const have=new Set((g[s].roster||[]).map(p=>p.num));const add=nums.filter(n=>!have.has(n)).map(n=>({id:uid(),num:n,name:''}));if(!add.length)return 0;
   const pr0=present(g,s);g[s].roster=[...(g[s].roster||[]),...add];g[s].present=[...new Set([...pr0,...add.map(p=>p.id)])];
   const t=isAdm()&&S.teams.find(x=>x.id===g[s].tid);if(t){const th=new Set((t.roster||[]).map(p=>p.num));t.roster=[...(t.roster||[]),...clone(add).filter(p=>!th.has(p.num))];saveTeam(t)}return add.length}
-function attView(g,s){const pr=present(g,s);return `<div style="padding:8px 12px;border-bottom:1px solid var(--line)"><div class="lab" style="margin-top:0">出席名單（點選切換）</div><div class="seg">${(g[s].roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<button class="${pr.includes(p.id)?'on':''}" data-act="att" data-s="${s}" data-p="${esc(p.id)}">#${esc(p.num)} ${esc(p.name)}</button>`).join('')}</div>
+function attView(g,s){const pr=present(g,s);const R=(g[s].roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0));return `<div style="padding:8px 12px;border-bottom:1px solid var(--line)"><div class="lab" style="margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">出席名單（點選切換）<button class="numbtn${S.numed===s?' on':''}" data-act="numed" data-s="${s}">${S.numed===s?'改完了':'改背號'}</button></div>
+  ${S.numed===s?`<div class="numed"><p class="note" style="margin:0 0 6px">球衣不見、借穿別人的時候用。只改這一場，球隊名單不會變；改完點旁邊空白處就會存檔。</p><div class="numg">${R.map(p=>`<label><span>${esc(p.name)}</span><input data-ch="gpn" data-g="${esc(g.id)}" data-s="${s}" data-p="${esc(p.id)}" data-f="num" value="${esc(p.num)}" inputmode="numeric" maxlength="3" aria-label="${esc(p.name)} 這場的背號"></label>`).join('')}</div></div>`:''}
+  <div class="seg">${R.map(p=>`<button class="${pr.includes(p.id)?'on':''}" data-act="att" data-s="${s}" data-p="${esc(p.id)}">#${esc(p.num)} ${esc(p.name)}</button>`).join('')}</div>
   <form class="row" data-form="gaddq" data-s="${s}"><label style="flex:1">快速加入背號（用空白隔開，姓名可之後再補）<input name="nums" inputmode="numeric" placeholder="例如：5 8 10 13 15 21"></label><button class="pri">全部加入</button></form>
-  <form class="row" data-form="gadd" data-s="${s}"><label>單一球員 背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名（可空白）<input name="nm"></label><button>加入</button></form><p class="note">新增的球員也會存進球隊名單，姓名可以之後在「球隊名單」補上。</p></div>`}
+  <form class="row" data-form="gadd" data-s="${s}"><label>單一球員 背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名（可空白）<input name="nm"></label><button>加入</button></form><p class="note">${isAdm()?'新增的球員也會存進球隊名單，姓名可以之後在「球隊名單」補上。':'新增的球員只加在這一場；要加進球隊名單請找管理者。'}</p></div>`}
 function sheet(g,s){const L=gameLines(g),fin=g.status==='final';const tc=s==='H'?'var(--home)':'var(--away)';const pr=present(g,s);
   const LU=lineup(g),onc=LU.on[s];
   const rows=(g[s].roster||[]).filter(p=>pr.includes(p.id)).slice().sort((a,b)=>(onc.has(b.id)-onc.has(a.id))||(+a.num||0)-(+b.num||0)).map(p=>{const ps=pStat(g,p.id);const sel=S.sel&&S.sel.s===s&&S.sel.p===p.id;
@@ -1115,7 +1118,7 @@ document.addEventListener('click',e=>{const th=e.target.closest('th.sth');if(!th
 const ROLE=()=>window.SCORER_TEST&&window.SCORER_TEST_ROLE!=null?window.SCORER_TEST_ROLE:!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
 const isAdm=()=>ROLE()==='admin',canRec=()=>ROLE()==='admin'||ROLE()==='rec';
 const ADM=new Set('lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel sbulk pinset'.split(' '));
-const REC=new Set('pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl'.split(' '));
+const REC=new Set('pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl numed'.split(' '));
 const ADMF=new Set(['league','newteam','addp','sched']),RECF=new Set(['newgame','gadd','gaddq','clk']);
 const ADMC=new Set(['tname','tshort','tdv1','rank']),RECC=new Set(['gtn','gpn','ginfo']);
 function noPerm(adm){toast(adm?'這個功能只有管理者可以使用':'需要登入記錄員或管理者',1)}
@@ -1179,6 +1182,7 @@ const A={
  ce:()=>{stopClock();S.ce=true;render();const i=$('#ce-m');i&&(i.focus(),i.select())},cex:()=>{S.ce=false;render()},
  bench:d=>{S.bench[d.s]=!S.bench[d.s];render()},
  attx:d=>{S.ltab=d.s;S.att=S.att===d.s?null:d.s;render()},
+ numed:d=>{S.numed=S.numed===d.s?null:d.s;render()},
  att:d=>{const g=cur();const pr=present(g,d.s);const i=pr.indexOf(d.p);
   if(i>=0&&evs(g).some(e=>e.p===d.p)){toast('這位球員已有紀錄，不能設為缺席',1);return}
   g[d.s].present=i>=0?pr.filter(x=>x!==d.p):[...pr,d.p];saveGame(g);render()},
@@ -1291,7 +1295,15 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;if
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(ADMF.has(f.dataset.form)&&!isAdm()||RECF.has(f.dataset.form)&&!canRec()){noPerm(ADMF.has(f.dataset.form));return}FORMS[f.dataset.form]?.(f)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='myt'){setMyTeam(t.value);render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
   if(t.dataset.ch==='gtn'||t.dataset.ch==='gpn'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const v=t.value.trim();
-    if(t.dataset.ch==='gtn'){if(v){g[t.dataset.s].name=v}}else{const p=(g[t.dataset.s].roster||[]).find(x=>x.id===t.dataset.p);if(p)p[t.dataset.f]=v}
+    if(t.dataset.ch==='gtn'){if(v){g[t.dataset.s].name=v}}else{const R=g[t.dataset.s].roster||[],p=R.find(x=>x.id===t.dataset.p);if(!p)return;
+      if(t.dataset.f==='num'){if(v===p.num)return;
+        if(!/^\d{1,3}$/.test(v)){t.value=p.num;toast('背號要填數字，例如 7 或 00',1);return}
+        const pr=present(g,t.dataset.s),o=R.find(x=>x.id!==p.id&&x.num===v&&(pr.includes(x.id)||!pr.length));
+        if(o){t.value=p.num;toast(`#${v} 這場已經是 ${o.name} 在穿，請先把 ${o.name} 改成別的號碼`,1);return}
+        p.num=v;saveGame(g);toast(`${p.name} 這場改成 #${v}（球隊名單不變）`);
+        /* redraw now so every card shows the new number; keep the cursor in the box the person moved to */
+        const a=document.activeElement,k=a&&a.dataset&&a.dataset.ch==='gpn'?`input[data-ch="gpn"][data-p="${CSS.escape(a.dataset.p)}"][data-f="${a.dataset.f}"]`:null;render();if(k){const n=document.querySelector(k);if(n){n.focus();try{n.select()}catch(e){}}}return}
+      p[t.dataset.f]=v}
     saveGame(g);toast('已儲存');return}
   if(t.dataset.ch==='ginfo'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const f=t.dataset.f,v=t.value.trim();
     if((f==='photo'||f==='video')&&v&&!safeUrl(v)){toast('請貼上 http 或 https 開頭的完整網址',1);return}g[f]=v;saveGame(g);toast('已儲存');return}
@@ -1333,7 +1345,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121403";
+const APPV="2026121404";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
