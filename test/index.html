@@ -451,7 +451,7 @@ const safeUrl=u=>/^https?:\/\/\S+$/i.test(String(u||'').trim())?String(u).trim()
 const glinks=g=>{const a=safeUrl(g.photo),b=safeUrl(g.video);return a||b?`<span class="glinks">${a?`<a href="${esc(a)}" target="_blank" rel="noopener">📷 照片</a>`:''}${b?`<a href="${esc(b)}" target="_blank" rel="noopener">🎬 影片</a>`:''}</span>`:''};
 const ginfo=g=>[g.league,g.div,g.no&&('第 '+g.no+' 場'),g.loc&&('地點：'+g.loc),g.name].filter(Boolean).map(esc).join('・');
 const mn=(g,v)=>g&&g.noclock?'—':fmtM(v);
-const fmtM=sec=>{sec=Math.round(sec||0);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const fmtM=sec=>{sec=Math.floor((sec||0)+1e-3);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
 /* who is on court, minutes and +/- from start/sub events and the clock stamp of each event */
 let LV=-1,LM={};
 function lineup(g){const key=g.id+(g.id===S.gid&&g.status==='live'?':'+Math.round(C.left)+':'+g.q:'');if(LV!==VER){LM={};LV=VER}if(LM[key])return LM[key];
@@ -551,17 +551,19 @@ async function tryImport(){const path=new URLSearchParams(location.search).get('
     for(const x of d[s].players){let p=roster.find(r=>r.name===x.name)||(x.num!=null&&roster.find(r=>r.num===String(x.num)));
       if(!p){p={id:uid(),num:String(x.num??''),name:x.name};roster.push(p);miss.push(t.name+' '+x.name)}id[x.name]=p.id}
     T[s]={t,roster,id}}
-  if(S.games.some(g=>g.date===d.date&&g.H.tid===T.H.t.id&&g.A.tid===T.A.t.id&&(g.league||'')===(d.league||''))){toast(`${d.date} ${T.H.t.name} vs ${T.A.t.name} 已經有比賽了，沒有重複匯入`,1);clean();return}
-  const g={id:uid(),league:d.league||'',div:d.div||'',no:d.no||'',loc:d.loc||'',name:d.name||'',date:d.date,qmin:d.qmin||10,status:'final',q:d.q||4,arrow:'',left:0,created:Date.now(),src:d.src||'',
+  /* the same game already here: only a game imported earlier from the same source may be replaced (d.replace) */
+  const ex=S.games.find(g=>g.date===d.date&&g.H.tid===T.H.t.id&&g.A.tid===T.A.t.id&&(g.league||'')===(d.league||''));
+  if(ex&&!(d.replace&&d.src&&ex.src===d.src)){toast(`${d.date} ${T.H.t.name} vs ${T.A.t.name} 已經有比賽了，沒有重複匯入`,1);clean();return}
+  const g={id:ex?ex.id:uid(),league:d.league||'',div:d.div||'',no:d.no||'',loc:d.loc||'',name:d.name||'',date:d.date,qmin:d.qmin||10,status:'final',q:d.q||4,arrow:'',left:0,created:Date.now(),src:d.src||'',
     H:{tid:T.H.t.id,name:T.H.t.name,roster:T.H.roster},A:{tid:T.A.t.id,name:T.A.t.name,roster:T.A.roster},events:[]};
-  const P=S.sched.find(x=>x.league===g.league&&x.date===g.date&&x.H===g.H.tid&&x.A===g.A.tid&&x.st!=='off'&&!sGame(x));if(P)g.sid=P.id;
+  const P=ex?(ex.sid&&S.sched.find(x=>x.id===ex.sid)):S.sched.find(x=>x.league===g.league&&x.date===g.date&&x.H===g.H.tid&&x.A===g.A.tid&&x.st!=='off'&&!sGame(x));if(P)g.sid=P.id;if(ex)g.created=ex.created;
   const base=Date.parse(d.date+'T'+(d.time||'12:00')+':00+08:00')||Date.now();const nm=(s,n)=>T[s].id[n];
   const ev=d.events.map((e,i)=>{const o={id:'im'+i.toString(36)+uid().slice(-4),q:e.q,t:e.t,ts:base+i*1000,s:e.s,k:e.k};
     if(e.p)o.p=nm(e.s,e.p);if(e.ids)o.ids=e.ids.map(n=>nm(e.s,n));if(e.out)o.out=e.out.map(n=>nm(e.s,n));if(e.in)o.in=e.in.map(n=>nm(e.s,n));
     for(const k of ['r','b','ft','c'])if(e[k]!==undefined)o[k]=e[k];return o});
   const pts=s=>ev.reduce((n,e)=>n+(e.s===s?(PTS[e.k]||0):0),0);
-  ask(`匯入 ${g.date} ${g.H.name} ${pts('H')} : ${pts('A')} ${g.A.name}（${ev.length} 筆紀錄${d.src?'，來源 '+d.src:''}）？${P?'會連到賽程上的這一場。':''}${miss.length?'名單上沒有的球員會只加在這場：'+miss.join('、'):''}`,async()=>{
-    const lid=g.id+'__import';S.games.push(g);S.logs[lid]={gid:g.id,dev:'import',ev,del:[]};VER++;render();
+  ask(`${ex?'用新的紀錄取代已匯入的':'匯入'} ${g.date} ${g.H.name} ${pts('H')} : ${pts('A')} ${g.A.name}（${ev.length} 筆紀錄${d.src?'，來源 '+d.src:''}）？${P?'會連到賽程上的這一場。':''}${miss.length?'名單上沒有的球員會只加在這場：'+miss.join('、'):''}`,async()=>{
+    const lid=g.id+'__import';if(ex)S.games.splice(S.games.indexOf(ex),1,g);else S.games.push(g);S.logs[lid]={gid:g.id,dev:'import',ev,del:[]};VER++;render();
     await put('games/'+g.id,g);await put('logs/'+lid,S.logs[lid]);
     if(FAILED.has('games/'+g.id)||FAILED.has('logs/'+lid))toast('匯入沒有完全存進雲端，請重新整理後再試',1);else{toast('已匯入：'+g.H.name+' vs '+g.A.name);S.boxg=g.id;S.view='box';render();window.scrollTo(0,0)}});
   clean()}
@@ -1329,7 +1331,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121401";
+const APPV="2026121402";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
