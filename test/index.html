@@ -198,13 +198,13 @@ table{font-size:13px}th,td{padding:6px 4px}
 .bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}
 }
 .win{color:#e03131}
-table.stand{width:100%}table.stand.std{max-width:860px}table.stand th:first-child{width:2.8em}table.stand td.rk{font-size:20px;font-weight:700;text-align:right}table.stand td.tn{min-width:7.5em}
+table.stand{width:100%}table.stand th:first-child{width:2.8em}table.stand td.rk{font-size:20px;font-weight:700;text-align:right}table.stand td.tn{min-width:7.5em}
 table.stand.std th,table.stand.std td{white-space:nowrap}table.stand .tsh{display:none}
 table.stand td.dp{color:#2f9e44;font-weight:700}table.stand td.dn{color:#e03131;font-weight:700}
 .fm{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;border-radius:4px;text-align:center;font-style:normal;font-size:12px;font-weight:700;margin-right:2px;background:var(--panel);color:var(--mute)}
 .fm.fw{background:#ebfbee;color:#2f9e44}.fm.fl{background:#fff5f5;color:#e03131}
 .tvbar{margin:4px 0 8px}
-@media(max-width:600px){table.stand th,table.stand td{padding-left:3px;padding-right:3px}table.stand td.rk{font-size:16px}table.stand .fm{width:1.4em;height:1.4em;line-height:1.4em;font-size:11px;margin-right:1px}table.stand .fm:nth-last-child(n+4){display:none}table.stand td.tn{min-width:4.5em}table.stand .tfull{display:none}table.stand .tsh{display:inline}table.stand .en{display:none}}
+@media(max-width:600px){table.stand th,table.stand td{padding-left:3px;padding-right:3px}table.stand td.rk{font-size:16px}table.stand .fm{width:1.4em;height:1.4em;line-height:1.4em;font-size:11px;margin-right:1px}table.stand td.tn{min-width:4.5em}table.stand .tfull{display:none}table.stand .tsh{display:inline}table.stand .en{display:none}}
 .vhid{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
 .sb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;margin:10px 0 2px}
 .sbt{display:flex;flex-direction:column;min-width:0}.sbt span{font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
@@ -960,13 +960,13 @@ function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;const
   else{if(S.lg===undefined)S.lg=ls[0]||'';fl=filt('lg','dv','全部比賽');gs=fgames(S.lg,S.dv)}const rk=rankOf();const fb=rk==='fiba';
   const TT=teamTotals(gs);const per=(S.tmode||'tot')==='avg';const z=line();
   /* two views, the same on phone and computer: 戰績 (the standings themselves) and 球隊數據 (team stats) */
-  const tv=S.tview==='stat'?'stat':'std';
+  /* one table: standings first, then team stats (phone scrolls sideways, rank and team stay put) */
+  const tv='std';
   const nm=r=>{const sh=tShort(r.k);return sh&&sh!==r.name&&sh!=='（球隊已刪除）'?`<span class="tfull">${esc(r.name)}</span><span class="tsh">${esc(sh)}</span>`:esc(r.name)};
   const frm=f=>f.slice(-5).map(x=>`<i class="fm ${x==='勝'?'fw':x==='負'?'fl':''}">${esc(x)}</i>`).join('');
-  const tbl=(rows,sid)=>`<div class="scroll"><table class="sortable stick2 stand ${tv}" data-sid="${sid}${tv}"><thead><tr>${th2('排名','#')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${tv==='std'?`${th2('勝','W')}${th2('負','L')}${th2('勝率','PCT')}${fb?th2('積分','RP'):''}${th2('得分','P')}${th2('失分','PA')}${th2('分差','DIFF')}${th2('近況','FORM','l')}`:`${th2('得分','P')}${th2('失分','PA')}${th2('效率','EFF')}${STATH()}`}</tr></thead><tbody>
-  ${rows.map((r,i)=>{const c=TT[r.k]||z;const d=r.pf-r.pa;return `<tr><td class="num rk">${i+1}</td><td class="l tn"><b>${nm(r)}</b>${r.tie&&r.gp&&tv==='std'?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td>${tv==='std'?`<td><b>${r.w}</b></td><td>${r.l}</td><td>${r.gp?pct(r.w,r.gp):'—'}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${pv(r.pf,r.gp,per)}</td><td>${pv(r.pa,r.gp,per)}</td><td class="${d>0?'dp':d<0?'dn':''}">${d>0?'+':''}${per?avg(d,r.gp):d}</td><td class="l">${frm(r.form)}</td>`:`<td>${pv(r.pf,r.gp,per)}</td><td>${pv(r.pa,r.gp,per)}</td><td class="eff">${pv(effOf(c),r.gp,per)}</td>${STATD(c,r.gp,per)}`}</tr>`}).join('')}</tbody></table></div>`;
+  const tbl=(rows,sid)=>`<div class="scroll"><table class="sortable stick2 stand ${tv}" data-sid="${sid}${tv}"><thead><tr>${th2('排名','#')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${tv==='std'?`${th2('勝','W')}${th2('負','L')}${th2('勝率','PCT')}${fb?th2('積分','RP'):''}${th2('得分','P')}${th2('失分','PA')}${th2('分差','DIFF')}${th2('近況','FORM','l')}${th2('效率','EFF')}${STATH()}`:''}</tr></thead><tbody>
+  ${rows.map((r,i)=>{const c=TT[r.k]||z;const d=r.pf-r.pa;return `<tr><td class="num rk">${i+1}</td><td class="l tn"><b>${nm(r)}</b>${r.tie&&r.gp&&tv==='std'?` <span class="note" title="${rk==='wd'?'同戰績，依分差排序':'同戰績，依對戰成績排序'}">*</span>`:''}</td><td>${r.gp}</td>${tv==='std'?`<td><b>${r.w}</b></td><td>${r.l}</td><td>${r.gp?pct(r.w,r.gp):'—'}</td>${fb?`<td><b>${r.pts}</b></td>`:''}<td>${pv(r.pf,r.gp,per)}</td><td>${pv(r.pa,r.gp,per)}</td><td class="${d>0?'dp':d<0?'dn':''}">${d>0?'+':''}${per?avg(d,r.gp):d}</td><td class="l">${frm(r.form)}</td><td class="eff">${pv(effOf(c),r.gp,per)}</td>${STATD(c,r.gp,per)}`:''}</tr>`}).join('')}</tbody></table></div>`;
   const head=`<h2>戰績排名</h2>${fl}
-  <div class="seg tvbar" role="group" aria-label="戰績或球隊數據"><button class="${tv==='std'?'on':''}" data-act="tview" data-m="std">戰績</button><button class="${tv==='stat'?'on':''}" data-act="tview" data-m="stat">球隊數據</button></div>
   <div class="row"><label>排名方式<select data-ch="rank">${Object.entries(RANKS).map(([k,v])=>`<option value="${k}" ${k===rk?'selected':''}>${v}</option>`).join('')}</select></label>${modeBar('tmode',S.tmode||'tot')}</div>`;
   if(DV){const mem=new Set(LD.teams||[]);const secs=(S.dv?[S.dv]:DV).map((d,i)=>{const ids=new Set(S.teams.filter(t=>mem.has(t.id)&&tdivOf(LD,t.id)===d).map(t=>t.id));
       const rows=standings(gs.filter(g=>ids.has(g.H.tid)||ids.has(g.A.tid)),rk).filter(r=>ids.has(r.k));
@@ -1387,7 +1387,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121409";
+const APPV="2026121410";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
