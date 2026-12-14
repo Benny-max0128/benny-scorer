@@ -954,9 +954,11 @@ function standings(list,rule='wd'){const T={};const get=(s,g)=>{const k=g[s].tid
       T[hk].hp+=h>a?2:1;T[ak].hp+=a>h?2:1;T[hk].hd+=h-a;T[ak].hd+=a-h;T[hk].hf+=h;T[ak].hf+=a}}
   const main=rule==='fiba'?(x,y)=>y.pts-x.pts:(x,y)=>wp(y)-wp(x);
   return rows.sort((x,y)=>main(x,y)||y.hp-x.hp||y.hd-x.hd||y.hf-x.hf||diff(y)-diff(x)||y.pf-x.pf)}
-function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);
-  if(S.L!==null){const pool=S.games.filter(inL);const ds=uniq([...((LD||{}).divs||[]),...pool.map(g=>g.div)]);if(S.dv&&!ds.includes(S.dv))S.dv='';gs=DV?pool:pool.filter(g=>!S.dv||g.div===S.dv);
-    fl=`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>${ds.length?(DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="sdv" data-d=""${S.dv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="sdv" data-d="${esc(d)}"${S.dv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:`<div class="row"><label>組別<select data-ch="flt" data-k="dv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.dv?'selected':''}>${esc(d)}</option>`).join('')}</select></label></div>`):''}`}
+function vStand(){const ls=leagues();if(S.dv===undefined)S.dv='';let fl,gs;
+  /* standings always belong to one league: with 全部比賽 selected, use the league picked on this page (first one by default) */
+  if(S.L===null&&(S.lg===undefined||!ls.includes(S.lg)))S.lg=ls[0]||'';const SL=S.L!==null?S.L:S.lg;const LD=SL?lgDoc(SL):null;const DV=lgDivs(LD);
+  if(S.L!==null||DV){const pool=S.games.filter(g=>SL===''?!g.league:g.league===SL);const ds=uniq([...((LD||{}).divs||[]),...pool.map(g=>g.div)]);if(S.dv&&!ds.includes(S.dv))S.dv='';gs=DV?pool:pool.filter(g=>!S.dv||g.div===S.dv);
+    fl=`${S.L!==null?`<p class="note" style="margin:0 0 6px">聯盟：<b>${esc(lgName())}</b></p>`:`<div class="row"><label>聯盟／賽季<select data-ch="flt" data-k="lg">${ls.map(l=>`<option value="${esc(l)}" ${l===SL?'selected':''}>${esc(l||'未分聯盟')}</option>`).join('')}</select></label></div>`}${ds.length?(DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="sdv" data-d=""${S.dv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="sdv" data-d="${esc(d)}"${S.dv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:`<div class="row"><label>組別<select data-ch="flt" data-k="dv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.dv?'selected':''}>${esc(d)}</option>`).join('')}</select></label></div>`):''}`}
   else{if(S.lg===undefined)S.lg=ls[0]||'';fl=filt('lg','dv','全部比賽');gs=fgames(S.lg,S.dv)}const rk=rankOf();const fb=rk==='fiba';
   const TT=teamTotals(gs);const per=(S.tmode||'tot')==='avg';const z=line();
   /* two views, the same on phone and computer: 戰績 (the standings themselves) and 球隊數據 (team stats) */
@@ -1387,7 +1389,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121410";
+const APPV="2026121411";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
