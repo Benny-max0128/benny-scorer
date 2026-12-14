@@ -9,8 +9,18 @@ window.SCORER_TEST=true;
 (function(){
   var V='3',n=parseInt(new URLSearchParams(location.search).get('lg')||'1',10);if(!(n>=1&&n<=20))n=1;
   window.SCORER_TEST_LG=n;
+  /* ?as=viewer|rec|admin : try the site as a visitor, a scorer or an admin */
+  var as=new URLSearchParams(location.search).get('as');if(as){window.SCORER_TEST_ROLE=as==='viewer'?'':as==='rec'?'rec':'admin'}
+  /* three weeks of upcoming games (Mon/Wed/Thu/Fri, 12:10 and 13:10, courts A and C) plus one holiday */
+  function mkSched(A){var lg=A.leagues[n-1],T=lg.teams,out=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((8-d.getDay())%7||7));var k=0,id=0;
+    function ymd(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+    for(var w=0;w<3;w++)for(var di=0;di<5;di++){var x=new Date(d);x.setDate(d.getDate()+w*7+di);var dow=x.getDay();if(dow===2)continue;
+      if(w===1&&dow===5){out.push({id:'ts'+(id++),league:lg.name,date:ymd(x),st:'off',note:'校慶 放假',created:1});continue}
+      ['12:10','13:10'].forEach(function(t){['A','C'].forEach(function(c){var h=T[k%8],a=T[(k*3+1+Math.floor(k/8))%8];if(a===h)a=T[(k+4)%8];k++;
+        out.push({id:'ts'+(id++),league:lg.name,date:ymd(x),time:t,court:c,H:h,A:a,st:'',no:'',note:'',created:1})})})}
+    return out}
   window.SCORER_TEST_BUILD=function(){var A=window.SCORER_SEED_ALL,G=window.SCORER_SEED_G;if(!A||!G)return;
-    window.SCORER_SEED={leagues:A.leagues,teams:A.teams,games:G.games,logs:G.logs,sched:[]};
+    window.SCORER_SEED={leagues:A.leagues,teams:A.teams,games:G.games,logs:G.logs,sched:mkSched(A)};
     try{localStorage.setItem('scorer.L',JSON.stringify(A.order[n-1]))}catch(e){}};
   /* entering another simulated league loads that league's games */
   window.SCORER_TEST_GO=function(name){var A=window.SCORER_SEED_ALL;if(!A||name==null||name==='')return false;var i=A.order.indexOf(name);if(i<0||i+1===n)return false;location.href=location.pathname+'?lg='+(i+1);return true};

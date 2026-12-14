@@ -538,6 +538,34 @@ const drawAl=()=>{const ca=$('#calert');if(ca)ca.innerHTML=alHTML()};
 function toast(msg,w){if(S.view==='live'&&cur()&&cur().status!=='final'){AL.unshift({m:msg,w,u:Date.now()+(w?8000:4000)});AL.length=Math.min(AL.length,6);drawAl();setTimeout(drawAl,(w?8000:4000)+50);return}
   const d=document.createElement('div');d.className='toast'+(w?' w':'');d.textContent=msg;const box=$('#toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),w?6500:3500)}
 function ask(text,fn){S.confirm={text,fn};drawModal()}
+/* 管理者：匯入一場用別的記錄工具記好的比賽（網址 ?import=imports/<檔名>.json；檔案放在網站的 imports/ 資料夾）
+   檔案用隊名和球員姓名，這裡換成本站的球隊與名單；同一天、同兩隊已經有比賽就不再匯入 */
+async function tryImport(){const path=new URLSearchParams(location.search).get('import');if(!path)return;
+  const clean=()=>{try{const u=new URL(location.href);u.searchParams.delete('import');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
+  if(!/^imports\/[\w.-]+\.json$/.test(path)){toast('匯入檔名不對',1);clean();return}
+  if(!isAdm()){toast('只有管理者可以匯入比賽',1);clean();return}
+  let d;try{d=await (await fetch(path+'?t='+Date.now(),{cache:'no-store'})).json()}catch(e){toast('讀不到匯入檔：'+path,1);clean();return}
+  const pool=teamsOfL(d.league);const T={};const miss=[];
+  for(const s of ['H','A']){const t=pool.find(x=>x.name===d[s].team)||S.teams.find(x=>x.name===d[s].team);if(!t){toast('找不到球隊：'+d[s].team,1);clean();return}
+    const roster=clone(t.roster||[]);const id={};
+    for(const x of d[s].players){let p=roster.find(r=>r.name===x.name)||(x.num!=null&&roster.find(r=>r.num===String(x.num)));
+      if(!p){p={id:uid(),num:String(x.num??''),name:x.name};roster.push(p);miss.push(t.name+' '+x.name)}id[x.name]=p.id}
+    T[s]={t,roster,id}}
+  if(S.games.some(g=>g.date===d.date&&g.H.tid===T.H.t.id&&g.A.tid===T.A.t.id&&(g.league||'')===(d.league||''))){toast(`${d.date} ${T.H.t.name} vs ${T.A.t.name} 已經有比賽了，沒有重複匯入`,1);clean();return}
+  const g={id:uid(),league:d.league||'',div:d.div||'',no:d.no||'',loc:d.loc||'',name:d.name||'',date:d.date,qmin:d.qmin||10,status:'final',q:d.q||4,arrow:'',left:0,created:Date.now(),src:d.src||'',
+    H:{tid:T.H.t.id,name:T.H.t.name,roster:T.H.roster},A:{tid:T.A.t.id,name:T.A.t.name,roster:T.A.roster},events:[]};
+  const P=S.sched.find(x=>x.league===g.league&&x.date===g.date&&x.H===g.H.tid&&x.A===g.A.tid&&x.st!=='off'&&!sGame(x));if(P)g.sid=P.id;
+  const base=Date.parse(d.date+'T'+(d.time||'12:00')+':00+08:00')||Date.now();const nm=(s,n)=>T[s].id[n];
+  const ev=d.events.map((e,i)=>{const o={id:'im'+i.toString(36)+uid().slice(-4),q:e.q,t:e.t,ts:base+i*1000,s:e.s,k:e.k};
+    if(e.p)o.p=nm(e.s,e.p);if(e.ids)o.ids=e.ids.map(n=>nm(e.s,n));if(e.out)o.out=e.out.map(n=>nm(e.s,n));if(e.in)o.in=e.in.map(n=>nm(e.s,n));
+    for(const k of ['r','b','ft','c'])if(e[k]!==undefined)o[k]=e[k];return o});
+  const pts=s=>ev.reduce((n,e)=>n+(e.s===s?(PTS[e.k]||0):0),0);
+  ask(`匯入 ${g.date} ${g.H.name} ${pts('H')} : ${pts('A')} ${g.A.name}（${ev.length} 筆紀錄${d.src?'，來源 '+d.src:''}）？${P?'會連到賽程上的這一場。':''}${miss.length?'名單上沒有的球員會只加在這場：'+miss.join('、'):''}`,async()=>{
+    const lid=g.id+'__import';S.games.push(g);S.logs[lid]={gid:g.id,dev:'import',ev,del:[]};VER++;render();
+    await put('games/'+g.id,g);await put('logs/'+lid,S.logs[lid]);
+    if(FAILED.has('games/'+g.id)||FAILED.has('logs/'+lid))toast('匯入沒有完全存進雲端，請重新整理後再試',1);else{toast('已匯入：'+g.H.name+' vs '+g.A.name);S.boxg=g.id;S.view='box';render();window.scrollTo(0,0)}});
+  clean()}
+
 function drawModal(){const m=$('#modal');if(!S.confirm){m.innerHTML='';return}
   m.innerHTML=`<div class="modal"><div role="dialog" aria-modal="true"><p>${esc(S.confirm.text)}</p><div class="row"><button class="pri" data-act="yes">確定</button><button data-act="no">取消</button></div></div></div>`;
   m.querySelector('[data-act=yes]').focus()}
@@ -709,7 +737,9 @@ function sItem(x,opt={}){const g=sGame(x);const can=canSched();const st=x.st==='
    <div class="sact">${g&&x.st?st:''}${right}${can?`<button data-act="sedit" data-s="${esc(x.id)}">編輯</button>`:''}</div></li>`}
 function teamsOfL(n){const d=n?lgDoc(n):null;const ids=d&&d.teams||[];const t=S.teams.filter(x=>ids.includes(x.id));return t.length>=2?t:S.teams}
 function sForm(){const ex=S.sedit==='new'?null:S.sched.find(y=>y.id===S.sedit);if(S.sedit!=='new'&&!ex)return '';S.sformL=ex?ex.league:S.L;const LD=S.sformL?lgDoc(S.sformL):null;const DV=lgDivs(LD);const x=ex||{date:S.slast?.date||todayStr(),time:S.slast?.time||'12:10',court:S.slast?.court||'A',div:S.slast?.div||(DV?DV[0]:'')};
-  const pool=teamsOfL(S.sformL);const list=DV?pool.filter(t=>tdivOf(LD,t.id)===(x.div||DV[0])):pool;const use=list.length>=2?list:pool;
+  const pool=teamsOfL(S.sformL);const list=DV?pool.filter(t=>tdivOf(LD,t.id)===(x.div||DV[0])):pool;let use=list.length>=2?list:pool;
+  /* editing a cross-division game: keep both of its own teams in the lists, never swap them silently */
+  for(const id of [x.H,x.A])if(id&&!use.some(t=>t.id===id)){const t=pool.find(t=>t.id===id)||S.teams.find(t=>t.id===id);if(t)use=[...use,t]}
   const o=(id,i)=>use.map((t,k)=>`<option value="${esc(t.id)}" ${(id?t.id===id:k===i)?'selected':''}>${esc(t.name)}</option>`).join('');
   return `<form class="card sform" data-form="sched"><h3>${S.sedit==='new'?'預約比賽':'編輯預約'}</h3><div class="row">
    <label>日期<input id="s-d" type="date" required value="${esc(x.date||'')}"></label><label>時間<input id="s-t" type="time" value="${esc(x.time||'')}"></label>
@@ -1078,7 +1108,7 @@ document.addEventListener('click',e=>{const th=e.target.closest('th.sth');if(!th
 
 /* ---------- actions ---------- */
 /* ---------- roles: 一般人（只能看）／記錄員（記錄比賽）／管理者（全部）. The backend enforces the same rules. ---------- */
-const ROLE=()=>!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
+const ROLE=()=>window.SCORER_TEST&&window.SCORER_TEST_ROLE!=null?window.SCORER_TEST_ROLE:!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
 const isAdm=()=>ROLE()==='admin',canRec=()=>ROLE()==='admin'||ROLE()==='rec';
 const ADM=new Set('lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel sbulk pinset'.split(' '));
 const REC=new Set('pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl'.split(' '));
@@ -1299,7 +1329,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121126";
+const APPV="2026121401";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
@@ -1309,7 +1339,7 @@ setTimeout(checkUpdate,1500);setInterval(checkUpdate,180000);document.addEventLi
 async function poll(){clearTimeout(POLL);let ok=false;
   try{const r=await fetch(API+(API.includes('?')?'&':'?')+'op=list&since='+Math.max(0,SINCE-20000)+'&t='+Date.now());const j=await r.json();
     if(!j||!j.ok)throw 0;S.pinOn=!!j.pin;const first=S.mode==='loading';const ch=applyDocs(j.docs||[]);SINCE=j.now;ok=true;S.net=true;
-    if(first){S.mode='db';S.stale=false;render();if(AUTH.tok)apiOp('whoami',{tok:AUTH.tok}).then(r=>{if(!r.ok&&r.err==='auth'){setAuth(null);render()}else if(r.ok&&r.role&&r.role!==AUTH.role){setAuth({...AUTH,role:r.role});render()}});if(!S.rb){S.rb=1;setTimeout(restoreBk,50)}}else{if(S.stale){S.stale=false;render()}else if(ch)refresh()}}
+    if(first){S.mode='db';S.stale=false;render();if(AUTH.tok)apiOp('whoami',{tok:AUTH.tok}).then(r=>{if(!r.ok&&r.err==='auth'){setAuth(null);render()}else if(r.ok&&r.role&&r.role!==AUTH.role){setAuth({...AUTH,role:r.role});render()}});if(!S.rb){S.rb=1;setTimeout(restoreBk,50)}setTimeout(tryImport,400);}else{if(S.stale){S.stale=false;render()}else if(ch)refresh()}}
   catch(e){S.net=false;if(S.mode==='loading'){S.mode='db';S.stale=true;render()}else if(!S.stale){S.stale=true;render()}}
   POLL=setTimeout(poll,document.hidden?15000:ok?3000:6000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&API)poll()});
