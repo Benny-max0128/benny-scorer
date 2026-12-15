@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BallVerse 手機版預覽</title>
+<style>
+body{margin:0;min-height:100vh;background:#1e1b2e;font-family:system-ui,"Noto Sans TC",sans-serif;color:#eee;display:flex;flex-direction:column;align-items:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px 10px 6px}
+.bar button{border:1px solid #6741d9;background:#2b2645;color:#eee;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+.bar button.on{background:#6741d9;color:#fff}
+.tip{font-size:13px;color:#aaa;margin:0 0 10px}
+.phone{background:#000;border-radius:44px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);margin-bottom:24px}
+iframe{display:block;border:0;border-radius:32px;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-w="360" data-h="780">小手機</button>
+  <button data-w="390" data-h="844" class="on">一般手機 (iPhone)</button>
+  <button data-w="430" data-h="932">大手機</button>
+  <button id="re">↻ 重新整理</button>
+</div>
+<p class="tip">這是把網站縮成手機大小顯示，畫面跟用手機打開一樣。</p>
+<div class="phone"><iframe id="f" width="390" height="844" title="BallVerse 手機版"></iframe></div>
+<script>
+const f=document.getElementById('f');
+const load=()=>{f.src='gmk3s5hs51jk2774taik.html?m='+Date.now()};
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-w]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  f.width=b.dataset.w;f.height=Math.min(+b.dataset.h,innerHeight-120);
+});
+document.getElementById('re').onclick=load;
+f.height=Math.min(844,innerHeight-120);
+load();
+</script>
+</body>
+</html>
