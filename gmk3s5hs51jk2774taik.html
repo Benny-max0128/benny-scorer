@@ -440,6 +440,25 @@ body.app main{padding-top:6px}
 @media(max-width:600px){.sit{grid-template-columns:auto 1fr}.sact{grid-column:1/-1;justify-content:flex-start}}
 .tdy{background:var(--fc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
 .tag.slive{background:#fff0e6;color:#e8590c;font-weight:700}
+
+/* schedule page: compact top (title + 我的球隊 button, one row of division/week chips, smaller poster head on phones) */
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px}.shead h2{margin-bottom:0}
+.mytbtn{min-height:34px;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:#fff;border:1px solid #d0d5dd;color:#344054}
+.mytbtn.on{border-color:#f5c542;background:#fff8db;color:#7a5b00}
+.myt{margin:8px 0 0}
+.tpick.schips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 10px;padding-bottom:2px}.tpick.schips::-webkit-scrollbar{display:none}
+.tpick.schips button{flex:none;min-height:34px;padding:2px 12px;font-size:13px;white-space:nowrap}
+.tpick.schips button small{font-size:10px;font-weight:500;opacity:.75;margin-left:3px}
+.csep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+@media(max-width:600px){
+ .poster .phd{min-height:0}.poster .phx{padding:10px 12px 8px}
+ .poster .pbr{font-size:12px;margin-bottom:3px;gap:5px}.poster .pbr svg{width:15px;height:15px}
+ .poster .pkk{font-size:9px;letter-spacing:2px}
+ .poster .phd h3{font-size:21px;margin:1px 0 2px}
+ .poster .phd p{font-size:12px}.poster .phd p b{font-size:13px}
+ .poster .pdvb{margin:8px 0 0}.poster .pdv{font-size:11px;padding:2px 10px}
+ .poster .pday{margin:10px 10px 6px}
+}
 </style>
 </head>
 <body>
@@ -888,12 +907,14 @@ function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&
   const wkSel=S.swk!=='all'&&allW.length>1;
   const byDate=arr=>{const m={};for(const x of arr)(m[x.date||'']=m[x.date||'']||[]).push(x);return Object.entries(m)};
   const today=todayStr();
-  return `<h2>賽程</h2>
-  ${DV?`<div class="tpick dvpick" role="toolbar" aria-label="選擇分區"><button data-act="ssdv" data-d=""${S.sdv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="ssdv" data-d="${esc(d)}"${S.sdv===d?' class="on"':''}>${esc(d)}</button>`).join('')}</div>`:''}
+  const dvB=DV?`<button data-act="ssdv" data-d=""${S.sdv?'':' class="on"'}>全部分區</button>${DV.map(d=>`<button data-act="ssdv" data-d="${esc(d)}"${S.sdv===d?' class="on"':''}>${esc(d)}</button>`).join('')}`:'';
+  const wkB=allW.length>1?`${allW.map(k=>`<button data-act="swk" data-w="${k}"${S.swk===k?' class="on" aria-pressed="true"':''}>第 ${wn(k)} 週<small>${md(k)}</small></button>`).join('')}<button data-act="swk" data-w="all"${S.swk==='all'?' class="on" aria-pressed="true"':''}>全部</button>`:'';
+  const myT=S.L?myTeam():'';
+  return `<div class="shead"><h2>賽程</h2>${S.L?`<button class="mytbtn${myT?' on':''}" data-act="mytog" aria-expanded="${!!S.mytOpen}">${myT?'★ '+esc(tShort(myT)):'☆ 我的球隊'} ▾</button>`:''}</div>
+  ${S.L&&S.mytOpen?(()=>{const my=myT;const pool=teamsOfL(S.L);const grp=DV?DV.map(d=>[d,pool.filter(t=>tdivOf(LD,t.id)===d)]).concat([['其他',pool.filter(t=>!tdivOf(LD,t.id))]]).filter(g=>g[1].length):[['',pool]];
+    return `<div class="myt"><label>我的球隊 <select data-ch="myt" aria-label="我的球隊"><option value="">不選（全部一樣顯示）</option>${grp.map(([d,ts])=>(d?`<optgroup label="${esc(d)}">`:'')+ts.map(t=>`<option value="${esc(t.id)}" ${t.id===my?'selected':''}>${esc(t.name)}</option>`).join('')+(d?'</optgroup>':'')).join('')}</select></label></div>`})():''}
+  ${dvB||wkB?`<div class="tpick schips" role="toolbar" aria-label="分區和週次">${dvB}${dvB&&wkB?'<span class="csep" aria-hidden="true"></span>':''}${wkB}</div>`:''}
   ${canSched()?(S.sedit&&(S.sedit!=='new'||S.L)?sForm():S.L?`<p><button class="pri" data-act="snew">＋ 預約比賽</button></p><details class="sbulk"><summary>批次新增（一次貼上多場）</summary><p class="note">一行一場：<b>日期 時間 場地 左隊 右隊</b>，後面可以加備註。例如：<code>12/21 12:10 A 運管 AI</code>。放假的日子寫：<code>12/25 放假 行憲紀念日</code>。隊名可以只打開頭（例如「機械」）。同一天、同時間、同場地已經有預約的，會改成新的對戰。</p><textarea id="sb-t" rows="8" style="width:100%;font-size:15px" placeholder="12/21 12:10 A 運管 AI&#10;12/21 13:10 A 國企 機械"></textarea><p><button class="pri" data-act="sbulk">預覽並新增</button></p></details>`:'<p class="note">先在「聯盟」選一個聯盟，才能新增這個聯盟的預約比賽。</p>'):''}
-  ${S.L?(()=>{const my=myTeam();const pool=teamsOfL(S.L);const grp=DV?DV.map(d=>[d,pool.filter(t=>tdivOf(LD,t.id)===d)]).concat([['其他',pool.filter(t=>!tdivOf(LD,t.id))]]).filter(g=>g[1].length):[['',pool]];
-    return `<div class="myt"><label>我的球隊 <select data-ch="myt" aria-label="我的球隊"><option value="">不選（全部一樣顯示）</option>${grp.map(([d,ts])=>(d?`<optgroup label="${esc(d)}">`:'')+ts.map(t=>`<option value="${esc(t.id)}" ${t.id===my?'selected':''}>${esc(t.name)}</option>`).join('')+(d?'</optgroup>':'')).join('')}</select></label><span class="note">${my?'你的球隊比賽會用金框標出來，其他隊變淡；只記在這台裝置，隨時可以改。':'選你的球隊，你們的比賽會被標出來。'}</span></div>`})():''}
-  ${allW.length>1?`<div class="tpick wkpick" role="toolbar" aria-label="選擇週次">${allW.map(k=>`<button data-act="swk" data-w="${k}"${S.swk===k?' class="on" aria-pressed="true"':''}>第 ${wn(k)} 週<small>${md(k)} 起</small></button>`).join('')}<button data-act="swk" data-w="all"${S.swk==='all'?' class="on" aria-pressed="true"':''}>全部</button></div>`:''}
   ${(()=>{const o={lg:S.L===null,wn};
     if(wkSel){const ws=vis.filter(x=>wkKey(x.date)===S.swk).sort(sOrd);const gd=ws.filter(x=>x.st!=='off').map(x=>x.date).filter(Boolean);const tw=wkKey(todayStr());
       return `<div class="poster">${pHead(S.swk===tw?'本週賽程':`第 ${wn(S.swk)} 週賽程`,gd.length?`${dShort(gd[0])} – ${dShort(gd[gd.length-1])}`:'')}${pDvBar(ws)}${ws.length?pBody(ws,o):'<p class="poff">這週沒有比賽。</p>'}${pFoot()}</div>`}
@@ -1302,7 +1323,7 @@ function allowAct(a){if(S.prev&&(ADM.has(a)||REC.has(a))){pvNo();return false}if
  st.textContent=`body:not([data-role=admin]) :is(${sel(ADM,'act')},${sel(ADMF,'form')},select[data-ch=tdv1],select[data-ch=rank],label:has(>select[data-ch=rank]),.lgc.add){display:none!important}
 body[data-role=view] :is(${sel(REC,'act')},${sel(RECF,'form')},#boxp [data-act=open]){display:none!important}
 body:not([data-role=admin]) input[data-ch=tname]{pointer-events:none;border-color:transparent;background:transparent}`;document.head.appendChild(st)}
-const A={back:()=>{if(NAV.i>0)history.back()},
+const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;render()},
  tmode:d=>{S.tmode=d.m;render()},tview:d=>{S.tview=d.m;render()},pmode:d=>{S.pmode=d.m;render()},
  who:()=>{if(!AUTH.tok){askLogin();return}if(realAdm()){S.prev='';S.uu=null;S.uerr='';S.view='users';render();window.scrollTo(0,0);return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
  lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
@@ -1473,7 +1494,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;if
     const r=await uploadRescue({games:d.games||{},logs:d.logs||{},teams:d.teams||{}});toast(r.ok?`已匯入 ${r.ok} 筆資料 ✓`:r.fail?'匯入失敗：請確認網路或記錄密碼':'備份檔裡的比賽都已經在雲端了',!r.ok)}
   catch(err){toast('這不是記錄台的備份檔',1)}e.target.value=''});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(S.prev&&(ADMF.has(f.dataset.form)||RECF.has(f.dataset.form))){pvNo();return}if(ADMF.has(f.dataset.form)&&!isAdm()||RECF.has(f.dataset.form)&&!canRec()){noPerm(ADMF.has(f.dataset.form));return}FORMS[f.dataset.form]?.(f)});
-document.addEventListener('change',e=>{const t=e.target;if(S.prev&&(ADMC.has(t.dataset.ch)||RECC.has(t.dataset.ch)||t.dataset.ch==='urole')){pvNo();render();return}if(t.dataset.ch==='urole'){if(!isAdm()){noPerm(1);render();return}const em=t.dataset.e,v=t.value;ask(`把 ${em} 改成「${v==='admin'?'管理者':'記錄員'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role:v});if(r.ok)toast('已更新身分')},'改身分','先不要');return}if(t.dataset.ch==='myt'){setMyTeam(t.value);render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
+document.addEventListener('change',e=>{const t=e.target;if(S.prev&&(ADMC.has(t.dataset.ch)||RECC.has(t.dataset.ch)||t.dataset.ch==='urole')){pvNo();render();return}if(t.dataset.ch==='urole'){if(!isAdm()){noPerm(1);render();return}const em=t.dataset.e,v=t.value;ask(`把 ${em} 改成「${v==='admin'?'管理者':'記錄員'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role:v});if(r.ok)toast('已更新身分')},'改身分','先不要');return}if(t.dataset.ch==='myt'){setMyTeam(t.value);S.mytOpen=false;render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
   if(t.dataset.ch==='gtn'||t.dataset.ch==='gpn'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const v=t.value.trim();
     if(t.dataset.ch==='gtn'){if(v){g[t.dataset.s].name=v}}else{const R=g[t.dataset.s].roster||[],p=R.find(x=>x.id===t.dataset.p);if(!p)return;
       if(t.dataset.f==='num'){if(v===p.num)return;
@@ -1525,7 +1546,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121522";
+const APPV="2026121523";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
