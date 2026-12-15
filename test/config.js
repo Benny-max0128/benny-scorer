@@ -20,6 +20,8 @@ window.SCORER_TEST=true;
         out.push({id:'ts'+(id++),league:lg.name,date:ymd(x),time:t,court:c,H:h,A:a,st:'',no:'',note:'',created:1})})})}
     return out}
   window.SCORER_TEST_BUILD=function(){var A=window.SCORER_SEED_ALL,G=window.SCORER_SEED_G;if(!A||!G)return;
+    /* preview of the league cover: the loaded league shows the 淡江五虎聯盟 cover (?cover=0 turns it off) */
+    if(new URLSearchParams(location.search).get('cover')!=='0'&&A.leagues[n-1]&&!A.leagues[n-1].cover)A.leagues[n-1].cover='covers/tamkang-fivetigers.jpg';
     window.SCORER_SEED={leagues:A.leagues,teams:A.teams,games:G.games,logs:G.logs,sched:mkSched(A)};
     try{localStorage.setItem('scorer.L',JSON.stringify(A.order[n-1]))}catch(e){}};
   /* entering another simulated league loads that league's games */
