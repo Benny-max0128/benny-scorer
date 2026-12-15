@@ -32,6 +32,8 @@ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
   f.width=b.dataset.w;f.height=Math.min(+b.dataset.h,innerHeight-120);
 });
 document.getElementById('re').onclick=load;
+/* phones have no scrollbar taking up width, so hide it inside the frame */
+f.onload=()=>{try{const st=f.contentDocument.createElement('style');st.textContent='html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}';f.contentDocument.head.appendChild(st)}catch(e){}};
 f.height=Math.min(844,innerHeight-120);
 load();
 </script>
