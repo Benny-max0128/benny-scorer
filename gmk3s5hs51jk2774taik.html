@@ -1120,7 +1120,7 @@ function rosterPool(lg,dv){const LD=lg?lgDoc(lg):null;let tids=LD&&LD.teams&&LD.
   const ts=S.teams.filter(t=>!tids||tids.includes(t.id)).filter(t=>!dv||!LD||!LD.tdiv||tdivOf(LD,t.id)===dv);
   const out=[];for(const t of ts)for(const p of t.roster||[])if(p&&p.id&&(p.name||p.num))out.push({id:p.id,name:p.name,num:p.num,team:t.name,tid:t.id,gp:0,tg:0,games:[],...line()});return out}
 function vPlayers(){loadHist();if(S.L)S.plg=S.L;
-  const fl=S.L?`<div class="row"><p class="note" style="margin:0">聯盟：<b>${esc(S.L)}</b></p>${(()=>{const ds=divs(S.L);if(S.pdv&&!ds.includes(S.pdv))S.pdv='';return ds.length?dvPick('pdv',ds):''})()}</div>`:filt('plg','pdv','全部比賽（生涯累計）');
+  const fl=S.L?`<p class="note" style="margin:0 0 8px">聯盟：<b>${esc(S.L)}</b></p>${(()=>{const ds=divs(S.L);if(S.pdv&&!ds.includes(S.pdv))S.pdv='';return ds.length?dvPick('pdv',ds):''})()}`:filt('plg','pdv','全部比賽（生涯累計）');
   const played=career(fgames(S.plg||'',S.pdv||''));const seen=new Set(played.map(c=>c.id));const every=[...played,...rosterPool(S.plg||'',S.pdv||'').filter(c=>!seen.has(c.id)&&seen.add(c.id))];
   if(!every.length)return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'這個聯盟／組別還沒有球員名單或比賽。':'還沒有任何球員或比賽紀錄。'}</p>`;
   const tms={};for(const c of every)if(!tms[c.tid])tms[c.tid]=c.team;if(S.pteam&&!tms[S.pteam])S.pteam='';
@@ -1457,7 +1457,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121511";
+const APPV="2026121512";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
