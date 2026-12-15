@@ -318,6 +318,8 @@ body.app main>.warnline{flex:none;margin:0 0 6px;padding:4px 10px;font-size:13px
 .live .ctl::-webkit-scrollbar{display:none}
 .live .ctl button{flex:none;min-height:44px;padding:4px 12px}
 .live .ctl #go{min-width:8.5em}
+.pvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:6px 10px;border:1px dashed #f5c54288;border-radius:10px;font-size:14px}.pvbar button{min-height:32px;padding:2px 12px}.pvbar.on{background:#f5c5421a;border-style:solid}
+.ulist{list-style:none;padding:0;margin:0}.urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #8883}.urow .ue{flex:1;min-width:200px;word-break:break-all}
 .live .ctl .cxg{color:#ff8a80;border-color:#ff8a8066}
 .lxbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;background:var(--bg);padding-bottom:6px}
 .lxb{flex:none;min-height:40px;border-color:var(--fc);color:#fff;background:var(--fc);font-weight:700}
@@ -1189,10 +1191,22 @@ function vTeams(){const LD=S.L?lgDoc(S.L):null;const mem=new Set(LD&&LD.teams||[
    <ul class="roster">${(t.roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0)).map(p=>`<li><span class="n">#${esc(p.num)}</span><span><button class="pname" data-act="rp" data-t="${esc(t.id)}" data-p="${esc(p.id)}" title="看 ${esc(p.name)} 的數據">${esc(p.name)}</button></span><button data-act="delp" data-t="${esc(t.id)}" data-p="${esc(p.id)}">移除</button></li>`).join('')||'<li class="note">還沒有球員</li>'}</ul>
    <form class="row" data-form="addp" data-t="${esc(t.id)}"><label>背號<input name="num" inputmode="numeric" maxlength="3" style="width:5em" required></label><label style="flex:1">姓名<input name="nm" required></label><button>加入</button></form>
    ${isAdm()?`<button data-act="deltm" data-t="${esc(t.id)}">刪除球隊</button><p class="note">已記錄的比賽不受影響，球員數據會保留。</p>`:''}</div>`).join('')}</div>`}
+function vUsers(){if(!isAdm())return `<h2>帳號權限</h2><p class="note">只有管理者可以管理帳號。${AUTH.tok?'':' <button data-act="login">登入</button>'}</p>`;
+  const U=S.uu;if(!U&&!S.uload)setTimeout(()=>loadUsers(),0);
+  const E={bad_op:'雲端程式還是舊版，要先更新 Apps Script 才能在這裡管理帳號。更新前，也可以直接到試算表「允許名單」分頁改：A 欄 Email、B 欄填「管理者」或「記錄員」。',forbidden:'只有管理者可以管理帳號，請重新登入。',net:'暫時連不上雲端，請稍後再試。',bad_email:'Email 格式不對。',owner:'網站擁有者一定是管理者，不能改。',self:'不能改自己的身分，請請另一位管理者幫忙。',busy:'雲端忙碌中，請再按一次。'};
+  const row=u=>`<li class="urow"><span class="ue"><b>${esc(u.email)}</b>${u.note?`<br><span class="note">${esc(u.note)}</span>`:''}</span>${u.email===S.ume?'<span class="note">你自己・'+(u.role==='admin'?'管理者':'記錄員')+'</span>':`<select data-ch="urole" data-e="${esc(u.email)}" aria-label="${esc(u.email)} 的身分"><option value="rec"${u.role==='rec'?' selected':''}>記錄員</option><option value="admin"${u.role==='admin'?' selected':''}>管理者</option></select><button data-act="udel" data-e="${esc(u.email)}">移除</button>`}</li>`;
+  return `<h2>帳號權限</h2><p class="note">在這裡的人才能登入。<b>記錄員</b>：可以開始比賽、記錄數據。<b>管理者</b>：全部功能（球隊名單、聯盟、賽程、刪除）。改了以後最多 1 分鐘生效。</p>
+  ${S.uerr?`<p class="warnline">${esc(E[S.uerr]||'發生錯誤：'+S.uerr)}</p>`:''}
+  <section class="card"><h3>加入一個人</h3><form class="row" data-form="uadd"><label style="flex:2;min-width:220px">Email<input name="em" type="email" required placeholder="例如 someone@gmail.com" autocomplete="off"></label><label>身分<select name="role"><option value="rec">記錄員</option><option value="admin">管理者</option></select></label><label style="flex:1;min-width:140px">備註（可不填）<input name="note" maxlength="100" placeholder="例如 資管系記錄"></label><button class="pri">加入</button></form></section>
+  <section class="card"><h3>目前名單</h3>${S.uload&&!U?'<p class="note">載入中…</p>':`<ul class="ulist">${S.uown?`<li class="urow"><span class="ue"><b>${esc(S.uown)}</b></span><span class="note">網站擁有者・永遠是管理者</span></li>`:''}${(U||[]).map(row).join('')}</ul>${U&&!U.length?'<p class="note">除了你以外，還沒有加入任何人。</p>':''}`}</section>`}
+async function loadUsers(op,extra){S.uload=1;if(!op)render();const r=await apiOp(op||'users',{tok:AUTH.tok,...(extra||{})});S.uload=0;
+  if(r.ok){S.uu=r.users||[];S.uown=r.owner||'';S.ume=r.me||'';S.uerr=''}else{S.uerr=r.err||'net';if(!S.uu)S.uu=null;if(r.err==='forbidden'||r.err==='bad_op')S.uu=S.uu||[]}
+  if(S.view==='users')render();return r}
 function permView(){const ok=v=>`<b style="color:#2b8a3e">${v}</b>`,bad=v=>`<b style="color:#c92a2a">${v}</b>`;
   return `<div class="scroll"><table class="rules"><tbody>
   <tr><td>資料庫</td><td>${!API?bad('尚未設定（資料只存在這台裝置）'):S.net?ok('Google 試算表・已連上'):bad('暫時連不上，恢復後會自動補傳')}</td></tr>
   <tr><td>登入身分</td><td>${!API?'沒有連雲端（這台裝置全部功能都能用）':AUTH.tok?esc(AUTH.email||'')+'：'+(isAdm()?'管理者（全部功能）':'記錄員（可以記錄比賽）'):'沒有登入（只能看）'} ${API?(AUTH.tok?'<button data-act="logout">登出</button>':'<button data-act="login">登入</button>'):''}</td></tr>
+  ${API&&isAdm()?'<tr><td>帳號權限</td><td>決定誰是記錄員、誰是管理者 <button data-act="nav" data-v="users">管理帳號</button></td></tr>':''}
   <tr><td>未上傳</td><td>${FAILED.size?bad(FAILED.size+' 份資料等待補傳'):ok('全部已上傳')}</td></tr></tbody></table></div>`}
 function vRules(){const R=[['P','個人犯規，沒有罰球'],['P1 P2 P3','個人犯規，對方罰 1／2／3 球'],['T','技術犯規第 2 類（如延誤比賽、吊框），不累計 GD'],['T ◯','技術犯規第 1 類（不尊重裁判、挑釁、假摔），畫圈，累計 GD'],['DI','破壞性犯規（如阻止快攻、節末犯規停錶），加罰球數'],['FL ◯','惡意犯規（魯莽或過度強烈的接觸），畫圈，累計 GD'],['D','取消比賽資格犯規，直接離場，加罰球數'],['GD','2 次畫圈的犯規後，寫在下一格，取消資格'],['C','教練本人技術犯規（2 次即 GD）'],['B','板凳席技術犯規，記在教練（C＋B 共 3 次即 GD）'],['BD','隨隊人員取消資格，不算進教練的 3 次'],['F','打架被取消資格，填滿剩下的格子'],['c','雙方罰則相同而抵銷，加在代號後面，例如 Pc']];
   return `<h2>規則速查（FIBA 2026）</h2><p class="note">依 FIBA 2026 年版正式規則（2026 年 10 月 1 日起生效）。DI、FL 的中文名稱為暫譯，國內賽事採用的版本請向技術代表確認。</p>
@@ -1209,10 +1223,10 @@ let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('app'))wake(true)});
 /* no combined 全部比賽 view: always inside one league, 五虎盃 first by default */
 const defL=()=>{const ls=leagues();return ls.includes('五虎盃')?'五虎盃':ls[0]||null};
-function render(){if(S.L===null){const d=defL();if(d!==null){S.L=d;S.lg=d;S.plg=d;S.dv='';S.pdv=''}}if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(isAdm()?'管理者':'記錄員')+' ✓':'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.textContent=S.view==='home'?'🏆 選擇聯盟':'🏆 '+lgName()}
-  S.ro=false;const banner=S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'';
+function render(){if(S.L===null){const d=defL();if(d!==null){S.L=d;S.lg=d;S.plg=d;S.dv='';S.pdv=''}}if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(S.prev?'預覽：'+(S.prev==='rec'?'記錄員':'一般人'):(isAdm()?'管理者':'記錄員')+' ✓'):'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.textContent=S.view==='home'?'🏆 選擇聯盟':'🏆 '+lgName()}
+  S.ro=false;const PVN={'':'管理者',rec:'記錄員',view:'一般人'};const pvbar=realAdm()&&API?`<div class="pvbar${S.prev?' on':''}"><span>預覽身分：</span>${['','rec','view'].map(r=>`<button data-act="pv" data-r="${r}" class="${(S.prev||'')===r?'pri':''}">${PVN[r]}</button>`).join('')}${S.prev?`<span class="note">現在看到的是「${PVN[S.prev]}」的畫面，只能看，不會改到資料。</span>`:''}</div>`:'';const banner=pvbar+(S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'');
   const KS=['.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null});
-  $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
+  $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,users:vUsers,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
   if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();drawClock()}
 
 /* ---------- sortable tables: click a column header; the choice survives re-renders ---------- */
@@ -1238,21 +1252,23 @@ document.addEventListener('click',e=>{const th=e.target.closest('th.sth');if(!th
 
 /* ---------- actions ---------- */
 /* ---------- roles: 一般人（只能看）／記錄員（記錄比賽）／管理者（全部）. The backend enforces the same rules. ---------- */
-const ROLE=()=>window.SCORER_TEST&&window.SCORER_TEST_ROLE!=null?window.SCORER_TEST_ROLE:!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
+const ROLE=()=>{const r=REALROLE();return r==='admin'&&S.prev?(S.prev==='rec'?'rec':''):r},realAdm=()=>REALROLE()==='admin';
+const REALROLE=()=>window.SCORER_TEST&&window.SCORER_TEST_ROLE!=null?window.SCORER_TEST_ROLE:!API||S.own||S.mode==='local'?'admin':AUTH.tok?(AUTH.role||'rec'):'';
 const isAdm=()=>ROLE()==='admin',canRec=()=>ROLE()==='admin'||ROLE()==='rec';
-const ADM=new Set('lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel sbulk pinset'.split(' '));
-const REC=new Set('pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl numed'.split(' '));
-const ADMF=new Set(['league','newteam','addp','sched']),RECF=new Set(['newgame','gadd','gaddq','clk']);
+const ADM=new Set('udel lgnew lged lgdel lgtm demo delgame delp deltm snew sedit sdel sbulk pinset'.split(' '));
+const REC=new Set('cxg pick rec reopen q del end ncx att attx bench undo foff fc fft cex ce clk arrow fb to s5ok swok subx q5p q5ok q5same q5next q5skip qa rflip gedit spre rup rdl numed'.split(' '));
+const ADMF=new Set(['uadd','league','newteam','addp','sched']),RECF=new Set(['newgame','gadd','gaddq','clk']);
 const ADMC=new Set(['tname','tshort','tdv1','rank']),RECC=new Set(['gtn','gpn','ginfo']);
+function pvNo(){toast('預覽模式只能看，按了也不會改到資料。要操作請切回「管理者」。',1)}
 function noPerm(adm){toast(adm?'這個功能只有管理者可以使用':'需要登入記錄員或管理者',1)}
-function allowAct(a){if(ADM.has(a)&&!isAdm()){noPerm(1);return false}if(REC.has(a)&&!canRec()){noPerm(0);return false}return true}
+function allowAct(a){if(S.prev&&(ADM.has(a)||REC.has(a))){pvNo();return false}if(ADM.has(a)&&!isAdm()){noPerm(1);return false}if(REC.has(a)&&!canRec()){noPerm(0);return false}return true}
 {const sel=(set,k)=>[...set].map(x=>`[data-${k}="${x}"]`).join(',');const st=document.createElement('style');
  st.textContent=`body:not([data-role=admin]) :is(${sel(ADM,'act')},${sel(ADMF,'form')},select[data-ch=tdv1],select[data-ch=rank],label:has(>select[data-ch=rank]),.lgc.add){display:none!important}
 body[data-role=view] :is(${sel(REC,'act')},${sel(RECF,'form')},#boxp [data-act=open]){display:none!important}
 body:not([data-role=admin]) input[data-ch=tname]{pointer-events:none;border-color:transparent;background:transparent}`;document.head.appendChild(st)}
 const A={
  tmode:d=>{S.tmode=d.m;render()},tview:d=>{S.tview=d.m;render()},pmode:d=>{S.pmode=d.m;render()},
- who:()=>{if(!AUTH.tok){askLogin();return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
+ who:()=>{if(!AUTH.tok){askLogin();return}if(realAdm()){S.prev='';S.uu=null;S.uerr='';S.view='users';render();window.scrollTo(0,0);return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
  lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
  lgopen:d=>{const g=S.games.find(x=>x.id===d.g);if(g)enterL(g.league||'');A.open(d)},
  lgnew:()=>{S.lgnew=true;S.lgedit=null;S.view='home';render();window.scrollTo(0,0)},
@@ -1334,11 +1350,13 @@ const A={
  leave:()=>{stopClock();S.gid=null;S.sel=null;S.act=null;S.fmode=false;render()},
  open:d=>{S.view='live';S.subm=null;S.subPick=null;S.st5={};S.ltab='H';S.lx=false;S.att=null;S.gid=d.g;S.sel=null;S.act=null;S.fmode=false;loadClock(cur());render()},
  reopen:d=>{const g=S.games.find(x=>x.id===d.g);g.status='live';saveGame(g);render()},
- cxg:d=>{const g=S.games.find(x=>x.id===d.g);if(!g)return;const n=evs(g).filter(e=>!['start','sub'].includes(e.k)).length;ask(n?`這場已經記了 ${n} 筆數據。確定要取消「${g.H.name} vs ${g.A.name}」嗎？所有紀錄會一起刪掉，無法復原。`:`取消「${g.H.name} vs ${g.A.name}」這場？還沒有任何數據，取消後會回到比賽前的畫面，賽程上這場還可以再按「帶入這場」。`,()=>{stopClock();delGame(g.id);S.gid=null;S.sel=null;S.act=null;S.fmode=false;render();toast('已取消這場比賽')},'取消這場','繼續記錄')},
+ cxg:d=>{const g=S.games.find(x=>x.id===d.g);if(!g)return;const n=evs(g).filter(e=>!['start','sub'].includes(e.k)).length;if(n&&!isAdm()){toast('這場已經有數據了，只有管理者可以刪掉。',1);return}ask(n?`這場已經記了 ${n} 筆數據。確定要取消「${g.H.name} vs ${g.A.name}」嗎？所有紀錄會一起刪掉，無法復原。`:`取消「${g.H.name} vs ${g.A.name}」這場？還沒有任何數據，取消後會回到比賽前的畫面，賽程上這場還可以再按「帶入這場」。`,()=>{stopClock();delGame(g.id);S.gid=null;S.sel=null;S.act=null;S.fmode=false;render();toast('已取消這場比賽')},'取消這場','繼續記錄')},
  delgame:d=>{const g=S.games.find(x=>x.id===d.g);ask(`刪除「${g.H.name} vs ${g.A.name}」這場比賽？所有紀錄會一併刪除，無法復原。`,()=>{delGame(d.g);render()})},
  pl:d=>{S.player=S.player===d.p?null:d.p;render();window.scrollTo({top:0,behavior:'smooth'})},plx:()=>{S.player=null;render()},hse:d=>{S.hse=S.hse===d.k?null:d.k;render()},
  delp:d=>{const t=S.teams.find(x=>x.id===d.t);t.roster=(t.roster||[]).filter(p=>p.id!==d.p);saveTeam(t);render()},
  rp:d=>{S.view='players';S.plg='';S.pdv='';S.pteam=d.t;S.player=d.p;S.plq='';render();window.scrollTo(0,0)},
+ udel:d=>{ask(`把 ${d.e} 從名單移除？移除後他就不能登入記錄或管理，只能看。`,async()=>{const r=await loadUsers('deluser',{email:d.e});if(r.ok)toast('已移除')},'移除','先不要')},
+ pv:d=>{S.prev=d.r||'';if(S.view==='users'&&S.prev)S.view='sched';render();window.scrollTo(0,0)},
  login:()=>askLogin(),logout:()=>{apiOp('logout',{tok:AUTH.tok});setAuth(null);S.sedit=null;toast('已登出');render()},
  ssdv:d=>{S.sdv=d.d;render()},snew:()=>{S.sedit='new';render()},sedit:d=>{S.sedit=d.s;render();const f=$('.sform');f&&f.scrollIntoView({block:'start',behavior:'smooth'})},scancel:()=>{S.sedit=null;render()},
  swk:d=>{S.swk=d.w;S.ssel=null;render()},
@@ -1351,7 +1369,7 @@ const A={
  tdv:d=>{S.tdv=d.d;S.tsel=null;render()},
  tsel:d=>{S.tsel=S.tsel===d.t?null:(d.t||null);render();if(S.tsel){const c=document.querySelector('.tgrid');c&&c.scrollIntoView({behavior:'smooth',block:'start'})}},
  deltm:d=>{const t=S.teams.find(x=>x.id===d.t);ask(`刪除球隊「${t.name}」？已記錄的比賽不會被刪除。`,()=>{delTeam(d.t);render()})},
- yes:()=>{const f=S.confirm&&S.confirm.fn;S.confirm=null;drawModal();f&&f()},no:()=>{S.confirm=null;drawModal()}
+ yes:()=>{const f=S.confirm&&S.confirm.fn;S.confirm=null;drawModal();f&&f()},no:()=>{S.confirm=null;drawModal();if(S.view==='users')render()}
 };
 /* bulk schedule: "12/21 12:10 A 運管 AI 備註" per line */
 function parseBulk(text,L){const LD=lgDoc(L);const pool=teamsOfL(L);const ok=[],bad=[];const now=new Date();
@@ -1376,6 +1394,8 @@ async function applyBulk(rows,L){let add=0,chg=0,same=0;const todo=[];
   if(S.mode==='local')store.set();else for(let i=0;i<todo.length;i++){await put('sched/'+todo[i].id,todo[i]);toast(`賽程存進雲端 ${i+1}/${todo.length}`)}
   toast(`完成：新增 ${add} 筆、修改 ${chg} 筆${same?`、${same} 筆本來就有`:''}`)}
 const FORMS={
+ uadd:f=>{const em=f.em.value.trim().toLowerCase(),role=f.role.value,note=f.note.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Email 格式不對',1);return}if((S.uu||[]).some(u=>u.email===em)||em===S.uown){toast('這個 Email 已經在名單上了，直接在下面改身分就好',1);return}
+  ask(`把 ${em} 加入，身分是「${role==='admin'?'管理者（全部功能）':'記錄員（可以記錄比賽）'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role,note});if(r.ok)toast('已加入，他現在可以用這個 Email 登入')},'加入','先不要')},
  sched:()=>{const h=$('#s-h').value,a=$('#s-a').value;if(!h||!a||h===a){toast('左隊和右隊不能相同',1);return}
    const v={date:$('#s-d').value,time:$('#s-t').value,court:$('#s-c').value,div:($('#s-v')||{}).value||'',H:h,A:a,st:$('#s-st').value,no:$('#s-no').value.trim(),note:$('#s-n').value.trim()};
    let x=S.sedit==='new'?null:S.sched.find(y=>y.id===S.sedit);if(!x){x={id:'s'+uid(),league:S.sformL||S.L||'',created:Date.now()};S.sched.push(x)}Object.assign(x,v,{by:AUTH.email||'',updated:Date.now()});S.slast={date:v.date,time:v.time,court:v.court,div:v.div};VER++;saveSched(x);S.sedit=null;toast('已儲存預約');render()},
@@ -1416,8 +1436,8 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;if
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='班尼宇宙記錄台')throw 0;if(S.mode!=='db'){toast('目前沒有連上雲端，請連網後再試',1);return}
     const r=await uploadRescue({games:d.games||{},logs:d.logs||{},teams:d.teams||{}});toast(r.ok?`已匯入 ${r.ok} 筆資料 ✓`:r.fail?'匯入失敗：請確認網路或記錄密碼':'備份檔裡的比賽都已經在雲端了',!r.ok)}
   catch(err){toast('這不是記錄台的備份檔',1)}e.target.value=''});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(ADMF.has(f.dataset.form)&&!isAdm()||RECF.has(f.dataset.form)&&!canRec()){noPerm(ADMF.has(f.dataset.form));return}FORMS[f.dataset.form]?.(f)});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ch==='myt'){setMyTeam(t.value);render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(S.prev&&(ADMF.has(f.dataset.form)||RECF.has(f.dataset.form))){pvNo();return}if(ADMF.has(f.dataset.form)&&!isAdm()||RECF.has(f.dataset.form)&&!canRec()){noPerm(ADMF.has(f.dataset.form));return}FORMS[f.dataset.form]?.(f)});
+document.addEventListener('change',e=>{const t=e.target;if(S.prev&&(ADMC.has(t.dataset.ch)||RECC.has(t.dataset.ch)||t.dataset.ch==='urole')){pvNo();render();return}if(t.dataset.ch==='urole'){if(!isAdm()){noPerm(1);render();return}const em=t.dataset.e,v=t.value;ask(`把 ${em} 改成「${v==='admin'?'管理者':'記錄員'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role:v});if(r.ok)toast('已更新身分')},'改身分','先不要');return}if(t.dataset.ch==='myt'){setMyTeam(t.value);render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
   if(t.dataset.ch==='gtn'||t.dataset.ch==='gpn'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const v=t.value.trim();
     if(t.dataset.ch==='gtn'){if(v){g[t.dataset.s].name=v}}else{const R=g[t.dataset.s].roster||[],p=R.find(x=>x.id===t.dataset.p);if(!p)return;
       if(t.dataset.f==='num'){if(v===p.num)return;
@@ -1469,7 +1489,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121516";
+const APPV="2026121517";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}

@@ -12,6 +12,7 @@
  * 設定方式：打開試算表的「允許名單」分頁，一行一個人：
  *   A 欄 Email、B 欄身分（填「管理者」或「記錄員」，空白當作記錄員）、C 欄備註。刪掉那一行就取消權限。
  *   改了允許名單，最多 1 分鐘後生效。
+ *   也可以在網站上管理：用管理者登入後，點右上角「管理者 ✓」→「帳號權限」，就能加人、改身分、移除。
  * 登入方式：在網站輸入 Email，系統寄 6 位數驗證碼到這個信箱，輸入後這台裝置保持登入 60 天。
  * 更新這份程式後，記得「部署 → 管理部署作業 → 編輯 → 版本選『新版本』→ 部署」，網址不會變。
  */
@@ -144,11 +145,75 @@ function authOp_(body) {
     var who = tokAuth_(body.tok);
     return who ? out_({ ok: true, email: who.e, role: who.r }) : out_({ ok: false, err: 'auth' });
   }
+  if (body.op === 'users' || body.op === 'setuser' || body.op === 'deluser') return usersOp_(body, email);
   if (body.op === 'logout') {
     if (/^[A-Za-z0-9\-]{20,80}$/.test(String(body.tok || ''))) PropertiesService.getScriptProperties().deleteProperty('tok_' + body.tok);
     return out_({ ok: true });
   }
   return out_({ ok: false, err: 'bad_op' });
+}
+
+/** 帳號權限（只有管理者）：users 列出名單；setuser 新增或改身分；deluser 移除。
+ *  擁有者（部署這份程式的帳號）一定是管理者，不能改；也不能改自己，避免把自己鎖在外面。 */
+function usersOp_(body, email) {
+  var me = tokAuth_(body.tok);
+  if (!me || me.r !== 'admin') return out_({ ok: false, err: 'forbidden' });
+  var owner = ownerEmail_();
+  var sh = allowSheet_();
+  if (body.op !== 'users') {
+    if (!/^[^@\s=+]+@[^@\s]+\.[^@\s]+$/.test(email)) return out_({ ok: false, err: 'bad_email' });
+    if (email === owner) return out_({ ok: false, err: 'owner' });
+    if (email === me.e) return out_({ ok: false, err: 'self' });
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(20000)) return out_({ ok: false, err: 'busy' });
+    try {
+      var n0 = sh.getLastRow() - 1, row = -1;
+      if (n0 > 0) {
+        var ks = sh.getRange(2, 1, n0, 1).getValues();
+        for (var i = 0; i < ks.length; i++) if (String(ks[i][0]).trim().toLowerCase() === email) { row = i + 2; break; }
+      }
+      if (body.op === 'setuser') {
+        var lab = body.role === 'admin' ? '管理者' : '記錄員';
+        var note = String(body.note == null ? '' : body.note).replace(/[\r\n]+/g, ' ').slice(0, 100);
+        if (row < 0) row = sh.getLastRow() + 1;
+        else if (body.note == null) note = String(sh.getRange(row, 3).getValue() || '');
+        sh.getRange(row, 1, 1, 3).setNumberFormat('@').setValues([[email, lab, note]]);
+      } else if (row > 0) {
+        sh.deleteRow(row);
+      }
+    } finally { lock.releaseLock(); }
+    CacheService.getScriptCache().remove('allowmap');
+  }
+  var n = sh.getLastRow() - 1, list = [];
+  if (n > 0) {
+    var vals = sh.getRange(2, 1, n, 3).getValues();
+    for (var j = 0; j < vals.length; j++) {
+      var em = String(vals[j][0]).trim().toLowerCase();
+      if (!em || em === owner) continue;
+      list.push({ email: em, role: /管理|admin/i.test(String(vals[j][1])) ? 'admin' : 'rec', note: String(vals[j][2] || '') });
+    }
+  }
+  return out_({ ok: true, owner: owner, me: me.e, users: list });
+}
+
+/** 記錄員可以取消「還沒有任何數據」的比賽（只有先發名單、換人，沒有得分、犯規等紀錄） */
+function emptyDel_(sh, path) {
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return false;
+  var col = path.split('/')[0], id = path.slice(col.length + 1);
+  var gid = col === 'logs' ? id.split('__')[0] : id;
+  var rows = readAll_(sh);
+  for (var i = 0; i < rows.length; i++) {
+    var p = String(rows[i][0]);
+    if (p !== 'games/' + gid && p.indexOf('logs/' + gid + '__') !== 0) continue;
+    if (rows[i][2] === true || String(rows[i][2]).toUpperCase() === 'TRUE') continue;
+    try {
+      var d = JSON.parse(rowJson_(rows[i]));
+      var ev = p.indexOf('games/') === 0 ? (d.events || []) : (d.ev || []);
+      for (var k = 0; k < ev.length; k++) if (ev[k] && ev[k].k !== 'start' && ev[k].k !== 'sub') return false;
+    } catch (err) { return false; }
+  }
+  return true;
 }
 
 /** GET ?op=list&since=<毫秒>  → 回傳 since 之後有變動的資料（任何人都能讀） */
@@ -175,14 +240,17 @@ function doGet(e) {
 function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad_json' }); }
-  if (body.op === 'code' || body.op === 'verify' || body.op === 'whoami' || body.op === 'logout') return authOp_(body);
+  if (/^(code|verify|whoami|logout|users|setuser|deluser)$/.test(String(body.op))) return authOp_(body);
   var path = String(body.path || '');
   if (!/^(teams|games|logs|sched)\/[A-Za-z0-9_\-.:@+~]{1,200}$/.test(path)) return out_({ ok: false, err: 'bad_path' });
   var who = tokAuth_(body.tok);
   if (!who) return out_({ ok: false, err: 'auth' });
   var col = path.split('/')[0];
   var needAdmin = col === 'teams' || col === 'sched' || body.op === 'del';
-  if (needAdmin && who.r !== 'admin') return out_({ ok: false, err: 'forbidden' });
+  if (needAdmin && who.r !== 'admin') {
+    var okEmpty = body.op === 'del' && (col === 'games' || col === 'logs') && emptyDel_(sheet_(), path);
+    if (!okEmpty) return out_({ ok: false, err: 'forbidden' });
+  }
   var json = '';
   if (body.op === 'set') {
     json = JSON.stringify(body.data || {});
