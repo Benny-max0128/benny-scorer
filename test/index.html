@@ -28,7 +28,7 @@ button.pri{background:var(--fc);color:#fff;border-color:var(--fc);font-weight:70
 button.on{background:var(--fc);border-color:var(--fc);color:#fff;font-weight:700}
 input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
 .num,.big{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(3vw,16px) 10px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:inset 0 4px 0 var(--fc),0 1px 6px rgba(16,24,40,.05)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px max(3vw,16px) 0;background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:inset 0 4px 0 var(--fc),0 1px 6px rgba(16,24,40,.05)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:34px;height:34px;flex:none}
 header h1 b{font:italic 800 27px/1 "Barlow Condensed",sans-serif;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em}
@@ -172,6 +172,21 @@ tr.tot td{border-top:2px solid var(--ink);background:var(--panel)}
 .bar .v{font:700 18px "Barlow Condensed";text-align:right}
 .glist{list-style:none;padding:0;margin:0}
 body[data-role=view] #nav button[data-v="live"]{display:none}
+/* header: ← | BallVerse logo (back to the league list) | league name, big | 登入 ; underline tabs below */
+header .brand{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:40px;border-radius:8px;flex:none}
+header .brand svg{width:26px;height:26px}
+header .bname{font:italic 800 19px/1 "Barlow Condensed",sans-serif;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em;padding-right:2px}
+header h1.lgt{flex:1 1 0;min-width:0;margin:0;font:inherit}
+header .lgpill{display:block;max-width:100%;background:none;border:0;border-radius:6px;padding:0 2px;min-height:40px;font:800 26px/1.2 "Noto Sans TC",sans-serif;color:var(--ink);letter-spacing:.01em;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .lgpill .dd{font-size:.55em;color:var(--mute);margin-left:6px;vertical-align:middle}
+header .backbtn{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+header .who{min-height:34px;padding:2px 12px}
+header nav{flex:1 1 100%;order:9;gap:2px;margin:0}
+header nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:42px;padding:8px 10px 6px;font-size:15px;font-weight:600;color:#475467}
+header nav button.cur{background:none;color:var(--fc);border-bottom-color:var(--fc);font-weight:800}
+body:not([data-view=home]) #nav button[data-v="home"]{display:none}
+@media(max-width:600px){header .bname{font-size:16px}header .lgpill{font-size:22px}header nav button{font-size:14px;padding:8px 7px 6px}header{column-gap:8px}}
+
 .glist .g b{font-weight:600;color:#475467}.glist .g b .win{color:#e03131;font-weight:800}.glist .gloc{white-space:nowrap}
 .win{font-weight:800}
 .glist li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
@@ -258,7 +273,7 @@ table.stand td.dp{color:#2f9e44;font-weight:700}table.stand td.dn{color:#e03131;
 th .en{display:block;font-size:11px;font-weight:600;color:#98a2b3;letter-spacing:.02em;margin-top:2px}
 .seg.mode small{font-weight:500;opacity:.75}
 .backbtn{border-radius:999px;min-height:36px;padding:4px 12px;font-weight:700;background:#fff;border:1px solid #d0d5dd;color:#344054;white-space:nowrap}.backbtn[hidden]{display:none}body.app .backbtn{display:none}
-@media(max-width:600px){header .backbtn{order:-1;padding:4px 10px}header h1 small{display:none}}
+
 .who{border-radius:999px;min-height:36px;padding:4px 14px;font-weight:700;background:#fff;border:1px solid #d0d5dd;color:#344054;white-space:nowrap}.who.in{border-color:var(--fc);color:var(--fc)}body.app .who{display:none}
 .lgpill{border-radius:999px;border:1px solid color-mix(in srgb,#6741d9 45%,#fff);background:color-mix(in srgb,#6741d9 9%,#fff);color:#5f3dc4;font-weight:700;min-height:36px;padding:4px 14px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.app .lgpill{display:none}
@@ -429,7 +444,7 @@ body.app main{padding-top:6px}
 <body>
 <header>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9775fa"/><stop offset=".5" stop-color="#7950f2"/><stop offset="1" stop-color="#4c2fa8"/></linearGradient><symbol id="claw" viewBox="0 0 110 120"><path d="M8 4C30 34 40 72 34 116C50 76 44 36 14 2Z"/><path d="M40 0C60 32 68 70 60 118C78 76 72 34 46 -2Z"/><path d="M72 8C88 36 94 70 86 112C102 74 98 40 78 6Z"/></symbol></defs></svg>
-  <button id="back" class="backbtn" data-act="back" hidden aria-label="回到上一個畫面">← 返回</button><div class="brand"><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f76707" stroke="#1b1f27" stroke-width="2"/><g fill="none" stroke="#1b1f27" stroke-width="2" stroke-linecap="round"><path d="M20 2v36M2 20h36M8.5 6.2c7.5 7.6 7.5 20 0 27.6M31.5 6.2c-7.5 7.6-7.5 20 0 27.6"/></g></svg><h1><b>BallVerse</b><small>籃球記錄台</small></h1></div><button id="lgpill" class="lgpill" data-act="side" aria-label="聯盟列表和搜尋">🏆 選擇聯盟</button><button id="who" class="who" data-act="who" hidden>登入</button>
+  <button id="back" class="backbtn" data-act="back" hidden aria-label="回到上一個畫面" title="回到上一個畫面">←</button><button class="brand" data-act="nav" data-v="home" aria-label="BallVerse，回到聯盟列表" title="回到聯盟列表"><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f76707" stroke="#1b1f27" stroke-width="2"/><g fill="none" stroke="#1b1f27" stroke-width="2" stroke-linecap="round"><path d="M20 2v36M2 20h36M8.5 6.2c7.5 7.6 7.5 20 0 27.6M31.5 6.2c-7.5 7.6-7.5 20 0 27.6"/></g></svg><span class="bname">BallVerse</span></button><h1 class="lgt"><button id="lgpill" class="lgpill" data-act="side" aria-label="聯盟列表和搜尋">選擇聯盟</button></h1><button id="who" class="who" data-act="who" hidden>登入</button>
   <nav id="nav">
     <button data-act="nav" data-v="home">聯盟</button>
     <button data-act="nav" data-v="live">記錄台</button>
@@ -1227,7 +1242,7 @@ let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('app'))wake(true)});
 /* no combined 全部比賽 view: always inside one league, 五虎盃 first by default */
 const defL=()=>{const ls=leagues();return ls.includes('五虎盃')?'五虎盃':ls[0]||null};
-function render(){if(S.view==='live'&&!S.gid&&!canRec()&&S.mode!=='loading')S.view='sched';if(S.L===null){const d=defL();if(d!==null){S.L=d;S.lg=d;S.plg=d;S.dv='';S.pdv=''}}if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(S.prev?'預覽：'+(S.prev==='rec'?'記錄員':'一般人'):(isAdm()?'管理者':'記錄員')+' ✓'):'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.textContent=S.view==='home'?'🏆 選擇聯盟':'🏆 '+lgName()}
+function render(){if(S.view==='live'&&!S.gid&&!canRec()&&S.mode!=='loading')S.view='sched';if(S.L===null){const d=defL();if(d!==null){S.L=d;S.lg=d;S.plg=d;S.dv='';S.pdv=''}}if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(S.prev?'預覽：'+(S.prev==='rec'?'記錄員':'一般人'):(isAdm()?'管理者':'記錄員')+' ✓'):'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.innerHTML=(S.view==='home'||S.L===null?'選擇聯盟':esc(lgName()))+'<span class="dd" aria-hidden="true">▾</span>'}
   S.ro=false;const PVN={'':'管理者',rec:'記錄員',view:'一般人'};const pvbar=realAdm()&&API?`<div class="pvbar${S.prev?' on':''}"><span>預覽身分：</span>${['','rec','view'].map(r=>`<button data-act="pv" data-r="${r}" class="${(S.prev||'')===r?'pri':''}">${PVN[r]}</button>`).join('')}${S.prev?`<span class="note">現在看到的是「${PVN[S.prev]}」的畫面，只能看，不會改到資料。</span>`:''}</div>`:'';const banner=pvbar+(S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'');
   const KS=['.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null});
   $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,users:vUsers,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
@@ -1509,7 +1524,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121520";
+const APPV="2026121521";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
