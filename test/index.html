@@ -850,7 +850,9 @@ function pFoot(){const LD=S.L?lgDoc(S.L):null;const v=LD&&(LD.venue||LD.place)||
 function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&&!DV.includes(S.sdv))S.sdv='';
   const mine=S.sched.filter(x=>S.L===null||x.league===(S.L||'')).filter(x=>!DV||!S.sdv||x.st==='off'||x.div===S.sdv);
   const tdy0=todayStr();
-  const up=mine.filter(x=>x.st==='off'?x.date>=tdy0:!((g=>g&&g.status==='final')(sGame(x)))).sort(sOrd),done=mine.filter(x=>{const g=sGame(x);return x.st!=='off'&&g&&g.status==='final'}).sort((a,b)=>-sOrd(a,b));
+  /* postponed games are hidden from the schedule; admins still see them in a folded list so they can reschedule */
+  const ppd=mine.filter(x=>x.st==='postponed').sort(sOrd);const vis=mine.filter(x=>x.st!=='postponed');
+  const up=vis.filter(x=>x.st==='off'?x.date>=tdy0:!((g=>g&&g.status==='final')(sGame(x)))).sort(sOrd),done=vis.filter(x=>{const g=sGame(x);return x.st!=='off'&&g&&g.status==='final'}).sort((a,b)=>-sOrd(a,b));
   /* week tabs: 第 1 週 starts on the league's first day (set in the league), otherwise on its first scheduled week */
   const allW=[...new Set(mine.map(x=>wkKey(x.date)))].sort();const w0=LD&&LD.start?wkKey(LD.start):allW[0];
   const wn=k=>Math.round((new Date(k+'T00:00:00')-new Date(w0+'T00:00:00'))/6048e5)+1;
@@ -866,9 +868,10 @@ function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&
     return `<div class="myt"><label>我的球隊 <select data-ch="myt" aria-label="我的球隊"><option value="">不選（全部一樣顯示）</option>${grp.map(([d,ts])=>(d?`<optgroup label="${esc(d)}">`:'')+ts.map(t=>`<option value="${esc(t.id)}" ${t.id===my?'selected':''}>${esc(t.name)}</option>`).join('')+(d?'</optgroup>':'')).join('')}</select></label><span class="note">${my?'你的球隊比賽會用金框標出來，其他隊變淡；只記在這台裝置，隨時可以改。':'選你的球隊，你們的比賽會被標出來。'}</span></div>`})():''}
   ${allW.length>1?`<div class="tpick wkpick" role="toolbar" aria-label="選擇週次">${allW.map(k=>`<button data-act="swk" data-w="${k}"${S.swk===k?' class="on" aria-pressed="true"':''}>第 ${wn(k)} 週<small>${md(k)} 起</small></button>`).join('')}<button data-act="swk" data-w="all"${S.swk==='all'?' class="on" aria-pressed="true"':''}>全部</button></div>`:''}
   ${(()=>{const o={lg:S.L===null,wn};
-    if(wkSel){const ws=mine.filter(x=>wkKey(x.date)===S.swk).sort(sOrd);const gd=ws.filter(x=>x.st!=='off').map(x=>x.date).filter(Boolean);const tw=wkKey(todayStr());
+    if(wkSel){const ws=vis.filter(x=>wkKey(x.date)===S.swk).sort(sOrd);const gd=ws.filter(x=>x.st!=='off').map(x=>x.date).filter(Boolean);const tw=wkKey(todayStr());
       return `<div class="poster">${pHead(S.swk===tw?'本週賽程':`第 ${wn(S.swk)} 週賽程`,gd.length?`${dShort(gd[0])} – ${dShort(gd[gd.length-1])}`:'')}${pDvBar()}${ws.length?pBody(ws,o):'<p class="poff">這週沒有比賽。</p>'}${pFoot()}</div>`}
     return `<div class="poster">${pHead('即將進行','')}${pDvBar()}${up.length?pBody(up,{...o,wh:1}):'<p class="poff">目前沒有預約的比賽。</p>'}${done.length?`<details class="sdone pdone"${done.some(x=>x.id===S.ssel)?' open':''}><summary>已結束（${done.length} 場）</summary>${pBody(done,{...o,wh:1},true)}</details>`:''}${pFoot()}</div>`})()}
+  ${canSched()&&ppd.length?`<details class="sdone pdone ppd"${ppd.some(x=>x.id===S.ssel)?' open':''}><summary>延賽的比賽（${ppd.length} 場，只有管理者看得到）</summary>${pBody(ppd,{lg:S.L===null,wn,wh:1})}</details>`:''}
   <p class="note" style="margin-top:10px">點一場比賽可以看詳細、開始記錄或編輯。左邊的隊伍穿淺色、板凳在記錄台左側；右邊的隊伍穿深色。</p>`}
 function sTeamsSync(){const LD=S.sformL?lgDoc(S.sformL):null;const v=$('#s-v');if(!v||!lgDivs(LD))return;const pool=teamsOfL(S.sformL);const list=pool.filter(t=>tdivOf(LD,t.id)===v.value);const use=list.length>=2?list:pool;
   const o=i=>use.map((t,k)=>`<option value="${esc(t.id)}" ${k===i?'selected':''}>${esc(t.name)}</option>`).join('');$('#s-h').innerHTML=o(0);$('#s-a').innerHTML=o(1)}
@@ -1457,7 +1460,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121512";
+const APPV="2026121513";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
