@@ -318,6 +318,7 @@ body.app main>.warnline{flex:none;margin:0 0 6px;padding:4px 10px;font-size:13px
 .live .ctl::-webkit-scrollbar{display:none}
 .live .ctl button{flex:none;min-height:44px;padding:4px 12px}
 .live .ctl #go{min-width:8.5em}
+.live .ctl .cxg{color:#ff8a80;border-color:#ff8a8066}
 .lxbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;background:var(--bg);padding-bottom:6px}
 .lxb{flex:none;min-height:40px;border-color:var(--fc);color:#fff;background:var(--fc);font-weight:700}
 .ltabs{display:flex;flex:1;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -575,7 +576,7 @@ const AL=[];const alHTML=()=>{const n=Date.now();return AL.filter(a=>a.u>n).slic
 const drawAl=()=>{const ca=$('#calert');if(ca)ca.innerHTML=alHTML()};
 function toast(msg,w){if(S.view==='live'&&cur()&&cur().status!=='final'){AL.unshift({m:msg,w,u:Date.now()+(w?8000:4000)});AL.length=Math.min(AL.length,6);drawAl();setTimeout(drawAl,(w?8000:4000)+50);return}
   const d=document.createElement('div');d.className='toast'+(w?' w':'');d.textContent=msg;const box=$('#toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),w?6500:3500)}
-function ask(text,fn){S.confirm={text,fn};drawModal()}
+function ask(text,fn,yl,nl){S.confirm={text,fn,yl,nl};drawModal()}
 /* 管理者：匯入一場用別的記錄工具記好的比賽（網址 ?import=imports/<檔名>.json；檔案放在網站的 imports/ 資料夾）
    檔案用隊名和球員姓名，這裡換成本站的球隊與名單；同一天、同兩隊已經有比賽就不再匯入 */
 async function tryImport(){const path=new URLSearchParams(location.search).get('import');if(!path)return;
@@ -609,7 +610,7 @@ async function tryImport(){const path=new URLSearchParams(location.search).get('
   clean()}
 
 function drawModal(){const m=$('#modal');if(!S.confirm){m.innerHTML='';return}
-  m.innerHTML=`<div class="modal"><div role="dialog" aria-modal="true"><p>${esc(S.confirm.text)}</p><div class="row"><button class="pri" data-act="yes">確定</button><button data-act="no">取消</button></div></div></div>`;
+  m.innerHTML=`<div class="modal"><div role="dialog" aria-modal="true"><p>${esc(S.confirm.text)}</p><div class="row"><button class="pri" data-act="yes">${esc(S.confirm.yl||'確定')}</button><button data-act="no">${esc(S.confirm.nl||'取消')}</button></div></div></div>`;
   m.querySelector('[data-act=yes]').focus()}
 
 /* ---------- clock ---------- */
@@ -663,10 +664,10 @@ function vLive(){const g=cur();if(!g)return vSetup();const fin=g.status==='final
    <div class="mid"><div class="qq">${qname(g.q)}${fin?'・已結束':''}</div>${S.ce&&!fin?`<form class="ce" data-form="clk"><input id="ce-m" value="${fmtT(C.left)}" inputmode="decimal" aria-label="比賽時間 分:秒"><input id="ce-s" value="${Math.ceil(C.shot)}" inputmode="numeric" aria-label="進攻時限秒數"><button class="pri">設定</button><button type="button" data-act="cex">取消</button></form>`:
    g.noclock?'<div class="nclk">不計時</div>':`<button class="clk" id="clk" data-act="ce" title="點一下可以直接設定時間" ${fin?'disabled':''}>${fmt(C.left)}</button><div class="shot" id="shot" title="進攻時限">${Math.ceil(C.shot)}</div>`}
    <button class="arr" data-act="arrow" ${fin?'disabled':''}>${arr}</button></div>${side('A')}</section>
-  <div class="ctl">${fin?`<span class="warnline">這場比賽已結束，只能查看。</span><button data-act="reopen" data-g="${esc(g.id)}">重新開啟</button>`:
+  <div class="ctl"><button data-act="leave">← 返回</button>${fin?'':`<button class="cxg" data-act="cxg" data-g="${esc(g.id)}">✕ 取消這場</button>`}${fin?`<span class="warnline">這場比賽已結束，只能查看。</span><button data-act="reopen" data-g="${esc(g.id)}">重新開啟</button>`:
    g.noclock?`<button data-act="undo">↶ 復原</button><button data-act="q" data-d="1">下一節 ▸</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="ncx">改用計時</button>`:`<button class="pri" id="go" data-act="clk" data-c="go">${C.run?'⏸ 暫停計時':'▶ 開始計時'}</button>
    <button data-act="clk" data-c="24">24</button><button data-act="clk" data-c="14">14</button><button data-act="undo">↶ 復原</button>
-   <button data-act="q" data-d="1">下一節 ▸</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="ncx">不計時</button>`}${fin?'':'<button data-act="end">結束比賽</button>'}<button data-act="box" data-g="${esc(g.id)}">本場數據</button><button data-act="leave">比賽列表</button></div>
+   <button data-act="q" data-d="1">下一節 ▸</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="ncx">不計時</button>`}${fin?'':'<button data-act="end">結束比賽</button>'}<button data-act="box" data-g="${esc(g.id)}">本場數據</button></div>
   <div class="list">${listBody(g,fin)}</div>${pad(g)}</div>`}
 function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${sheet(g,'A')}</div>${logView(g)}`;
   const t=['H','A','log','stats'].includes(S.ltab)?S.ltab:'H';const nm=x=>esc(g[x].name);
@@ -1333,6 +1334,7 @@ const A={
  leave:()=>{stopClock();S.gid=null;S.sel=null;S.act=null;S.fmode=false;render()},
  open:d=>{S.view='live';S.subm=null;S.subPick=null;S.st5={};S.ltab='H';S.lx=false;S.att=null;S.gid=d.g;S.sel=null;S.act=null;S.fmode=false;loadClock(cur());render()},
  reopen:d=>{const g=S.games.find(x=>x.id===d.g);g.status='live';saveGame(g);render()},
+ cxg:d=>{const g=S.games.find(x=>x.id===d.g);if(!g)return;const n=evs(g).filter(e=>!['start','sub'].includes(e.k)).length;ask(n?`這場已經記了 ${n} 筆數據。確定要取消「${g.H.name} vs ${g.A.name}」嗎？所有紀錄會一起刪掉，無法復原。`:`取消「${g.H.name} vs ${g.A.name}」這場？還沒有任何數據，取消後會回到比賽前的畫面，賽程上這場還可以再按「帶入這場」。`,()=>{stopClock();delGame(g.id);S.gid=null;S.sel=null;S.act=null;S.fmode=false;render();toast('已取消這場比賽')},'取消這場','繼續記錄')},
  delgame:d=>{const g=S.games.find(x=>x.id===d.g);ask(`刪除「${g.H.name} vs ${g.A.name}」這場比賽？所有紀錄會一併刪除，無法復原。`,()=>{delGame(d.g);render()})},
  pl:d=>{S.player=S.player===d.p?null:d.p;render();window.scrollTo({top:0,behavior:'smooth'})},plx:()=>{S.player=null;render()},hse:d=>{S.hse=S.hse===d.k?null:d.k;render()},
  delp:d=>{const t=S.teams.find(x=>x.id===d.t);t.roster=(t.roster||[]).filter(p=>p.id!==d.p);saveTeam(t);render()},
@@ -1467,7 +1469,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121515";
+const APPV="2026121516";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
