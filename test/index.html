@@ -1081,16 +1081,23 @@ async function dlFile(name,data,mime){let dl=null;try{dl=window.claude&&window.c
   const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000);return{status:'saved'}}
 async function saveFile(name,text){
   try{await dlFile(name,text,'application/json');toast('備份檔已下載，請傳給記錄台擁有者')}catch(e){toast(e&&e.code==='declined'?'已取消下載':e&&e.code==='host_unavailable'?'這個 App 不能存檔，請改用瀏覽器打開記錄台':'下載失敗，請再試一次',1)}}
-function vPlayers(){loadHist();if(!S.games.length)return '<h2>球員數據</h2><p class="note">還沒有任何比賽紀錄。記錄比賽後，每位球員的累積數據會出現在這裡。</p>';
-  const fl=filt('plg','pdv','全部比賽（生涯累計）');const every=career(fgames(S.plg||'',S.pdv||''));if(!every.length)return `<h2>球員數據</h2>${fl}<p class="note">這個聯盟／組別還沒有比賽。</p>`;
+/* every roster player of the chosen league (or of every team), so players with no game yet can still be found */
+function rosterPool(lg,dv){const LD=lg?lgDoc(lg):null;let tids=LD&&LD.teams&&LD.teams.length?LD.teams:null;
+  if(lg&&!tids)tids=uniq(fgames(lg,'').flatMap(g=>[g.H.tid,g.A.tid]));
+  const ts=S.teams.filter(t=>!tids||tids.includes(t.id)).filter(t=>!dv||!LD||!LD.tdiv||tdivOf(LD,t.id)===dv);
+  const out=[];for(const t of ts)for(const p of t.roster||[])if(p&&p.id&&(p.name||p.num))out.push({id:p.id,name:p.name,num:p.num,team:t.name,tid:t.id,gp:0,tg:0,games:[],...line()});return out}
+function vPlayers(){loadHist();if(S.L)S.plg=S.L;
+  const fl=S.L?`<div class="row"><p class="note" style="margin:0">聯盟：<b>${esc(S.L)}</b></p>${(()=>{const ds=divs(S.L);if(S.pdv&&!ds.includes(S.pdv))S.pdv='';return ds.length?`<label>組別<select data-ch="flt" data-k="pdv"><option value="">全部組別</option>${ds.map(d=>`<option value="${esc(d)}" ${d===S.pdv?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''})()}</div>`:filt('plg','pdv','全部比賽（生涯累計）');
+  const played=career(fgames(S.plg||'',S.pdv||''));const seen=new Set(played.map(c=>c.id));const every=[...played,...rosterPool(S.plg||'',S.pdv||'').filter(c=>!seen.has(c.id)&&seen.add(c.id))];
+  if(!every.length)return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'這個聯盟／組別還沒有球員名單或比賽。':'還沒有任何球員或比賽紀錄。'}</p>`;
   const tms={};for(const c of every)if(!tms[c.tid])tms[c.tid]=c.team;if(S.pteam&&!tms[S.pteam])S.pteam='';
-  const all=S.pteam?every.filter(c=>c.tid===S.pteam):every;const sel=all.find(c=>c.id===S.player);
+  const all=S.pteam?every.filter(c=>c.tid===S.pteam):every;const sel=all.find(c=>c.id===S.player&&c.gp);
   const tbar=`<div class="seg"><button class="${S.pteam?'':'on'}" data-act="pteam" data-t="">全部球隊</button>${Object.entries(tms).map(([id,n])=>`<button class="${S.pteam===id?'on':''}" data-act="pteam" data-t="${esc(id)}">${esc(n)}</button>`).join('')}</div>`;
   return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'只計算這個聯盟／組別的比賽':'累計所有比賽'}（含進行中）。點選球員看每場表現，點欄位標題可以排序。</p>${tbar}
   <div class="row" style="margin:6px 0 10px"><input id="pl-q" class="plq" type="search" placeholder="🔍 搜尋球員：名字、背號或球隊" value="${esc(S.plq||'')}" autocomplete="off" aria-label="搜尋球員"><span class="note" id="pl-n"></span></div>
   <div id="pl-top">${sel?detail(sel):(S.player?noGames(S.player):'')+leaders(all)}</div>
   <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><h3 style="margin:0">全部球員</h3>${modeBar('pmode',S.pmode||'tot')}</div><div class="scroll"><table class="sortable stick1" data-sid="pl"><thead><tr>${th2('球員','PLAYER','l')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${th2('時間','MIN')}${th2('得分','P')}${th2('效率','EFF')}${th2('投籃%','FG%')}${STATH()}${th2('正負值','+/-')}</tr></thead><tbody>
-  ${all.map(c=>{const per=(S.pmode||'tot')==='avg';const n=c.gp;return `<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}</td><td>${n?fmtM(per?c.min/n:c.min):'—'}</td><td><b>${pv(c.pts,n,per)}</b></td><td class="eff">${pv(effOf(c),n,per)}</td><td>${pct(c.fgm,c.fga)}</td>${STATD(c,n,per)}<td>${c.pm>0?'+':''}${per?avg(c.pm,n):c.pm}</td></tr>`}).join('')}</tbody></table></div>`}
+  ${all.map(c=>{const n=c.gp;const per=(S.pmode||'tot')==='avg'||!n;return `<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}</td><td>${n?fmtM(per?c.min/n:c.min):'—'}</td><td><b>${pv(c.pts,n,per)}</b></td><td class="eff">${pv(effOf(c),n,per)}</td><td>${pct(c.fgm,c.fga)}</td>${STATD(c,n,per)}<td>${c.pm>0?'+':''}${per?avg(c.pm,n):c.pm}</td></tr>`}).join('')}</tbody></table></div>`}
 let HIST=null,HISTP=null;
 function loadHist(){if(HIST||HISTP)return;HISTP=fetch('history/wuhu.json?v='+APPV).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{HIST=d&&d.p?d:{p:{}};if(S.view==='players'&&S.player)render()})}
 function histOf(pid){if(!HIST||!pid)return null;const h=HIST.p[pid];if(h)return h;let p=null,t=null;for(const x of S.teams){const f=(x.roster||[]).find(r=>r.id===pid);if(f){p=f;t=x;break}}if(!p)return null;
@@ -1415,7 +1422,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121503";
+const APPV="2026121506";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
