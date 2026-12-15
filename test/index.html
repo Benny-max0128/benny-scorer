@@ -185,6 +185,7 @@ header nav{flex:1 1 100%;order:9;gap:2px;margin:0}
 header nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:42px;padding:8px 10px 6px;font-size:15px;font-weight:600;color:#475467}
 header nav button.cur{background:none;color:var(--fc);border-bottom-color:var(--fc);font-weight:800}
 body:not([data-view=home]) #nav button[data-v="home"]{display:none}
+@media(min-width:700px){header .backbtn{display:none!important}}
 @media(max-width:600px){header .bname{font-size:16px}header .lgpill{font-size:22px}header nav button{font-size:14px;padding:8px 7px 6px}header{column-gap:8px}}
 
 .glist .g b{font-weight:600;color:#475467}.glist .g b .win{color:#e03131;font-weight:800}.glist .gloc{white-space:nowrap}
@@ -1524,7 +1525,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121521";
+const APPV="2026121522";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
