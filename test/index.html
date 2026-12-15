@@ -845,7 +845,7 @@ function pHead(sub,range){const LD=S.L?lgDoc(S.L):null;const cv=LD&&covUrl(LD.co
   return `<div class="phd"${cv?` style="--pcv:url('${esc(cv).replace(/'/g,'%27')}')"`:''}><div class="phx"><span class="pbr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f76707" stroke="#1b1f27" stroke-width="2"/><g fill="none" stroke="#1b1f27" stroke-width="2" stroke-linecap="round"><path d="M20 2v36M2 20h36M8.5 6.2c7.5 7.6 7.5 20 0 27.6M31.5 6.2c-7.5 7.6-7.5 20 0 27.6"/></g></svg>BallVerse</span><small class="pkk">WEEKLY SCHEDULE</small><h3>${esc(lgName())}</h3><p><b>${esc(sub)}</b>${range?`　${esc(range)}`:''}</p></div></div>`}
 function pDvBar(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);const cols=DV&&!S.sdv?DV:S.sdv?[S.sdv]:null;if(!cols)return '';
   return `<div class="${cols.length>1?'pcols':'pone'} pdvb">${cols.map(c=>`<div><span class="pdv">${esc(c)}${dvEn(c)?` <em>${dvEn(c)}</em>`:''}</span></div>`).join('')}</div>`}
-function pFoot(){const LD=S.L?lgDoc(S.L):null;const v=LD&&(LD.venue||LD.place);return v?`<div class="pft">比賽地點：${esc(v)}</div>`:''}
+function pFoot(){const LD=S.L?lgDoc(S.L):null;const v=LD&&(LD.venue||LD.place)||(S.L?noCourt(S.games.filter(g=>g.league===S.L).map(g=>g.loc).filter(Boolean).sort().pop()||''):'');return v?`<div class="pft">比賽地點：${esc(v)}</div>`:''}
 function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&&!DV.includes(S.sdv))S.sdv='';
   const mine=S.sched.filter(x=>S.L===null||x.league===(S.L||'')).filter(x=>!DV||!S.sdv||x.st==='off'||x.div===S.sdv);
   const tdy0=todayStr();
@@ -1452,7 +1452,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121509";
+const APPV="2026121510";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
