@@ -352,9 +352,9 @@ body.app main>.warnline{flex:none;margin:0 0 6px;padding:4px 10px;font-size:13px
 .live .tn{font-size:15px}
 .live .meta{font-size:12px;gap:2px 8px}
 .live .arr{min-height:32px;font-size:13px}
-.live .ctl{min-height:46px;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:2px}
+.live .ctl{min-height:46px;margin:0;flex-wrap:wrap;overflow:visible;gap:6px;padding-bottom:2px}
 .live .ctl::-webkit-scrollbar{display:none}
-.live .ctl button{flex:none;min-height:44px;padding:4px 12px}
+.live .ctl button{flex:none;min-height:44px;padding:4px 10px}
 .live .ctl #go{min-width:8.5em}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:6px 10px;border:1px dashed #f5c54288;border-radius:10px;font-size:14px}.pvbar button{min-height:32px;padding:2px 12px}.pvbar.on{background:#f5c5421a;border-style:solid}
 .ulist{list-style:none;padding:0;margin:0}.urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #8883}.urow .ue{flex:1;min-width:200px;word-break:break-all}
@@ -754,8 +754,8 @@ function vLive(){const g=cur();if(!g)return vSetup();const fin=g.status==='final
    <button class="arr" data-act="arrow" ${fin?'disabled':''}>${arr}</button></div>${side('A')}</section>
   <div class="ctl"><button data-act="leave">← 返回</button>${fin?'':`<button class="cxg" data-act="cxg" data-g="${esc(g.id)}">✕ 取消這場</button>`}${fin?`<span class="warnline">這場比賽已結束，只能查看。</span><button data-act="reopen" data-g="${esc(g.id)}">重新開啟</button>`:
    g.noclock?`<button data-act="undo">↶ 復原</button><button data-act="q" data-d="1">下一節 ▸</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="ncx">改用計時</button>`:`<button class="pri" id="go" data-act="clk" data-c="go">${C.run?'⏸ 暫停計時':'▶ 開始計時'}</button>
-   <button data-act="clk" data-c="24">24</button><button data-act="clk" data-c="14">14</button><button data-act="undo">↶ 復原</button>
-   <button data-act="q" data-d="1">下一節 ▸</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="ncx">不計時</button>`}${fin?'':'<button data-act="end">結束比賽</button>'}<button data-act="box" data-g="${esc(g.id)}">本場數據</button></div>
+   <button data-act="clk" data-c="24">24</button><button data-act="clk" data-c="14">14</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="undo">↶ 復原</button>
+   <button data-act="q" data-d="-1">◂ 上一節</button><button data-act="q" data-d="1">下一節 ▸</button><button data-act="ncx">不計時</button>`}${fin?'':'<button data-act="end">結束比賽</button>'}<button data-act="box" data-g="${esc(g.id)}">本場數據</button></div>
   <div class="list">${listBody(g,fin)}</div>${pad(g)}</div>`}
 function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${sheet(g,'A')}</div>${logView(g)}`;
   const t=['H','A','log','stats'].includes(S.ltab)?S.ltab:'H';const nm=x=>esc(g[x].name);
@@ -1692,7 +1692,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121712";
+const APPV="2026121713";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
