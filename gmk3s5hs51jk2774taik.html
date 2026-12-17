@@ -720,7 +720,7 @@ function ftRec(s,p,k){const cue=S.cue&&S.cue.s===s?{...S.cue}:null;const g=cur()
   addE({s,p,k});const n=cue?cue.done+1:prev+1;S.ftk=cue?`第 ${n}／${cue.n} 球`:`第 ${n} 球`;
   if(cue&&n>=cue.n){S.sel=null;S.ftk=null}render()}
 function arm(){clearTimeout(ARM);ARM=setTimeout(()=>{if((S.act||S.sel)&&!S.fmode){S.act=null;S.sel=null;render();toast('超過 10 秒沒有完成，已自動取消選取')}},10000)}
-function addE(o,quiet){const g=cur();if(!g)return null;if(g.status==='final'){toast('這場比賽已結束，請先重新開啟');return null}
+function addE(o,quiet){if(o.k==='oreb'||o.k==='dreb')o={...o,k:'reb',r:o.k==='oreb'?'o':'d'};const g=cur();if(!g)return null;if(g.status==='final'){toast('這場比賽已結束，請先重新開啟');return null}
   const now=Date.now();if(S.lastE&&S.lastE.k===o.k&&S.lastE.s===o.s&&S.lastE.p===o.p&&now-S.lastAt<700&&!['1m','1x','foul','cfoul','start','sub'].includes(o.k)){return null}
   LT=Math.max(now,LT+1);const e={id:uid(),q:g.q,t:g.noclock?qlen(g,g.q):Math.round(C.left),ts:LT,...o};S.lastE=e;S.lastAt=now;
   if((e.k==='foul'||e.k==='cfoul')&&e.ft&&!e.c&&!e.off)S.cue={s:e.s==='H'?'A':'H',n:e.ft,done:0};
@@ -815,9 +815,9 @@ function subView(g,s,LU){const pr=present(g,s);const ps=(g[s].roster||[]).filter
    <div class="row" style="align-items:center"><button class="pri" data-act="swok" data-s="${s}" ${chk.ok?'':'disabled'}>確認換人</button>
    <span>${sel.out.length||sel.in.length?`<b>${n(sel.out)||'—'}</b> 下場，<b>${n(sel.in)||'—'}</b> 上場`:'<span class="note">一下一上，時間以目前比賽時鐘為準</span>'}</span></div>
    ${S.subWarn===s?'<p class="warnline">場上最多 5 人：要換人上場，請先點要下場的人。</p>':chk.msg?`<p class="warnline">${esc(chk.msg)}</p>`:''}</div>`}
-const QA=[['2m','2分進'],['2x','2分沒進'],['3m','3分進'],['3x','3分沒進'],['1m','罰進'],['1x','罰沒進'],['reb','籃板'],['ast','助攻'],['stl','抄截'],['blk','阻攻'],['tov','失誤'],['foul','犯規']];
-const QK={'2m':'make','3m':'make','1m':'make','2x':'miss','3x':'miss','1x':'miss',reb:'reb',ast:'ast',stl:'def',blk:'def',tov:'tov',foul:'foul'};
-const okFor=(p,k)=>p==='coach'?k==='foul':p==='team'?(k==='reb'||k==='tov'):true;
+const QA=[['2m','2分進'],['2x','2分沒進'],['3m','3分進'],['3x','3分沒進'],['1m','罰進'],['1x','罰沒進'],['oreb','進攻籃板'],['dreb','防守籃板'],['ast','助攻'],['stl','抄截'],['blk','阻攻'],['tov','失誤'],['foul','犯規']];
+const QK={'2m':'make','3m':'make','1m':'make','2x':'miss','3x':'miss','1x':'miss',reb:'reb',oreb:'reb',dreb:'reb',ast:'ast',stl:'def',blk:'def',tov:'tov',foul:'foul'};
+const okFor=(p,k)=>p==='coach'?k==='foul':p==='team'?(k==='reb'||k==='oreb'||k==='dreb'||k==='tov'):true;
 function pad(g){if(g.status==='final')return '';
   const LU=lineup(g),GL=gameLines(g);const info=id=>{const l=GL[id]||line();const f=pStat(g,id).fs.length;return `${l.pts}分 ${l.reb}板 ${l.ast}助・${f}犯`};
   const chips=s=>{const pr=present(g,s);const all=(g[s].roster||[]).filter(p=>pr.includes(p.id)).sort((a,b)=>(+a.num||0)-(+b.num||0));
@@ -1692,7 +1692,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121713";
+const APPV="2026121714";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
