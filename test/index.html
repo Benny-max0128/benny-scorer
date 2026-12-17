@@ -429,7 +429,7 @@ body.app main{padding-top:6px}
 @media(prefers-reduced-motion:reduce){.zero{animation:none}}
 .tpick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}.tpick button{min-height:40px;padding:4px 14px;border-radius:999px;font-weight:600}.tpick button.on{background:var(--fc);border-color:var(--fc);color:#fff}
 .roster .pname{all:unset;cursor:pointer;color:inherit;font:inherit;padding:8px 0;display:inline-block;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fc) 45%,transparent);text-underline-offset:4px}.roster .pname:hover,.roster .pname:focus-visible{color:var(--fc)}
-.pname.bxp{padding:2px 0}
+.pname.bxp{all:unset;cursor:pointer;color:inherit;font:inherit;padding:2px 0;display:inline;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fc) 45%,transparent);text-underline-offset:4px}.pname.bxp:hover,.pname.bxp:focus-visible{color:var(--fc)}
 .dvpick button{font-size:17px;padding:6px 18px;min-height:46px}.dvpick button small{margin-left:6px;font-weight:400;opacity:.75;font-size:13px}.dvsec{margin:14px 0 22px}.dvh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding-left:10px;border-left:5px solid var(--fc)}.dvh .note{font-weight:400;font-size:14px}
 .sauth{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sauth button{min-height:36px;padding:2px 12px}
 .sday{margin:10px 0 16px}.sday h4{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}.sday.today h4{color:var(--fc)}
@@ -1583,7 +1583,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121701";
+const APPV="2026121702";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
