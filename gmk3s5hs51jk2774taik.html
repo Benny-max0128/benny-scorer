@@ -429,6 +429,7 @@ body.app main{padding-top:6px}
 @media(prefers-reduced-motion:reduce){.zero{animation:none}}
 .tpick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}.tpick button{min-height:40px;padding:4px 14px;border-radius:999px;font-weight:600}.tpick button.on{background:var(--fc);border-color:var(--fc);color:#fff}
 .roster .pname{all:unset;cursor:pointer;color:inherit;font:inherit;padding:8px 0;display:inline-block;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fc) 45%,transparent);text-underline-offset:4px}.roster .pname:hover,.roster .pname:focus-visible{color:var(--fc)}
+.pname.bxp{padding:2px 0}
 .dvpick button{font-size:17px;padding:6px 18px;min-height:46px}.dvpick button small{margin-left:6px;font-weight:400;opacity:.75;font-size:13px}.dvsec{margin:14px 0 22px}.dvh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding-left:10px;border-left:5px solid var(--fc)}.dvh .note{font-weight:400;font-size:14px}
 .sauth{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sauth button{min-height:36px;padding:2px 12px}
 .sday{margin:10px 0 16px}.sday h4{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}.sday.today h4{color:var(--fc)}
@@ -1120,7 +1121,7 @@ function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="n
     const tr=evs(g).filter(e=>e.s===s&&e.p==='team');const trb=tr.filter(e=>e.k==='reb'),ttv=tr.filter(e=>e.k==='tov').length;
     T.reb+=trb.length;T.oreb+=trb.filter(e=>e.r==='o').length;T.dreb+=trb.filter(e=>e.r!=='o').length;T.tov+=ttv;
     const row=(p)=>{const l=L[p.id]||line();const played=playedP(p);
-      return `<tr${played?'':' class="fix"'}><td><b>${esc(p.num)}</b></td><td class="l">${esc(p.name)}${LU.starter[p.id]?'<span class="star" title="先發">*</span>':''}</td>${played?`<td>${mn(g,LU.min[p.id])}</td><td><b>${l.pts}</b></td><td>${l.fgm}/${l.fga}</td><td>${l.fgm-l.tpm}/${l.fga-l.tpa}</td><td>${l.tpm}/${l.tpa}</td><td>${l.ftm}/${l.fta}</td><td>${l.reb} <span class="note">(${l.oreb}/${l.dreb})</span></td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.pf}</td><td>${sign(LU.pm[p.id])}</td><td class="eff">${effOf(l)}</td>`:'<td colspan="14" class="l note">未上場</td>'}</tr>`};
+      return `<tr${played?'':' class="fix"'}><td><b>${esc(p.num)}</b></td><td class="l"><button class="pname bxp" data-act="rp" data-t="${esc(g[s].tid||'')}" data-p="${esc(p.id)}" title="看 ${esc(p.name)} 的個人數據">${esc(p.name)}</button>${LU.starter[p.id]?'<span class="star" title="先發">*</span>':''}</td>${played?`<td>${mn(g,LU.min[p.id])}</td><td><b>${l.pts}</b></td><td>${l.fgm}/${l.fga}</td><td>${l.fgm-l.tpm}/${l.fga-l.tpa}</td><td>${l.tpm}/${l.tpa}</td><td>${l.ftm}/${l.fta}</td><td>${l.reb} <span class="note">(${l.oreb}/${l.dreb})</span></td><td>${l.ast}</td><td>${l.stl}</td><td>${l.blk}</td><td>${l.tov}</td><td>${l.pf}</td><td>${sign(LU.pm[p.id])}</td><td class="eff">${effOf(l)}</td>`:'<td colspan="14" class="l note">未上場</td>'}</tr>`};
     const best=k=>{let b=null;for(const p of ps){const v=(L[p.id]||{})[k]||0;if(v&&(!b||v>b.v))b={p,v}}return b?`#${esc(b.p.num)} ${esc(b.p.name)} <b>${b.v}</b>`:'—'};
     return `<section class="card" style="--tc:${s==='H'?'var(--home)':'var(--away)'};border-top:5px solid var(--tc);margin-top:16px"><h3><span style="flex:1;color:var(--tc)">${esc(g[s].name)} ${score(g,s)} 分</span></h3>
      <div class="figs"><div class="fig1"><span>得分最高</span><div>${best('pts')}</div></div><div class="fig1"><span>籃板最多</span><div>${best('reb')}</div></div><div class="fig1"><span>助攻最多</span><div>${best('ast')}</div></div><div class="fig1"><span>全隊命中率</span><div><b>${pct(T.fgm,T.fga)}</b>　兩分 ${pct(T.fgm-T.tpm,T.fga-T.tpa)}　三分 ${pct(T.tpm,T.tpa)}　罰球 ${pct(T.ftm,T.fta)}</div></div></div>
@@ -1582,7 +1583,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121526";
+const APPV="2026121701";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
