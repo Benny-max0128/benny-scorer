@@ -173,6 +173,7 @@ tr.tot td{border-top:2px solid var(--ink);background:var(--panel)}
 .pdfsheet h2{font-size:30px;margin:0 0 4px}.pdfsheet .card{border:1px solid #cfcfcf;border-top:5px solid #7950f2!important;break-inside:avoid}
 .pdfsheet table{font-size:14px}.pdfsheet th{color:#555!important}.pdfsheet tr.tot td{border-top:2px solid #111!important;background:#f2f2f2!important;font-weight:700}
 .pdfsheet .fig1{background:#f5f5f5!important}.pdfsheet .note{color:#555!important}.pdfsheet .tag{border:1px solid #7950f2}
+.mvpbox{margin-top:16px;border-top:5px solid #f5c542}.mvpctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.mvpctl label{display:flex;align-items:center;gap:6px;font-weight:600}.mvpctl select{max-width:100%}.mvpout{text-align:center}.mvpout img{width:100%;max-width:440px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .pdfsheet .pdff{margin-top:14px;font-size:12px;color:#777!important}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 .bars{display:grid;gap:6px;margin:10px 0 16px}
@@ -1159,11 +1160,12 @@ function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="n
      <tr class="tot"><td></td><td class="l"><b>合計</b></td><td></td><td><b>${T.pts}</b></td><td>${T.fgm}/${T.fga}</td><td>${T.fgm-T.tpm}/${T.fga-T.tpa}</td><td>${T.tpm}/${T.tpa}</td><td>${T.ftm}/${T.fta}</td><td>${T.reb} <span class="note">(${T.oreb}/${T.dreb})</span></td><td>${T.ast}</td><td>${T.stl}</td><td>${T.blk}</td><td>${T.tov}</td><td>${T.pf}</td><td></td><td class="eff">${effOf(T)}</td></tr></tbody></table></div></section>`};
   const live=g.status==='live',fin=g.status==='final';const tab=S.bxtab||(live?'pbp':'box');
   const st=live?`<span class="sbl"><i></i>即時比分・${qname(g.q)}</span>`:fin?(hs===as?'和局':`<b class="win">${esc(hs>as?g.H.name:g.A.name)} 勝</b>`):'';
-  return `<div id="boxp"><div class="row nopdf" style="justify-content:flex-end;gap:6px"><button class="pri" data-act="pdf" data-g="${esc(g.id)}">⬇ 下載 PDF</button><button data-act="gedit" data-g="${esc(g.id)}">${S.gedit===g.id?'完成修改':'修改比賽資訊'}</button><button data-act="open" data-g="${esc(g.id)}">${live?'回到記錄':'比賽紀錄'}</button><button data-act="nav" data-v="live">比賽列表</button></div>
+  return `<div id="boxp"><div class="row nopdf" style="justify-content:flex-end;gap:6px"><button class="pri" data-act="pdf" data-g="${esc(g.id)}">⬇ 下載 PDF</button><button data-act="mvp" data-g="${esc(g.id)}">🏆 MVP 圖</button><button data-act="gedit" data-g="${esc(g.id)}">${S.gedit===g.id?'完成修改':'修改比賽資訊'}</button><button data-act="open" data-g="${esc(g.id)}">${live?'回到記錄':'比賽紀錄'}</button><button data-act="nav" data-v="live">比賽列表</button></div>
    <h2 class="vhid">${g.H.name&&esc(g.H.name)} ${hs} : ${as} ${esc(g.A.name)}</h2><div class="sb${live?' sblive':''}" aria-hidden="true"><div class="sbt sbh"><span>${esc(g.H.name)}</span><small>淺色</small></div><div class="sbs"><b${winCls(g,'H',hs,as)}>${hs}</b><i>:</i><b${winCls(g,'A',hs,as)}>${as}</b></div><div class="sbt sba"><span>${esc(g.A.name)}</span><small>深色</small></div></div>
    <p class="sbst">${st}</p>
    <p class="note sbm">${gdate(g)}${ginfo(g)?'・'+ginfo(g):''} <span class="nopdf">${glinks(g)}</span></p>
    ${S.gedit===g.id?gEdit(g):''}
+   ${S.mvp===g.id?(queueMicrotask(drawMvp),mvpPanel(g)):''}
    <div class="scroll"><table style="max-width:640px;margin:0 auto"><thead><tr><th class="l">球隊</th>${Array.from({length:qs},(_,i)=>`<th>${i<4?'第'+(i+1)+'節':'OT'+(i-3)}</th>`).join('')}<th>總分</th></tr></thead><tbody>${qrow('H')}${qrow('A')}</tbody></table></div>
    <div class="seg bxtab nopdf" role="tablist" aria-label="數據或文字直播"><button class="${tab==='box'?'on':''}" data-act="bxtab" data-t="box">本場數據</button><button class="${tab==='pbp'?'on':''}" data-act="bxtab" data-t="pbp">文字直播${live?' <i class="lvdot"></i>':''}</button></div>
    ${tab==='pbp'?pbpView(g):`${team('H')}${team('A')}<p class="note"><span class="star">*</span> 先發球員。${g.noclock?'本場未使用計時器，上場時間不計算。':'時間依比賽時鐘計算。'}</p>`}</div>`}
@@ -1186,6 +1188,63 @@ async function makePdf(gid){const g=S.games.find(x=>x.id===gid);if(g&&(S.bxtab||
     try{await dlFile(fn,blob,'application/pdf');toast('PDF 已下載')}catch(e){toast(e&&e.code==='declined'?'已取消下載':'下載失敗，請再試一次',1)}
   }catch(e){toast('PDF 產生失敗，請檢查網路後再試',1)}
   S.pdfBusy=false;const b2=document.querySelector('[data-act=pdf]');if(b2){b2.disabled=false;b2.textContent='⬇ 下載 PDF'}}
+/* ---------- MVP 圖：選球員、帶入本場數據，可放一張照片當整張背景，下載 PNG ---------- */
+function mvpPlayers(g){const L=gameLines(g),LU=lineup(g),out=[];
+  for(const s of ['H','A'])for(const p of g[s].roster||[]){const l=L[p.id];if(!l&&!LU.min[p.id])continue;const ln=l||line();out.push({s,p,l:ln,eff:effOf(ln)})}
+  return out}
+function mvpDefault(g,ps){const hs=score(g,'H'),as=score(g,'A');const ws=hs===as?null:(hs>as?'H':'A');
+  const pool=ps.filter(x=>!ws||x.s===ws);return (pool.length?pool:ps).slice().sort((a,b)=>b.l.pts-a.l.pts||b.eff-a.eff)[0]||null}
+function mvpPick(g){const ps=mvpPlayers(g);let c=S.mvpP&&S.mvpP.g===g.id?ps.find(x=>x.s===S.mvpP.s&&x.p.id===S.mvpP.pid):null;if(!c)c=mvpDefault(g,ps);return{ps,c}}
+function mvpPanel(g){const {ps,c}=mvpPick(g);
+  const opt=x=>`<option value="${x.s}|${esc(x.p.id)}"${c&&x===c?' selected':''}>${esc(g[x.s].name)}・#${esc(x.p.num)} ${esc(x.p.name)}（${x.l.pts} 分）</option>`;
+  return `<section class="card mvpbox nopdf"><h3><span style="flex:1">🏆 MVP 圖</span><button data-act="mvp" data-g="${esc(g.id)}">關閉</button></h3>
+   ${ps.length?`<div class="mvpctl"><label>球員<select id="mvpsel">${['H','A'].map(s=>`<optgroup label="${esc(g[s].name)}">${ps.filter(x=>x.s===s).map(opt).join('')}</optgroup>`).join('')}</select></label>
+   <label class="filebtn">📷 ${S.mvpImg?'換一張照片':'放球員照片（可不放）'}<input type="file" id="mvpimg" accept="image/*" hidden></label>
+   ${S.mvpImg?`<label>照片位置<input type="range" id="mvpy" min="0" max="100" value="${Math.round((S.mvpY??0.3)*100)}"></label><button data-act="mvpclr">拿掉照片</button>`:''}</div>
+   <div class="mvpout">${S.mvpURL?`<img id="mvpimgout" src="${S.mvpURL}" alt="MVP 圖預覽">`:'<p class="note">圖片產生中…</p>'}</div>
+   <div class="row" style="justify-content:center;gap:8px"><button class="pri" data-act="mvpdl">⬇ 下載圖片</button>${navigator.share?'<button data-act="mvpshare">分享／存到相簿</button>':''}</div>
+   <p class="note" style="text-align:center">手機也可以按住上面的圖片直接存到相簿。照片只在你的手機或電腦上合成，不會上傳。</p>`:'<p class="note">這場還沒有球員數據。</p>'}</section>`}
+function mvpRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function mvpFit(c,t,font,size,max){let s=size;c.font=font.replace('#',s);while(s>20&&c.measureText(t).width>max){s-=4;c.font=font.replace('#',s)}return s}
+async function drawMvp(){const g=S.games.find(x=>x.id===S.mvp);if(!g||S.view!=='box'||S.boxg!==g.id)return;const {c:pk}=mvpPick(g);if(!pk)return;
+  const hs=score(g,'H'),as=score(g,'A'),l=pk.l;const key=[g.id,pk.s,pk.p.id,pk.p.num,pk.p.name,g.H.name,g.A.name,hs,as,JSON.stringify(l),S.mvpImgN||0,S.mvpY??0.3].join('|');
+  if(key===S.mvpKey&&S.mvpURL){const im=document.getElementById('mvpimgout');if(im&&im.src!==S.mvpURL)im.src=S.mvpURL;return}
+  const tag=S.mvpTag=(S.mvpTag||0)+1;const W=1080,H=1350;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const TC='"Noto Sans TC",sans-serif',NC='"Barlow Condensed","Noto Sans TC",sans-serif';
+  const nm=pk.p.name||'',tm=g[pk.s].name||'',lg=[g.league,g.div].filter(Boolean).join('・'),dt=(g.date||'').replace(/-/g,'/');
+  try{if(document.fonts){const txt=nm+tm+g.H.name+g.A.name+lg+'本場得分籃板助攻抄截阻攻投籃三分罰球效率勝';await Promise.all([document.fonts.load(`700 110px ${TC}`,txt),document.fonts.load(`500 40px ${TC}`,txt),document.fonts.load(`700 100px "Barlow Condensed"`,'0123456789#MVP:/%'),document.fonts.load(`italic 700 40px "Barlow Condensed"`,'BallVerse GAME MVP')])}}catch(e){}
+  if(tag!==S.mvpTag)return;
+  const img=S.mvpImg;
+  if(img){const r=Math.max(W/img.width,H/img.height),iw=img.width*r,ih=img.height*r;const fy=S.mvpY??0.3;c.drawImage(img,(W-iw)/2,-(ih-H)*fy,iw,ih);
+    let gr=c.createLinearGradient(0,0,0,320);gr.addColorStop(0,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,W,320);
+    gr=c.createLinearGradient(0,H*0.42,0,H);gr.addColorStop(0,'rgba(12,8,30,0)');gr.addColorStop(0.45,'rgba(12,8,30,.78)');gr.addColorStop(1,'rgba(12,8,30,.96)');c.fillStyle=gr;c.fillRect(0,H*0.42,W,H*0.58)}
+  else{let gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1d1147');gr.addColorStop(0.55,'#3b1d8f');gr.addColorStop(1,'#120a2e');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    gr=c.createRadialGradient(W*0.72,H*0.28,20,W*0.72,H*0.28,620);gr.addColorStop(0,'rgba(245,197,66,.30)');gr.addColorStop(1,'rgba(245,197,66,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.save();c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=10;for(const rr of [260,420,580]){c.beginPath();c.arc(W*0.86,H*0.30,rr,0,Math.PI*2);c.stroke()}c.restore();
+    c.save();c.fillStyle='rgba(255,255,255,.07)';c.textAlign='right';c.font=`700 420px "Barlow Condensed",sans-serif`;c.fillText('#'+(pk.p.num||''),W-30,700);c.restore()}
+  c.textBaseline='alphabetic';c.fillStyle='#fff';c.textAlign='left';
+  c.font=`700 40px ${TC}`;c.fillText(lg||'比賽',60,96);c.font=`500 30px ${TC}`;c.fillStyle='rgba(255,255,255,.85)';c.fillText(dt,60,142);
+  c.textAlign='right';c.font=`italic 700 44px "Barlow Condensed",sans-serif`;c.fillStyle='#fff';c.fillText('BallVerse',W-60,96);
+  /* bottom block */
+  c.textAlign='left';const X=60;let y=790;
+  c.fillStyle='#f5c542';mvpRR(c,X,y-52,300,66,33);c.fill();c.fillStyle='#1d1147';c.font=`italic 700 46px "Barlow Condensed",sans-serif`;c.fillText('GAME MVP',X+34,y);
+  y=915;const num='#'+(pk.p.num||'');c.font=`700 118px "Barlow Condensed",sans-serif`;c.fillStyle='#f5c542';c.fillText(num,X,y);const nw=c.measureText(num).width+24;
+  mvpFit(c,nm,`700 #px ${TC}`,112,W-X*2-nw);c.fillStyle='#fff';c.fillText(nm,X+nw,y);
+  y=985;const ws=hs===as?null:(hs>as?'H':'A');const seg=[[g.H.name,ws==='H'],[' '+hs,ws==='H'],[' : ',0],[as+' ',ws==='A'],[g.A.name,ws==='A']];
+  let sx=X;for(const [t,b] of seg){c.font=/^[\s\d:]+$/.test(t)?`700 50px "Barlow Condensed",sans-serif`:`${b?700:500} 42px ${TC}`;c.fillStyle=b?'#fff':'rgba(255,255,255,.7)';c.fillText(t,sx,y);sx+=c.measureText(t).width}
+  const st=[['得分',l.pts],['籃板',l.reb],['助攻',l.ast],['抄截',l.stl],['阻攻',l.blk]];const gap=16,bw=(W-X*2-gap*4)/5,by=1025,bh=170;
+  st.forEach(([k,v],i)=>{const bx=X+i*(bw+gap);c.fillStyle=i===0?'rgba(245,197,66,.95)':'rgba(255,255,255,.14)';mvpRR(c,bx,by,bw,bh,22);c.fill();
+    c.textAlign='center';c.fillStyle=i===0?'#1d1147':'#fff';c.font=`700 100px "Barlow Condensed",sans-serif`;c.fillText(String(v),bx+bw/2,by+108);
+    c.font=`700 30px ${TC}`;c.fillStyle=i===0?'#1d1147':'rgba(255,255,255,.85)';c.fillText(k,bx+bw/2,by+150)});
+  c.textAlign='left';c.font=`500 32px ${TC}`;c.fillStyle='rgba(255,255,255,.9)';
+  const pc=(m,a)=>a?Math.round(m/a*100)+'%':'—';c.fillText(`投籃 ${l.fgm}/${l.fga}（${pc(l.fgm,l.fga)}）　三分 ${l.tpm}/${l.tpa}　罰球 ${l.ftm}/${l.fta}　效率 ${effOf(l)}`,X,1270);
+  const url=cv.toDataURL('image/png');if(tag!==S.mvpTag)return;S.mvpURL=url;S.mvpKey=key;S.mvpName=`MVP_${g.date||''}_${tm}_${nm}.png`.replace(/[\\/:*?"<>|\s]/g,'');
+  const box=document.querySelector('.mvpout');if(box)box.innerHTML=`<img id="mvpimgout" src="${url}" alt="MVP 圖預覽">`}
+function mvpBlob(){return fetch(S.mvpURL).then(r=>r.blob())}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='mvpsel'){const [s,pid]=t.value.split('|');S.mvpP={g:S.mvp,s,pid};drawMvp();return}
+  if(t.id==='mvpy'){S.mvpY=(+t.value||0)/100;drawMvp();return}
+  if(t.id==='mvpimg'){const f=t.files&&t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{S.mvpImg=im;S.mvpImgN=(S.mvpImgN||0)+1;S.mvpY=0.3;render();drawMvp()};im.onerror=()=>toast('這張照片讀不出來，請換一張',1);im.src=rd.result};rd.readAsDataURL(f);t.value=''}});
 /* ---------- rescue: games kept on this device but missing from the cloud ---------- */
 function scanLocal(){const games={},logs={},teams={};const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';
@@ -1423,6 +1482,9 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  pteam:d=>{S.pteam=d.t;S.player=null;S.tbo=false;render()},tbo:()=>{S.tbo=!S.tbo;render()},fk:d=>{if(d.k in{pdv:1,dv:1,sdv:1,ldv:1}){S[d.k]=d.v;S.player=null;render()}},
  ncx:()=>{const g=cur();ask(g.noclock?'改成使用計時器？之後的上場時間才會開始計算。':'這場改成不計時？上場時間和最後 2 分鐘的規則將不再計算。',()=>{stopClock();g.noclock=!g.noclock;saveGame(g);render()})},
  pdf:d=>makePdf(d.g),
+ mvp:d=>{S.mvp=S.mvp===d.g?null:d.g;if(S.mvp)S.mvpKey=null;render()},mvpclr:()=>{S.mvpImg=null;S.mvpImgN=(S.mvpImgN||0)+1;render()},
+ mvpdl:async()=>{if(!S.mvpURL)return;try{await dlFile(S.mvpName||'MVP.png',await mvpBlob(),'image/png');toast('圖片已下載')}catch(e){toast(e&&e.code==='declined'?'已取消下載':'下載失敗，請按住圖片存檔',1)}},
+ mvpshare:async()=>{if(!S.mvpURL)return;try{const f=new File([await mvpBlob()],S.mvpName||'MVP.png',{type:'image/png'});if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('這個瀏覽器不能分享圖片，請用下載',1);return}await navigator.share({files:[f]})}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請用下載或按住圖片存檔',1)}},
  demo:()=>ask('載入一場示範比賽到雲端？會新增兩支「示範」球隊和一場完整四節的比賽，大家都看得到。之後可以在比賽列表和球隊名單刪除。',async()=>{
    if(S.mode!=='db'){toast('目前沒有連上雲端，請連網後再試',1);return}
    try{const d=await (await fetch('demo.json?v='+Date.now(),{cache:'no-store'})).json();if(!d||d.app!=='班尼宇宙記錄台')throw 0;
@@ -1629,7 +1691,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121709";
+const APPV="2026121710";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
