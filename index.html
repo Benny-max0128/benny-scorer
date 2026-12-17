@@ -126,6 +126,16 @@ button.clk{background:transparent;border:0;padding:0;min-height:0;cursor:pointer
 .lab{font-size:14px;color:var(--mute);margin-top:10px}
 .prev{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
 .prev .fx{width:44px;height:44px;font-size:17px}
+.bxtab{justify-content:center;margin:20px 0 4px}.bxtab button{font-size:16px;padding:8px 22px;min-height:44px}
+.lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:4px;vertical-align:middle;animation:lvb 1.2s infinite}@keyframes lvb{50%{opacity:.25}}
+.pbp{max-width:760px;margin:6px auto 0}.pbp .pbqs{justify-content:center}.pbp h4{margin:16px 0 2px;font-size:14px;color:var(--mute);letter-spacing:.05em}
+.pbp ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pbp li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
+.pbp li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.pbp li .pbt{color:var(--tc);margin-right:2px}
+.pbp li.mu{color:var(--mute);font-size:13px}.pbp li.mu .pbt{font-weight:600}
+.pbp li.sc{background:color-mix(in srgb,var(--tc) 9%,transparent)}
+.pbp li .s{font-family:"Barlow Condensed",sans-serif;font-size:19px;white-space:nowrap}.pbp li .s b{color:var(--tc)}
+@media(max-width:600px){.pbp li{grid-template-columns:2.9em minmax(0,1fr) auto;gap:6px;font-size:14px;padding:7px 2px}.pbp .pbqs button{padding:6px 10px}}
 .log{margin-top:22px}
 .log ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .log li{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(4.5em,auto) 44px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
@@ -1111,6 +1121,22 @@ function gEdit(g){const side=s=>`<div class="card" style="--tc:${s==='H'?'var(--
   const info=`<div class="card" style="border-top:4px solid var(--fc);margin-bottom:14px"><h3>比賽資訊</h3><div class="row">${F.map(([f,l,t])=>`<label style="${t==='url'?'flex:1 1 100%':''}">${l}<input data-ch="ginfo" data-g="${esc(g.id)}" data-f="${f}" type="${t||'text'}" ${f==='no'?`inputmode="numeric" style="width:6em" placeholder="${esc(gno(g))}"`:''} ${f==='league'?'list="leagues"':f==='div'?'list="divs"':f==='loc'?'list="locs"':''} value="${esc(f==='time'?gtime(g):g[f]||'')}"></label>`).join('')}</div>${dlists()}</div>`;
   return `<section class="nopdf" style="margin:12px 0"><p class="warnline">修改後會直接存檔。隊名和背號只改這一場，不會影響「球隊名單」。</p>${info}<div class="cards">${side('H')}${side('A')}</div></section>`}
 const dlists=()=>`<datalist id="leagues">${leagues().map(l=>`<option value="${esc(l)}">`).join('')}</datalist><datalist id="divs">${divs('').map(l=>`<option value="${esc(l)}">`).join('')}</datalist><datalist id="locs">${uniq(byNew().map(g=>g.loc)).map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
+/* 文字直播: every play of one game, newest first, grouped by period; scoring plays show the score after the play */
+const PBK={'2m':'兩分球 進','2x':'兩分球 沒進','3m':'三分球 進','3x':'三分球 沒進','1m':'罰球 進','1x':'罰球 沒進',ast:'助攻',stl:'抄截',blk:'阻攻',to:'請求暫停'};
+function pbpWhat(g,e){const nm=ids=>(ids||[]).map(id=>pName(g,e.s,id)).filter(Boolean).join('、');
+  if(e.k==='start')return '先發：'+nm(e.ids);if(e.k==='sub'){const i=nm(e.in),o=nm(e.out);return '換人：'+[i&&i+' 上場',o&&o+' 下場'].filter(Boolean).join('，')}
+  if(e.k==='foul'||e.k==='cfoul')return ((e.k==='cfoul'?CB:FB)[e.b]||{}).l||'犯規';
+  if(e.k==='reb')return e.r==='o'?'進攻籃板':'防守籃板';if(e.k==='tov')return e.off?'進攻犯規失誤':'失誤';return PBK[e.k]||''}
+function pbpView(g){const qs=Math.max(4,g.q||1),f=S.pbq&&S.pbq<=qs?S.pbq:0;let h=0,a=0;const grp={};
+  for(const e of evs(g)){const v=PTS[e.k]||0;if(e.s==='H')h+=v;else if(e.s==='A')a+=v;if(f&&e.q!==f)continue;
+    const w=pbpWhat(g,e);if(!w)continue;const who=e.p&&e.p!=='team'&&e.p!=='coach'?pName(g,e.s,e.p):e.p==='coach'?'教練':'';
+    const cls=v?'sc':e.k==='sub'||e.k==='start'?'mu':'';
+    const sc=v?(e.s==='H'?`<b>${h}</b> : ${a}`:`${h} : <b>${a}</b>`):'';
+    (grp[e.q]=grp[e.q]||[]).push(`<li class="${cls}" style="--tc:${e.s==='H'?'var(--home)':'var(--away)'}"><span class="t">${g.noclock?'':fmtT(e.t)}</span><span class="w"><b class="pbt">${esc(g[e.s].name)}</b> ${esc(who)} ${v?`<b>${esc(w)}</b>`:esc(w)}</span><span class="s">${sc}</span></li>`)}
+  const qsel=`<div class="seg pbqs" role="toolbar" aria-label="選擇節次"><button class="${f?'':'on'}" data-act="pbq" data-n="0">全部</button>${Array.from({length:qs},(_,i)=>`<button class="${f===i+1?'on':''}" data-act="pbq" data-n="${i+1}">${i<4?'第 '+(i+1)+' 節':'延長 '+(i-3)}</button>`).join('')}</div>`;
+  const ks=Object.keys(grp).map(Number).sort((x,y)=>y-x);
+  const body=ks.length?ks.map(q=>`<h4>${qname(q)}</h4><ol>${grp[q].reverse().join('')}</ol>`).join(''):`<p class="note">${g.status==='live'||g.status==='final'?'這段還沒有紀錄。':'比賽還沒開始，開打後這裡會一球一球顯示。'}</p>`;
+  return `<section class="pbp">${qsel}<p class="note">最新的在最上面。進球那一行右邊是當下比分（左邊是${esc(g.H.name)}）。${g.status==='live'?'比賽進行中，頁面會自動更新。':''}</p>${body}</section>`}
 function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="note">找不到這場比賽。</p><button data-act="nav" data-v="live">回記錄台</button>';
   const L=gameLines(g),LU=lineup(g),hs=score(g,'H'),as=score(g,'A');const qs=Math.max(4,g.q);
   const qp=(s,q)=>evs(g).reduce((n,e)=>n+(e.s===s&&e.q===q?(PTS[e.k]||0):0),0);
@@ -1131,7 +1157,7 @@ function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="n
      <div class="scroll"><table class="sortable stick2" data-sid="bx${s}"><thead><tr><th>#</th><th class="l">球員</th><th>時間</th><th>得分</th><th>投籃</th><th>兩分</th><th>三分</th><th>罰球</th><th>籃板(攻/守)</th><th>助攻</th><th>抄截</th><th>阻攻</th><th>失誤</th><th>犯規</th><th>+/-</th><th title="效率值">效率</th></tr></thead>
      <tbody>${ps.map(row).join('')}${trb.length||ttv?`<tr class="fix"><td></td><td class="l note">全隊</td><td></td><td></td><td></td><td></td><td></td><td></td><td>${trb.length||''}</td><td></td><td></td><td></td><td>${ttv||''}</td><td></td><td></td><td></td></tr>`:''}
      <tr class="tot"><td></td><td class="l"><b>合計</b></td><td></td><td><b>${T.pts}</b></td><td>${T.fgm}/${T.fga}</td><td>${T.fgm-T.tpm}/${T.fga-T.tpa}</td><td>${T.tpm}/${T.tpa}</td><td>${T.ftm}/${T.fta}</td><td>${T.reb} <span class="note">(${T.oreb}/${T.dreb})</span></td><td>${T.ast}</td><td>${T.stl}</td><td>${T.blk}</td><td>${T.tov}</td><td>${T.pf}</td><td></td><td class="eff">${effOf(T)}</td></tr></tbody></table></div></section>`};
-  const live=g.status==='live',fin=g.status==='final';
+  const live=g.status==='live',fin=g.status==='final';const tab=S.bxtab||(live?'pbp':'box');
   const st=live?`<span class="sbl"><i></i>即時比分・${qname(g.q)}</span>`:fin?(hs===as?'和局':`<b class="win">${esc(hs>as?g.H.name:g.A.name)} 勝</b>`):'';
   return `<div id="boxp"><div class="row nopdf" style="justify-content:flex-end;gap:6px"><button class="pri" data-act="pdf" data-g="${esc(g.id)}">⬇ 下載 PDF</button><button data-act="gedit" data-g="${esc(g.id)}">${S.gedit===g.id?'完成修改':'修改比賽資訊'}</button><button data-act="open" data-g="${esc(g.id)}">${live?'回到記錄':'比賽紀錄'}</button><button data-act="nav" data-v="live">比賽列表</button></div>
    <h2 class="vhid">${g.H.name&&esc(g.H.name)} ${hs} : ${as} ${esc(g.A.name)}</h2><div class="sb${live?' sblive':''}" aria-hidden="true"><div class="sbt sbh"><span>${esc(g.H.name)}</span><small>淺色</small></div><div class="sbs"><b${winCls(g,'H',hs,as)}>${hs}</b><i>:</i><b${winCls(g,'A',hs,as)}>${as}</b></div><div class="sbt sba"><span>${esc(g.A.name)}</span><small>深色</small></div></div>
@@ -1139,10 +1165,11 @@ function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="n
    <p class="note sbm">${gdate(g)}${ginfo(g)?'・'+ginfo(g):''} <span class="nopdf">${glinks(g)}</span></p>
    ${S.gedit===g.id?gEdit(g):''}
    <div class="scroll"><table style="max-width:640px;margin:0 auto"><thead><tr><th class="l">球隊</th>${Array.from({length:qs},(_,i)=>`<th>${i<4?'第'+(i+1)+'節':'OT'+(i-3)}</th>`).join('')}<th>總分</th></tr></thead><tbody>${qrow('H')}${qrow('A')}</tbody></table></div>
-   ${team('H')}${team('A')}<p class="note"><span class="star">*</span> 先發球員。${g.noclock?'本場未使用計時器，上場時間不計算。':'時間依比賽時鐘計算。'}</p></div>`}
+   <div class="seg bxtab nopdf" role="tablist" aria-label="數據或文字直播"><button class="${tab==='box'?'on':''}" data-act="bxtab" data-t="box">本場數據</button><button class="${tab==='pbp'?'on':''}" data-act="bxtab" data-t="pbp">文字直播${live?' <i class="lvdot"></i>':''}</button></div>
+   ${tab==='pbp'?pbpView(g):`${team('H')}${team('A')}<p class="note"><span class="star">*</span> 先發球員。${g.noclock?'本場未使用計時器，上場時間不計算。':'時間依比賽時鐘計算。'}</p>`}</div>`}
 const LIBS={h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
 const loadJs=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`)){ok();return}const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
-async function makePdf(gid){const g=S.games.find(x=>x.id===gid);const src=$('#boxp');if(!g||!src||S.pdfBusy)return;S.pdfBusy=true;
+async function makePdf(gid){const g=S.games.find(x=>x.id===gid);if(g&&(S.bxtab||(g.status==='live'?'pbp':'box'))==='pbp'){S.bxtab='box';render()}const src=$('#boxp');if(!g||!src||S.pdfBusy)return;S.pdfBusy=true;
   const btn=document.querySelector('[data-act=pdf]');if(btn){btn.disabled=true;btn.textContent='產生中…'}
   try{await Promise.all([loadJs(LIBS.h2c),loadJs(LIBS.pdf)]);
     const sheet=document.createElement('div');sheet.className='pdfsheet';
@@ -1327,7 +1354,7 @@ function render(){if(!S.lkDone&&S.mode!=='loading'){S.lkDone=1;lgLink()}if(S.vie
 
 /* ---------- back / forward: every change of screen (tab, league, group, week, player, team, game) becomes a browser
    history step, so the phone's swipe-back, the browser's back button and our own "← 返回" all return to the last screen ---------- */
-const NAVK=['view','L','lg','dv','plg','pdv','player','pteam','boxg','tsel','tdv','swk','sdv','gid','ldv','lmode','lcat'];
+const NAVK=['view','L','lg','dv','plg','pdv','player','pteam','boxg','tsel','tdv','swk','sdv','gid','ldv','lmode','lcat','bxtab'];
 const NAV={busy:false,i:0};
 function navSnap(){const o={};NAVK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
 function navSync(){const b=$('#back');if(S.mode==='loading'||NAV.busy){if(b)b.hidden=!(NAV.i>0);return}
@@ -1391,7 +1418,8 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  lgdel:d=>{const l=lgDoc(d.l);if(!l)return;const n=S.games.filter(g=>g.league===d.l).length;ask(n?`刪除聯盟「${d.l}」？這個聯盟的 ${n} 場比賽不會被刪除，會繼續以這個名稱顯示在聯盟列表。`:`刪除聯盟「${d.l}」？`,()=>{delLeague(l.id);if(S.L===d.l)enterL(null);S.lgedit=null;render()})},
  lgtm:d=>{if(!S.L)return;const l=ensureLg(S.L);const has=(l.teams||[]).includes(d.t);l.teams=has?l.teams.filter(x=>x!==d.t):uniq([...(l.teams||[]),d.t]);saveLeague(l);render()},
  nav:d=>{if(d.v==='home'){S.lgnew=false;S.lgedit=null}S.view=d.v;S.sel=null;if(d.v==='live'&&S.boxg&&S.gid===S.boxg&&cur()?.status==='final')S.gid=null;render()},
- box:d=>{S.boxg=d.g;S.view='box';render();window.scrollTo(0,0)},
+ box:d=>{S.boxg=d.g;S.view='box';S.bxtab=null;S.pbq=0;render();window.scrollTo(0,0)},
+ bxtab:d=>{S.bxtab=d.t;render()},pbq:d=>{S.pbq=+d.n||0;render()},
  pteam:d=>{S.pteam=d.t;S.player=null;S.tbo=false;render()},tbo:()=>{S.tbo=!S.tbo;render()},fk:d=>{if(d.k in{pdv:1,dv:1,sdv:1,ldv:1}){S[d.k]=d.v;S.player=null;render()}},
  ncx:()=>{const g=cur();ask(g.noclock?'改成使用計時器？之後的上場時間才會開始計算。':'這場改成不計時？上場時間和最後 2 分鐘的規則將不再計算。',()=>{stopClock();g.noclock=!g.noclock;saveGame(g);render()})},
  pdf:d=>makePdf(d.g),
@@ -1601,7 +1629,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121707";
+const APPV="2026121708";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
