@@ -174,6 +174,7 @@ tr.tot td{border-top:2px solid var(--ink);background:var(--panel)}
 .pdfsheet table{font-size:14px}.pdfsheet th{color:#555!important}.pdfsheet tr.tot td{border-top:2px solid #111!important;background:#f2f2f2!important;font-weight:700}
 .pdfsheet .fig1{background:#f5f5f5!important}.pdfsheet .note{color:#555!important}.pdfsheet .tag{border:1px solid #7950f2}
 .mvpbox{margin-top:16px;border-top:5px solid #f5c542}.mvpctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.mvpctl label{display:flex;align-items:center;gap:6px;font-weight:600}.mvpctl select{max-width:100%}.mvpout{text-align:center}.mvpout img{width:100%;max-width:440px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.fp .offline{margin:10px 0 2px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--c-tov) 10%,#fff);color:color-mix(in srgb,var(--c-tov) 80%,#000);font-weight:600;font-size:14px}
 .pdfsheet .pdff{margin-top:14px;font-size:12px;color:#777!important}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 .bars{display:grid;gap:6px;margin:10px 0 16px}
@@ -837,9 +838,9 @@ function pad(g){if(g.status==='final')return '';
 function foulPanel(g){const {s,p}=S.sel,coach=p==='coach',F=S.foul;
   const tc=s==='H'?'var(--home)':'var(--away)';const tf=teamFouls(g,s,g.q);const opts=coach?CB:FB;
   const pv={k:coach?'cfoul':'foul',b:F.b,ft:F.off?0:F.ft,c:F.c};
-  return `<div class="fp" style="--tc:${tc}"><div class="lab" style="margin-top:0"><b style="color:var(--tc)">${esc(g[s].name)} ${esc(pName(g,s,p))}</b>　${coach?'教練犯規':'犯規'}類型</div><div class="seg">${Object.entries(opts).map(([k,v])=>`<button class="${F.b===k?'on':''}" data-act="fb" data-b="${k}">${v.l}</button>`).join('')}</div>
-   <div class="lab">罰球數</div><div class="seg">${[0,1,2,3].map(n=>`<button class="${F.ft===n?'on':''}" data-act="fft" data-n="${n}">${n?n+' 球':'沒有罰球'}</button>`).join('')}
-   <button class="${F.c?'on':''}" data-act="fc">雙方抵銷 c</button>${!coach&&F.b==='P'?`<button class="${F.off?'on':''}" data-act="foff">進攻犯規（同時記失誤）</button>`:''}</div>
+  return `<div class="fp" style="--tc:${tc}"><div class="lab" style="margin-top:0"><b style="color:var(--tc)">${esc(g[s].name)} ${esc(pName(g,s,p))}</b>　${coach?'教練犯規':'犯規'}類型</div><div class="seg">${Object.entries(opts).map(([k,v])=>`<button class="${F.b===k&&!(k==='P'&&F.off)?'on':''}" data-act="fb" data-b="${k}">${v.l}</button>${!coach&&k==='P'?`<button class="${F.b==='P'&&F.off?'on':''}" data-act="foff">進攻犯規</button>`:''}`).join('')}</div>
+   ${F.off&&!coach?'<p class="offline">進攻犯規：會同時幫這位球員多記 1 次失誤，不用另外按失誤。</p>':`<div class="lab">罰球數</div><div class="seg">${[0,1,2,3].map(n=>`<button class="${F.ft===n?'on':''}" data-act="fft" data-n="${n}">${n?n+' 球':'沒有罰球'}</button>`).join('')}
+   <button class="${F.c?'on':''}" data-act="fc">雙方抵銷 c</button></div>`}
    ${!coach&&tf>=4&&!F.off?'<p class="warnline">本節團隊犯規已滿 4 次：防守方的一般犯規，對方應罰 2 球。</p>':''}
    <div class="prev"><span>記錄表寫：</span><span class="fx${isGD(pv)?' gd':''}">${esc(code(pv))}</span>${isGD(pv)?'<span class="note">畫圈，會累計 GD</span>':''}<button class="pri" data-act="rec">記錄犯規</button></div></div>`}
 function logView(g){const list=evs(g);let h=0,a=0;const rows=list.map(e=>{if(e.s==='H')h+=PTS[e.k]||0;else a+=PTS[e.k]||0;
@@ -899,7 +900,7 @@ function sPanel(x,opt){const g=sGame(x);const can=canSched();
   const meta=[opt.lg&&x.league,x.div,x.no&&'第 '+x.no+' 場',x.note].filter(Boolean).map(esc).join('・');
   const btn=g?(g.status==='live'?`${canRec()?`<button class="pri" data-act="open" data-g="${esc(g.id)}">繼續記錄</button>`:''}<button data-act="box" data-g="${esc(g.id)}">看即時數據</button>`:`<button data-act="box" data-g="${esc(g.id)}">本場數據</button>`)
     :x.st||!canRec()?'':`<button class="pri" data-act="spre" data-s="${esc(x.id)}">開始記錄</button>`;
-  return `<div class="spn"><div><b>${esc(x.time||'')} ${esc(x.court||'?')} 場</b>　${esc(tName(x.H))}（淺）vs ${esc(tName(x.A))}（深）${meta?`<br><small class="note">${meta}</small>`:''}</div><div class="spb">${btn}${can?`<button data-act="sedit" data-s="${esc(x.id)}">編輯</button>`:''}</div></div>`}
+  return `<div class="spn"><div><b>${esc(x.time||'')}${x.court?` ${esc(x.court)} 場`:''}</b>　${esc(tName(x.H))}（淺）vs ${esc(tName(x.A))}（深）${meta?`<br><small class="note">${meta}</small>`:''}</div><div class="spb">${btn}${can?`<button data-act="sedit" data-s="${esc(x.id)}">編輯</button>`:''}</div></div>`}
 function sWeeks(arr,opt,desc){const today=todayStr();opt=opt||{};const W=new Map();for(const x of arr){const k=wkKey(x.date);if(!W.has(k))W.set(k,[]);W.get(k).push(x)}
   const tw=wkKey(today);
   return [...W].map(([k,xs])=>{const D=new Map();for(const x of xs){if(!D.has(x.date))D.set(x.date,[]);D.get(x.date).push(x)}const ds=[...D.keys()];
@@ -919,7 +920,7 @@ function pCard(x){const g=sGame(x);let r='';const dvt=x.div&&!S.sdv&&lgDivs(S.L?
   else if(g&&g.status==='live')r=`<span class="plv">● ${score(g,'H')} : ${score(g,'A')}</span>`;
   else if(g){const h=score(g,'H'),a=score(g,'A');r=`<span class="psc"><span${winCls(g,'H',h,a)}>${h}</span> : <span${winCls(g,'A',h,a)}>${a}</span></span>`}
   const my=myTeam();const mine=my&&(x.H===my||x.A===my);
-  return `<button class="pgc${S.ssel===x.id?' on':''}${x.st?' dim':''}${mine?' me':my?' fade':''}" data-act="ssel" data-s="${esc(x.id)}" aria-expanded="${S.ssel===x.id}"><span class="ptm"><b>${esc(x.time||'--:--')}</b><small>${esc(x.court||'?')} 場</small>${dvt}</span><span class="pvs"><span class="pt">${esc(tShort(x.H))}</span><i>vs</i><span class="pt">${esc(tShort(x.A))}</span>${r}</span></button>`}
+  return `<button class="pgc${S.ssel===x.id?' on':''}${x.st?' dim':''}${mine?' me':my?' fade':''}" data-act="ssel" data-s="${esc(x.id)}" aria-expanded="${S.ssel===x.id}"><span class="ptm"><b>${esc(x.time||'--:--')}</b>${x.court?`<small>${esc(x.court)} 場</small>`:''}${dvt}</span><span class="pvs"><span class="pt">${esc(tShort(x.H))}</span><i>vs</i><span class="pt">${esc(tShort(x.A))}</span>${r}</span></button>`}
 function pBody(arr,opt,desc){const CT=pCourts(arr);const today=todayStr();
   const W=new Map();for(const x of arr){const k=wkKey(x.date);if(!W.has(k))W.set(k,[]);W.get(k).push(x)}const tw=wkKey(today);const many=W.size>1;
   return [...W].map(([k,xs])=>{const D=new Map();for(const x of xs){if(!D.has(x.date))D.set(x.date,[]);D.get(x.date).push(x)}const ds=[...D.keys()];
@@ -981,14 +982,14 @@ function askLogin(){const m=$('#modal');let em=AUTH.email||'';
       else{const r=await apiOp('verify',{email:em,code:$('#lg-c').value.trim()});if(r.ok){setAuth({tok:r.tok,email:r.email,role:r.role||'rec'});m.innerHTML='';toast('已登入：'+r.email+'（'+(r.role==='admin'?'管理者':'記錄員')+'）');render()}else draw(r.err==='expired'?1:2,E[r.err]||'登入失敗（'+esc(r.err||'')+'）')}}};
   draw(1)}
 function recNote(){return ''}
-function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().toISOString().slice(0,10);const lastLoc=noCourt(byNew().filter(inL).map(g=>g.loc).find(Boolean)||byNew().map(g=>g.loc).find(Boolean)||'');const lg0=S.L!==null?S.L:(leagues()[0]||'');const nextNo=lg0?S.games.filter(g=>g.league===lg0).length+1:'';const LD=S.L?lgDoc(S.L):null;const dvs=LD&&LD.divs&&LD.divs.length?LD.divs:null;const DV=lgDivs(LD);const P=S.pre&&S.sched.find(x=>x.id===S.pre)||null;if(S.pre&&!P)S.pre=null;const dv0=P&&P.div&&DV&&DV.includes(P.div)?P.div:DV?DV[0]:'';const t0=DV?t.filter(x=>tdivOf(LD,x.id)===dv0):t;
+function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().toISOString().slice(0,10);const lgVen=(d=>d&&(d.venue||d.place)||'')(lgDoc((S.pre&&(S.sched.find(x=>x.id===S.pre)||{}).league)||S.L));const lastLoc=lgVen||noCourt(byNew().filter(inL).map(g=>g.loc).find(Boolean)||byNew().map(g=>g.loc).find(Boolean)||'');const lg0=S.L!==null?S.L:(leagues()[0]||'');const nextNo=lg0?S.games.filter(g=>g.league===lg0).length+1:'';const LD=S.L?lgDoc(S.L):null;const dvs=LD&&LD.divs&&LD.divs.length?LD.divs:null;const DV=lgDivs(LD);const P=S.pre&&S.sched.find(x=>x.id===S.pre)||null;if(S.pre&&!P)S.pre=null;const dv0=P&&P.div&&DV&&DV.includes(P.div)?P.div:DV?DV[0]:'';const t0=DV?t.filter(x=>tdivOf(LD,x.id)===dv0):t;
   const opt=(sel,pid)=>(t0.length>=2?t0:t).map((x,i)=>`<option value="${esc(x.id)}" ${(P?x.id===pid:i===sel)?'selected':''}>${esc(x.name)}</option>`).join('');
   const tdy=todayStr();const upS=S.sched.filter(x=>x.date&&x.date>=tdy&&!x.st&&!sGame(x)&&(S.L===null||x.league===(S.L||''))).sort(sOrd);
   /* games are ready from the schedule: the next game day first (today if it has games), the rest of the coming week folded */
   const nd=upS.length?upS[0].date:'';const todays=upS.filter(x=>x.date===nd);const later=upS.filter(x=>x.date>nd&&x.date<=ymd(new Date(new Date(nd+'T00:00:00').getTime()+7*864e5)));
-  const sRow=x=>`<li class="sit"><div class="stm"><b>${esc(x.time||'—')}</b><span>${esc(x.court||'?')} 場${x.div?`・${esc(x.div)}`:''}</span></div><div class="svs"><span class="sl">${esc(tName(x.H))}</span><i>vs</i><span class="sr">${esc(tName(x.A))}</span></div><div class="sact"><button class="pri" data-act="spre" data-s="${esc(x.id)}">帶入這場</button></div></li>`;
+  const sRow=x=>`<li class="sit"><div class="stm"><b>${esc(x.time||'—')}</b><span>${[x.court?`${esc(x.court)} 場`:'',x.div?esc(x.div):''].filter(Boolean).join('・')}</span></div><div class="svs"><span class="sl">${esc(tName(x.H))}</span><i>vs</i><span class="sr">${esc(tName(x.A))}</span></div><div class="sact"><button class="pri" data-act="spre" data-s="${esc(x.id)}">帶入這場</button></div></li>`;
   const games=S.games.filter(inL).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
-  return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?`<p class="note">這個聯盟的參賽球隊${(lgDoc(S.L)?.teams||[]).length?'還不到 2 隊':'還沒設定'}，下面先列出全部球隊。對手可以到「球隊名單」建立並加入這個聯盟。</p>`:''}${todays.length&&!P&&canRec()?`<section class="card stoday"><h3>${nd===tdy?'今天的比賽':`下一個比賽日：${esc(dlabel(nd))}`}</h3><p class="note" style="margin:0 0 8px">依照賽程先準備好了：按「帶入這場」，球隊、名單、日期、時間、場地都會自動填好，確認後就能開始。</p><ul class="slist">${todays.map(sRow).join('')}</ul>${later.length?`<details style="margin-top:10px"><summary>之後一週的比賽（${later.length} 場）</summary>${[...new Set(later.map(x=>x.date))].map(d=>`<h4 style="margin:10px 0 4px">${esc(dlabel(d))}</h4><ul class="slist">${later.filter(x=>x.date===d).map(sRow).join('')}</ul>`).join('')}</details>`:''}</section>`:''}${canRec()?`<h2>開始一場比賽</h2>${P?`<p class="warnline spin">已帶入預約：<b>${dlabel(P.date)} ${esc(P.time||'')}・${esc(P.court||'')} 場　${esc(tName(P.H))}（淺）vs ${esc(tName(P.A))}（深）</b>　確認下面資料後按「開始比賽」。 <button type="button" data-act="spx" style="min-height:32px;padding:2px 10px">不要帶入</button></p>`:''}${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
+  return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?`<p class="note">這個聯盟的參賽球隊${(lgDoc(S.L)?.teams||[]).length?'還不到 2 隊':'還沒設定'}，下面先列出全部球隊。對手可以到「球隊名單」建立並加入這個聯盟。</p>`:''}${todays.length&&!P&&canRec()?`<section class="card stoday"><h3>${nd===tdy?'今天的比賽':`下一個比賽日：${esc(dlabel(nd))}`}</h3><p class="note" style="margin:0 0 8px">依照賽程先準備好了：按「帶入這場」，球隊、名單、日期、時間、場地都會自動填好，確認後就能開始。</p><ul class="slist">${todays.map(sRow).join('')}</ul>${later.length?`<details style="margin-top:10px"><summary>之後一週的比賽（${later.length} 場）</summary>${[...new Set(later.map(x=>x.date))].map(d=>`<h4 style="margin:10px 0 4px">${esc(dlabel(d))}</h4><ul class="slist">${later.filter(x=>x.date===d).map(sRow).join('')}</ul>`).join('')}</details>`:''}</section>`:''}${canRec()?`<h2>開始一場比賽</h2>${P?`<p class="warnline spin">已帶入預約：<b>${dlabel(P.date)} ${esc(P.time||'')}${P.court?`・${esc(P.court)} 場`:''}　${esc(tName(P.H))}（淺）vs ${esc(tName(P.A))}（深）</b>　確認下面資料後按「開始比賽」。 <button type="button" data-act="spx" style="min-height:32px;padding:2px 10px">不要帶入</button></p>`:''}${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
   <form class="row" data-form="newgame">${dvs?`<label>${DV?'分區':'組別'}<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}" ${d===(P&&P.div||dv0)?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''}<label>主隊${DV?'（左・淺色）':''}<select id="g-h">${opt(0,P&&P.H)}</select></label><label>客隊${DV?'（右・深色）':''}<select id="g-a">${opt(1,P&&P.A)}</select></label>
    <label>日期<input id="g-d" type="date" value="${P&&P.date||tdy}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" placeholder="例如：2026 冬季聯賽" value="${esc(lg0)}"></label>`}${dvs?'':`<label>組別<input id="g-v" list="divs" placeholder="例如：男子組（可空白）" value=""></label>`}
    <label>場次<input id="g-no" inputmode="numeric" style="width:6em" value="${esc(P&&P.no||nextNo)}"></label><label>地點<input id="g-loc" list="locs" placeholder="例如：碧華國小" value="${esc(P&&P.court&&lastLoc?`${lastLoc} ${P.court} 場`:lastLoc)}"></label>
@@ -1508,7 +1509,7 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  qa:d=>{if(!S.sel&&S.lastE&&S.lastE.k===d.k&&Date.now()-S.lastAt<700&&d.k!=='1m'&&d.k!=='1x')return;arm();if(S.subm){S.subm=null;S.subPick=null;S.st5={};S.subWarn=null}const k=d.k;S.q5=null;if(!S.sel){S.act=S.act===k?null:k;render();return}
   if(!okFor(S.sel.p,k))return;if(k==='foul'){S.fmode=true;render();return}
   const {s,p}=S.sel;if(!(k==='1m'||k==='1x')){S.sel=null;addE({s,p,k});return}ftRec(s,p,k)},
- foff:()=>{S.foul.off=!S.foul.off;render()},
+ foff:()=>{S.foul.b='P';S.foul.off=true;S.foul.ft=0;render()},
  close:()=>{S.sel=null;S.act=null;S.fmode=false;render()},
  subx:d=>{S.subWarn=null;S.q5=null;S.ltab=d.s;S.scrollSub=S.subm!==d.s;S.subm=S.subm===d.s?null:d.s;S.subPick=null;S.st5={};render()},
  s5:d=>{const a=S.st5[d.s]||[];S.st5[d.s]=a.includes(d.p)?a.filter(x=>x!==d.p):a.length>=5?a:[...a,d.p];render()},
@@ -1528,7 +1529,7 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
   if(i>=0&&evs(g).some(e=>e.p===d.p)){toast('這位球員已有紀錄，不能設為缺席',1);return}
   g[d.s].present=i>=0?pr.filter(x=>x!==d.p):[...pr,d.p];saveGame(g);render()},
  st:d=>{const {s,p}=S.sel;if(!(d.k==='1m'||d.k==='1x')){S.sel=null;addE({s,p,k:d.k});return}ftRec(s,p,d.k)},
- fb:d=>{S.foul.b=d.b;render()},fft:d=>{S.foul.ft=+d.n;render()},fc:()=>{S.foul.c=!S.foul.c;render()},
+ fb:d=>{S.foul.b=d.b;S.foul.off=false;render()},fft:d=>{S.foul.ft=+d.n;render()},fc:()=>{S.foul.c=!S.foul.c;render()},
  rec:()=>{const {s,p}=S.sel,F=S.foul;S.sel=null;S.fmode=false;const off=F.off&&p!=='coach'&&F.b==='P';
   addE({s,p,k:p==='coach'?'cfoul':'foul',b:F.b,ft:off?0:F.ft,c:F.c},off);if(off)addE({s,p,k:'tov',off:1})},
  to:d=>{const g=cur();const i=toInfo(g,d.s);if(i.used>=i.lim){toast(`${g[d.s].name} ${i.h}已沒有暫停可用`,1);return}stopClock();addE({s:d.s,k:'to'})},
@@ -1691,7 +1692,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121710";
+const APPV="2026121712";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
