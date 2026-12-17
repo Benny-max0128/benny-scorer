@@ -501,6 +501,7 @@ body .plite .spn{margin:8px 0 0;border:1px solid var(--line)}
     <button data-act="nav" data-v="live">記錄台</button>
     <button data-act="nav" data-v="sched">賽程</button>
     <button data-act="nav" data-v="stand">戰績排名</button>
+    <button data-act="nav" data-v="lead">排行榜</button>
     <button data-act="nav" data-v="players">球員數據</button>
     <button data-act="nav" data-v="teams">球隊名單</button>
     <button data-act="nav" data-v="rules">規則速查</button>
@@ -1215,7 +1216,7 @@ function vPlayers(){loadHist();if(S.L)S.plg=S.L;
   const tbar=`<div class="tbarw${S.tbo?' open':''}"><button class="tbtog" data-act="tbo" aria-expanded="${!!S.tbo}"><span>球隊：<b>${esc(S.pteam?tms[S.pteam]:'全部球隊')}</b></span><span class="tbar-x">${S.tbo?'收起 ▲':'選球隊 ▼'}</span></button><div class="seg tbar"><button class="${S.pteam?'':'on'}" data-act="pteam" data-t="">全部球隊</button>${Object.entries(tms).map(([id,n])=>`<button class="${S.pteam===id?'on':''}" data-act="pteam" data-t="${esc(id)}">${esc(n)}</button>`).join('')}</div></div>`;
   return `<h2>球員數據</h2>${fl}<p class="note">${S.plg?'只計算這個聯盟／組別的比賽':'累計所有比賽'}（含進行中）。點選球員看每場表現，點欄位標題可以排序。</p>${tbar}
   <div class="row" style="margin:6px 0 10px"><input id="pl-q" class="plq" type="search" placeholder="🔍 搜尋球員：名字、背號或球隊" value="${esc(S.plq||'')}" autocomplete="off" aria-label="搜尋球員"><span class="note" id="pl-n"></span></div>
-  <div id="pl-top">${sel?detail(sel):(S.player?noGames(S.player):'')+leaders(all)}</div>
+  <div id="pl-top">${sel?detail(sel):(S.player?noGames(S.player):'')}</div>
   <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><h3 style="margin:0">全部球員</h3>${modeBar('pmode',S.pmode||'tot')}</div><div class="scroll"><table class="sortable stick1" data-sid="pl"><thead><tr>${th2('球員','PLAYER','l')}${th2('球隊','TEAM','l')}${th2('出賽','GP')}${th2('時間','MIN')}${th2('得分','P')}${th2('效率','EFF')}${th2('投籃%','FG%')}${STATH()}${th2('正負值','+/-')}</tr></thead><tbody>
   ${all.map(c=>{const n=c.gp;const per=(S.pmode||'tot')==='avg'||!n;return `<tr class="click" data-act="pl" data-p="${esc(c.id)}" data-k="${esc(('#'+c.num+' '+c.num+' '+c.name+' '+c.team).toLowerCase())}" tabindex="0"><td><b>#${esc(c.num)} ${esc(c.name)}</b></td><td class="l">${esc(c.team)}</td><td>${c.gp}</td><td>${n?fmtM(per?c.min/n:c.min):'—'}</td><td><b>${pv(c.pts,n,per)}</b></td><td class="eff">${pv(effOf(c),n,per)}</td><td>${pct(c.fgm,c.fga)}</td>${STATD(c,n,per)}<td>${c.pm>0?'+':''}${per?avg(c.pm,n):c.pm}</td></tr>`}).join('')}</tbody></table></div>`}
 let HIST=null,HISTP=null;
@@ -1246,6 +1247,21 @@ function leaders(all){const q=all.filter(c=>c.gp>0&&c.gp>=Math.ceil(c.tg/2));if(
   const card=([k,t,col])=>{const top=q.map(c=>({c,v:(k==='eff'?effOf(c):c[k])/c.gp})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.c.gp-a.c.gp).slice(0,5);
     return `<section class="lead" style="--lc:${col}"><h3>${t}<span class="note" style="font-weight:400;margin-left:auto">場均</span></h3><ol>${top.map((x,i)=>`<li data-act="pl" data-p="${esc(x.c.id)}"><span class="r">${i+1}</span><span><b>#${esc(x.c.num)} ${esc(x.c.name)}</b><small>${esc(x.c.team)}・${x.c.gp} 場</small></span><span class="v">${(Math.round(x.v*10)/10).toFixed(1)}</span></li>`).join('')||'<li><span></span><span class="note">還沒有數據</span><span></span></li>'}</ol></section>`};
   return `<h3 style="margin:14px 0 0">排行榜</h3><p class="note">以場均計算；出賽要達所屬球隊場數的一半以上才列入。效率＝得分＋籃板＋助攻＋抄截＋阻攻－沒進的投籃－沒進的罰球－失誤。</p><div class="leads">${LB.map(card).join('')}</div>`}
+/* 排行榜 tab: one league (and group), 總數 or 場均. 場均 only lists players who played at least half of their team's games. */
+const LB2=[['pts','得分王'],['reb','籃板王'],['ast','助攻王'],['stl','抄截王'],['blk','阻攻王'],['tpm','三分王'],['eff','效率王']];
+function vLead(){const L=S.L||defL();if(!L)return '<h2>排行榜</h2><p class="note">還沒有聯盟。</p>';
+  const ds=divs(L);if(S.ldv&&!ds.includes(S.ldv))S.ldv='';const md=S.lmode==='tot'?'tot':'avg';
+  const ps=career(fgames(L,S.ldv||'')).filter(c=>c.gp>0);
+  const q=md==='avg'?ps.filter(c=>c.gp>=Math.ceil(c.tg/2)):ps;
+  const val=(c,k)=>{const v=k==='eff'?effOf(c):c[k]||0;return md==='avg'?v/c.gp:v};
+  const fmt=v=>md==='avg'?(Math.round(v*10)/10).toFixed(1):String(v);
+  const card=([k,t])=>{const top=q.map(c=>({c,v:val(c,k)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.c.gp-b.c.gp||String(a.c.name).localeCompare(b.c.name)).slice(0,5);
+    let rk=0,pv=null;const rows=top.map((x,i)=>{const f=fmt(x.v);if(f!==pv){rk=i+1;pv=f}
+      return `<li data-act="rp" data-t="${esc(x.c.tid)}" data-p="${esc(x.c.id)}" tabindex="0" title="看 ${esc(x.c.name)} 的個人數據"><span class="r">${rk}</span><span><b>#${esc(x.c.num)} ${esc(x.c.name)}</b><small>${esc(x.c.team)}・${x.c.gp} 場${k==='tpm'&&x.c.tpa?'・命中 '+pct(x.c.tpm,x.c.tpa):''}</small></span><span class="v">${f}</span></li>`}).join('');
+    return `<section class="lead" style="--lc:var(--fc)"><h3>${t}<span class="note" style="font-weight:400;margin-left:auto">${md==='avg'?'場均':'總數'}</span></h3><ol>${rows||'<li><span></span><span class="note">還沒有數據</span><span></span></li>'}</ol></section>`};
+  return `<h2>排行榜</h2>${ds.length?dvPick('ldv',ds):''}<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0">${modeBar('lmode',md)}</div>
+  <p class="note">${md==='avg'?'場均：出賽要達球隊比賽場數的一半以上才列入（例如球隊打了 4 場，至少要打 2 場）。':'總數：所有出賽過的球員都列入。'}每打完一場會自動更新。點球員名字可以看個人數據。</p>
+  ${ps.length?`<div class="leads">${LB2.map(card).join('')}</div><p class="note">效率＝得分＋籃板＋助攻＋抄截＋阻攻－沒進的投籃－沒進的罰球－失誤。</p>`:'<p class="note">這個聯盟／組別還沒有比賽數據。</p>'}`}
 const sh=(m,a)=>`${pct(m,a)}<small class="ma">${m} 進／${a} 投</small>`;
 function detail(c){const gs=c.games.slice().sort((a,b)=>(a.g.date||'').localeCompare(b.g.date||''));const mx=Math.max(1,...gs.map(x=>x.l.pts));
   return `<section class="card" style="margin-bottom:18px"><h3><span style="flex:1">#${esc(c.num)} ${esc(c.name)}・${esc(c.team)}</span><button data-act="plx">關閉</button></h3>
@@ -1304,12 +1320,12 @@ const defL=()=>{const ls=leagues();return ls.includes('五虎盃')?'五虎盃':l
 function render(){if(!S.lkDone&&S.mode!=='loading'){S.lkDone=1;lgLink()}if(S.view==='live'&&!S.gid&&!canRec()&&S.mode!=='loading')S.view='sched';if(S.L===null){const d=defL();if(d!==null){S.L=d;S.lg=d;S.plg=d;S.dv='';S.pdv=''}}if(S.view==='live'&&S.gid&&!canRec()&&S.mode!=='loading'){S.boxg=S.gid;S.gid=null;S.view='box'}document.body.dataset.role=isAdm()?'admin':canRec()?'rec':'view';{const w=$('#who');if(w){w.hidden=!API||S.own;w.classList.toggle('in',!!AUTH.tok);w.textContent=AUTH.tok?(S.prev?'預覽：'+(S.prev==='rec'?'記錄員':'一般人'):(isAdm()?'管理者':'記錄員')+' ✓'):'登入'}}const app=S.view==='live'&&!!cur()&&S.mode!=='loading';document.body.dataset.view=S.view;document.body.classList.toggle('app',app);wake(app&&cur()?.status!=='final');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S.view));renderSide();{const pl=$('#lgpill');if(pl)pl.innerHTML=(S.view==='home'||S.L===null?'選擇聯盟':esc(lgName()))+'<span class="dd" aria-hidden="true">▾</span>'}
   S.ro=false;const PVN={'':'管理者',rec:'記錄員',view:'一般人'};const pvbar=realAdm()&&API?`<div class="pvbar${S.prev?' on':''}"><span>預覽身分：</span>${['','rec','view'].map(r=>`<button data-act="pv" data-r="${r}" class="${(S.prev||'')===r?'pri':''}">${PVN[r]}</button>`).join('')}${S.prev?`<span class="note">現在看到的是「${PVN[S.prev]}」的畫面，只能看，不會改到資料。</span>`:''}</div>`:'';const banner=pvbar+(S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'');
   const KS=['.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null});
-  $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,teams:vTeams,rules:vRules,rescue:vRescue,users:vUsers,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
+  $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,lead:vLead,teams:vTeams,rules:vRules,rescue:vRescue,users:vUsers,home:vHome,sched:vSched}[S.view]||vLive)();KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});
   if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();drawClock();navSync()}
 
 /* ---------- back / forward: every change of screen (tab, league, group, week, player, team, game) becomes a browser
    history step, so the phone's swipe-back, the browser's back button and our own "← 返回" all return to the last screen ---------- */
-const NAVK=['view','L','lg','dv','plg','pdv','player','pteam','boxg','tsel','tdv','swk','sdv','gid'];
+const NAVK=['view','L','lg','dv','plg','pdv','player','pteam','boxg','tsel','tdv','swk','sdv','gid','ldv','lmode'];
 const NAV={busy:false,i:0};
 function navSnap(){const o={};NAVK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return o}
 function navSync(){const b=$('#back');if(S.mode==='loading'||NAV.busy){if(b)b.hidden=!(NAV.i>0);return}
@@ -1361,9 +1377,9 @@ function allowAct(a){if(S.prev&&(ADM.has(a)||REC.has(a))){pvNo();return false}if
 body[data-role=view] :is(${sel(REC,'act')},${sel(RECF,'form')},#boxp [data-act=open]){display:none!important}
 body:not([data-role=admin]) input[data-ch=tname]{pointer-events:none;border-color:transparent;background:transparent}`;document.head.appendChild(st)}
 const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;render()},
- tmode:d=>{S.tmode=d.m;render()},tview:d=>{S.tview=d.m;render()},pmode:d=>{S.pmode=d.m;render()},
+ tmode:d=>{S.tmode=d.m;render()},tview:d=>{S.tview=d.m;render()},pmode:d=>{S.pmode=d.m;render()},lmode:d=>{S.lmode=d.m;render()},
  who:()=>{if(!AUTH.tok){askLogin();return}if(realAdm()){S.prev='';S.uu=null;S.uerr='';S.view='users';render();window.scrollTo(0,0);return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
- lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
+ lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','lead','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
  lgopen:d=>{const g=S.games.find(x=>x.id===d.g);if(g)enterL(g.league||'');A.open(d)},
  lgnew:()=>{S.lgnew=true;S.lgedit=null;S.view='home';render();window.scrollTo(0,0)},
  side:()=>{if(matchMedia('(min-width:900px)').matches){A.nav({v:'home'});return}document.body.classList.add('sideopen');renderSide();setTimeout(()=>{const q=$('#side-q');q&&q.focus()},50)},
@@ -1374,7 +1390,7 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  lgtm:d=>{if(!S.L)return;const l=ensureLg(S.L);const has=(l.teams||[]).includes(d.t);l.teams=has?l.teams.filter(x=>x!==d.t):uniq([...(l.teams||[]),d.t]);saveLeague(l);render()},
  nav:d=>{if(d.v==='home'){S.lgnew=false;S.lgedit=null}S.view=d.v;S.sel=null;if(d.v==='live'&&S.boxg&&S.gid===S.boxg&&cur()?.status==='final')S.gid=null;render()},
  box:d=>{S.boxg=d.g;S.view='box';render();window.scrollTo(0,0)},
- pteam:d=>{S.pteam=d.t;S.player=null;S.tbo=false;render()},tbo:()=>{S.tbo=!S.tbo;render()},fk:d=>{if(d.k in{pdv:1,dv:1,sdv:1}){S[d.k]=d.v;S.player=null;render()}},
+ pteam:d=>{S.pteam=d.t;S.player=null;S.tbo=false;render()},tbo:()=>{S.tbo=!S.tbo;render()},fk:d=>{if(d.k in{pdv:1,dv:1,sdv:1,ldv:1}){S[d.k]=d.v;S.player=null;render()}},
  ncx:()=>{const g=cur();ask(g.noclock?'改成使用計時器？之後的上場時間才會開始計算。':'這場改成不計時？上場時間和最後 2 分鐘的規則將不再計算。',()=>{stopClock();g.noclock=!g.noclock;saveGame(g);render()})},
  pdf:d=>makePdf(d.g),
  demo:()=>ask('載入一場示範比賽到雲端？會新增兩支「示範」球隊和一場完整四節的比賽，大家都看得到。之後可以在比賽列表和球隊名單刪除。',async()=>{
@@ -1583,7 +1599,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121704";
+const APPV="2026121705";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
