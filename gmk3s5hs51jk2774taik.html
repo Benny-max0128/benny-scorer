@@ -1583,7 +1583,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121703";
+const APPV="2026121704";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
@@ -1595,7 +1595,9 @@ async function poll(){clearTimeout(POLL);let ok=false;
     if(!j||!j.ok)throw 0;S.pinOn=!!j.pin;const first=S.mode==='loading';const ch=applyDocs(j.docs||[]);SINCE=j.now;ok=true;S.net=true;
     if(first){S.mode='db';S.stale=false;render();if(AUTH.tok)apiOp('whoami',{tok:AUTH.tok}).then(r=>{if(!r.ok&&r.err==='auth'){setAuth(null);render()}else if(r.ok&&r.role&&r.role!==AUTH.role){setAuth({...AUTH,role:r.role});render()}});if(!S.rb){S.rb=1;setTimeout(restoreBk,50)}setTimeout(tryImport,400);}else{if(S.stale){S.stale=false;render()}else if(ch)refresh()}}
   catch(e){S.net=false;if(S.mode==='loading'){S.mode='db';S.stale=true;render()}else if(!S.stale){S.stale=true;render()}}
-  POLL=setTimeout(poll,document.hidden?15000:ok?3000:6000)}
+  /* recorders (signed in) stay near real time; viewers check every 5 s while a game is live, 15 s otherwise, 30 s in a background tab */
+  const rec=!!AUTH.tok,live=S.games.some(g=>g&&g.status==='live');
+  POLL=setTimeout(poll,!ok?6000:rec?(document.hidden?15000:3000):document.hidden?30000:live?5000:15000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&API)poll()});
 function askPin(retry){const m=$('#modal');m.innerHTML=`<div class="modal"><div role="dialog" aria-modal="true"><p><b>請輸入記錄密碼</b><br><span class="note">記錄台擁有者設定了密碼，輸入後才能記錄。密碼會記在這台裝置上。</span></p>
   <form id="pinf" class="row"><input id="pin-i" type="password" inputmode="numeric" autocomplete="off" style="flex:1" placeholder="記錄密碼"><button class="pri">確定</button><button type="button" id="pin-x">只看不記</button></form></div></div>`;

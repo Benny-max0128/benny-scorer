@@ -216,21 +216,99 @@ function emptyDel_(sh, path) {
   return true;
 }
 
+/* ---------- 讀取加速（快取） ----------
+ * 很多人同時看的時候，每次都重讀整張試算表會很慢，也容易卡住。
+ * 改成：先把「每一列的路徑、更新時間」記在快取（10 秒），每一筆資料內容也記在快取（6 小時）。
+ * 沒有新變動就直接回空的；有變動也只讀變動的那幾列。手動改試算表最多 10 秒後就看得到。 */
+var MX_TTL = 10;
+var DOC_TTL = 21600;
+var CACHE_MAX = 95000;
+
+function bytes_(s) {
+  return s.length + (s.length - s.replace(/[^\x00-\x7f]/g, '').length) * 2;
+}
+
+function dkey_(path, up) { return 'd|' + path + '|' + up; }
+
+function isDel_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+/** 每一列的 [路徑, 更新時間, 是否刪除, 列號]，快取 10 秒 */
+function meta_(sh) {
+  var cache = CacheService.getScriptCache();
+  var raw = cache.get('mx');
+  if (raw) { try { return JSON.parse(raw); } catch (err) {} }
+  var n = sh.getLastRow() - 1;
+  var m = [];
+  if (n > 0) {
+    var v = sh.getRange(2, 1, n, 3).getValues();
+    for (var i = 0; i < v.length; i++) {
+      if (!v[i][0]) continue;
+      m.push([String(v[i][0]), Number(v[i][1]), isDel_(v[i][2]) ? 1 : 0, i + 2]);
+    }
+  }
+  var s = JSON.stringify(m);
+  if (bytes_(s) < CACHE_MAX) { try { cache.put('mx', s, MX_TTL); } catch (err) {} }
+  return m;
+}
+
+/** 把一列試算表資料變成回傳格式，順便記進快取 */
+function rowDoc_(r, put) {
+  var path = String(r[0]), up = Number(r[1]);
+  if (isDel_(r[2])) return { path: path, updated: up, deleted: true };
+  var json = rowJson_(r);
+  try {
+    var doc = { path: path, updated: up, data: JSON.parse(json) };
+    if (bytes_(json) < CACHE_MAX) put[dkey_(path, up)] = json;
+    return doc;
+  } catch (err) { return null; }
+}
+
 /** GET ?op=list&since=<毫秒>  → 回傳 since 之後有變動的資料（任何人都能讀） */
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.op === 'ping') return out_({ ok: true, now: Date.now(), pin: false });
   var since = Number(p.since || 0);
-  var rows = readAll_(sheet_());
-  var docs = [];
+  if (!isFinite(since)) since = 0;
   var now = Date.now();
-  for (var i = 0; i < rows.length; i++) {
-    var r = rows[i];
-    if (!r[0] || Number(r[1]) <= since) continue;
-    var up = Number(r[1]);
-    if (r[2] === true || String(r[2]).toUpperCase() === 'TRUE') { docs.push({ path: String(r[0]), updated: up, deleted: true }); continue; }
-    try { docs.push({ path: String(r[0]), updated: up, data: JSON.parse(rowJson_(r)) }); } catch (err) {}
+  var sh = sheet_();
+  var cache = CacheService.getScriptCache();
+  var hit = meta_(sh).filter(function (r) { return r[1] > since; });
+  if (!hit.length) return out_({ ok: true, now: now, docs: [], pin: false });
+  var keys = [];
+  for (var i = 0; i < hit.length; i++) if (!hit[i][2]) keys.push(dkey_(hit[i][0], hit[i][1]));
+  var got = {};
+  try { if (keys.length) got = cache.getAll(keys) || {}; } catch (err) { got = {}; }
+  var out = [], miss = [], put = {};
+  for (var j = 0; j < hit.length; j++) {
+    var h = hit[j];
+    if (h[2]) { out[j] = { path: h[0], updated: h[1], deleted: true }; continue; }
+    var js = got[dkey_(h[0], h[1])];
+    if (js) { try { out[j] = { path: h[0], updated: h[1], data: JSON.parse(js) }; continue; } catch (err) {} }
+    miss.push(j);
   }
+  if (miss.length) {
+    var w = Math.min(sh.getLastColumn(), 3 + MAX_CHUNKS);
+    var full = null;
+    if (miss.length <= 6) {
+      for (var k = 0; k < miss.length; k++) {
+        var m = hit[miss[k]];
+        var row = sh.getRange(m[3], 1, 1, w).getValues()[0];
+        if (String(row[0]) !== m[0]) { full = true; break; }
+        out[miss[k]] = rowDoc_(row, put);
+      }
+    } else full = true;
+    if (full) {
+      var rows = readAll_(sh), byPath = {};
+      for (var a = 0; a < rows.length; a++) if (rows[a][0]) byPath[String(rows[a][0])] = rows[a];
+      for (var b = 0; b < miss.length; b++) {
+        var r2 = byPath[hit[miss[b]][0]];
+        out[miss[b]] = r2 ? rowDoc_(r2, put) : null;
+      }
+    }
+  }
+  try { if (Object.keys(put).length) cache.putAll(put, DOC_TTL); } catch (err) {}
+  var docs = [];
+  for (var c = 0; c < out.length; c++) if (out[c]) docs.push(out[c]);
   return out_({ ok: true, now: now, docs: docs, pin: false });
 }
 
@@ -277,6 +355,11 @@ function doPost(e) {
     sh.getRange(row, 1, 1, vals.length).setNumberFormat('@').setValues([vals.map(String)]);
     sh.getRange(row, 2).setNumberFormat('0').setValue(now);
     sh.getRange(row, 3).setValue(body.op === 'del');
+    try {
+      var cache = CacheService.getScriptCache();
+      cache.remove('mx');
+      if (body.op === 'set' && bytes_(json) < CACHE_MAX) cache.put(dkey_(path, now), json, DOC_TTL);
+    } catch (err) {}
     return out_({ ok: true, now: now });
   } finally {
     lock.releaseLock();
