@@ -313,7 +313,7 @@ table.sortable thead th{position:sticky;top:0;z-index:2;background:#fff;box-shad
 table.stick1 thead th:first-child,table.stick2 thead th:nth-child(-n+2){z-index:3}
 th.sth{cursor:pointer;-webkit-user-select:none;user-select:none}th.sth:hover{color:var(--fc)}th .sorti{color:var(--fc);font-weight:700}
 .lcat{display:none}
-@media(max-width:600px){.lcat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.lcat button{flex:1 0 auto}.leads.lone{display:block}.leads.lone .lead:not(.on){display:none}}
+@media(max-width:600px){.lcat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}.lcat button{min-width:0;padding:6px 4px}.leads.lone{display:block}.leads.lone .lead:not(.on){display:none}}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0 20px}
 .lead{border:1px solid var(--line);border-top:5px solid var(--lc);border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.06);overflow:hidden}
 .lead h3{padding:8px 12px;background:color-mix(in srgb,var(--lc) 10%,#fff);color:color-mix(in srgb,var(--lc) 80%,#000);font-size:16px}
@@ -1601,7 +1601,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121706";
+const APPV="2026121707";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
