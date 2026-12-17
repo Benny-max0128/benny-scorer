@@ -151,7 +151,7 @@ button.clk{background:transparent;border:0;padding:0;min-height:0;cursor:pointer
 .card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.06)}
 .card h3{display:flex;gap:8px;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
-.row label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.row label{display:grid;gap:2px;font-size:14px;color:var(--mute)}form[data-form=newgame] :is(input,select){color:var(--ink)}.req{color:#d92d20;margin-left:2px;font-weight:800}
 .roster{list-style:none;padding:0;margin:8px 0}
 .roster li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:2px 0}
 .roster li .n{font:700 20px "Barlow Condensed";width:2.4em;color:var(--home)}
@@ -1049,12 +1049,12 @@ function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().
   const sRow=x=>`<li class="sit"><div class="stm"><b>${esc(x.time||'—')}</b><span>${[x.court?`${esc(x.court)} 場`:'',x.div?esc(x.div):''].filter(Boolean).join('・')}</span></div><div class="svs"><span class="sl">${esc(tName(x.H))}</span><i>vs</i><span class="sr">${esc(tName(x.A))}</span></div><div class="sact"><button class="pri" data-act="spre" data-s="${esc(x.id)}">帶入這場</button></div></li>`;
   const games=S.games.filter(inL).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
   return `<p class="note" style="margin:0 0 4px">目前聯盟：<b>${esc(lgName())}</b>　<button data-act="nav" data-v="home" style="min-height:34px;padding:2px 12px">切換聯盟</button></p>${S.L&&!LT&&S.teams.length>=2?`<p class="note">這個聯盟的參賽球隊${(lgDoc(S.L)?.teams||[]).length?'還不到 2 隊':'還沒設定'}，下面先列出全部球隊。對手可以到「球隊名單」建立並加入這個聯盟。</p>`:''}${todays.length&&!P&&canRec()?`<section class="card stoday"><h3>${nd===tdy?'今天的比賽':`下一個比賽日：${esc(dlabel(nd))}`}</h3><p class="note" style="margin:0 0 8px">依照賽程先準備好了：按「帶入這場」，球隊、名單、日期、時間、場地都會自動填好，確認後再檢錄、選先發。</p><ul class="slist">${todays.map(sRow).join('')}</ul>${later.length?`<details style="margin-top:10px"><summary>之後一週的比賽（${later.length} 場）</summary>${[...new Set(later.map(x=>x.date))].map(d=>`<h4 style="margin:10px 0 4px">${esc(dlabel(d))}</h4><ul class="slist">${later.filter(x=>x.date===d).map(sRow).join('')}</ul>`).join('')}</details>`:''}</section>`:''}${canRec()?`<h2>開始一場比賽</h2>${P?`<p class="warnline spin">已帶入預約：<b>${dlabel(P.date)} ${esc(P.time||'')}${P.court?`・${esc(P.court)} 場`:''}　${esc(tName(P.H))}（淺）vs ${esc(tName(P.A))}（深）</b>　確認下面資料後按「下一步」。 <button type="button" data-act="spx" style="min-height:32px;padding:2px 10px">不要帶入</button></p>`:''}${t.length<2?'<p class="warnline">至少需要兩支球隊。請先到「球隊名單」建立球隊和球員。</p>':`
-  <form class="row" data-form="newgame">${dvs?`<label>${DV?'分區':'組別'}<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}" ${d===(P&&P.div||dv0)?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''}<label>主隊${DV?'（左・淺色）':''}<select id="g-h">${opt(0,P&&P.H)}</select></label><label>客隊${DV?'（右・深色）':''}<select id="g-a">${opt(1,P&&P.A)}</select></label>
-   <label>日期<input id="g-d" type="date" value="${P&&P.date||tdy}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" placeholder="例如：2026 冬季聯賽" value="${esc(lg0)}"></label>`}${dvs?'':`<label>組別<input id="g-v" list="divs" placeholder="例如：男子組（可空白）" value=""></label>`}
-   <label>場次<input id="g-no" inputmode="numeric" style="width:6em" value="${esc(P&&P.no||nextNo)}"></label><label>地點<input id="g-loc" list="locs" placeholder="例如：碧華國小" value="${esc(P&&P.court&&lastLoc?`${lastLoc} ${P.court} 場`:lastLoc)}"></label>
-   <label>備註<input id="g-n" placeholder="例如：季後賽" value="${esc(P&&P.note||'')}"></label>${dlists()}
-   <label style="flex:1 1 100%">名單來不及輸入？直接打主隊背號<input id="g-hn" inputmode="numeric" placeholder="可空白，例如：4 7 11 23"></label>
-   <label style="flex:1 1 100%">客隊背號<input id="g-an" inputmode="numeric" placeholder="可空白，例如：5 8 10 13 15 21"></label>
+  <form class="row" data-form="newgame">${dvs?`<label>${DV?'分區':'組別'}<select id="g-v">${dvs.map(d=>`<option value="${esc(d)}" ${d===(P&&P.div||dv0)?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''}<label>主隊<b class="req" aria-hidden="true">*</b>${DV?'（左・淺色）':''}<select id="g-h">${opt(0,P&&P.H)}</select></label><label>客隊<b class="req" aria-hidden="true">*</b>${DV?'（右・深色）':''}<select id="g-a">${opt(1,P&&P.A)}</select></label>
+   <label>日期<b class="req" aria-hidden="true">*</b><input id="g-d" type="date" value="${P&&P.date||tdy}"></label>${S.L!==null?`<input id="g-l" type="hidden" value="${esc(S.L)}">`:`<label>聯盟／賽季<input id="g-l" list="leagues" value="${esc(lg0)}"></label>`}${dvs?'':`<label>組別<input id="g-v" list="divs" value=""></label>`}
+   <label>場次<input id="g-no" inputmode="numeric" style="width:6em" value="${esc(P&&P.no||nextNo)}"></label><label>地點<input id="g-loc" list="locs" value="${esc(P&&P.court&&lastLoc?`${lastLoc} ${P.court} 場`:lastLoc)}"></label>
+   <label>備註<input id="g-n" value="${esc(P&&P.note||'')}"></label>${dlists()}
+   <label style="flex:1 1 100%">主隊背號（名單來不及輸入時才填）<input id="g-hn" inputmode="numeric"></label>
+   <label style="flex:1 1 100%">客隊背號<input id="g-an" inputmode="numeric"></label>
    <label style="flex-direction:row;display:flex;align-items:center;gap:8px;color:var(--ink)"><input id="g-nc" type="checkbox" style="width:24px;height:24px;min-height:0"> 這場不用計時（場館有計時員，只記數據）</label>
    <label>每節分鐘<select id="g-m"><option>10</option><option>12</option><option>8</option></select></label><button class="pri">下一步：檢錄、選先發 ▸</button></form>`}`:recNote()}
   <h2 style="margin-top:28px">比賽列表${S.L!==null?` <span class="note" style="font-weight:400;font-size:15px">${esc(lgName())}</span>`:''}</h2>${canRec()?'<p><button data-act="nav" data-v="rescue">🛟 資料救援：找回這台裝置上沒存進雲端的比賽</button></p>':''}${games.length?`<ul class="glist">${games.map(g=>`<li><span class="g"><b>${mline(g)}</b><br><span class="note">${gdate(g)}${ginfo(g,1)?'・'+ginfo(g,1):''}</span>${gloc(g)?`<br><span class="note gloc">📍 ${esc(gloc(g))}</span>`:''} ${glinks(g)}</span>
@@ -1765,7 +1765,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121718";
+const APPV="2026121719";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
