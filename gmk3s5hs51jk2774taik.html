@@ -131,8 +131,8 @@ button.clk{background:transparent;border:0;padding:0;min-height:0;cursor:pointer
 .pbp{max-width:760px;margin:6px auto 0}.pbp .pbqs{justify-content:center}.pbp h4{margin:16px 0 2px;font-size:14px;color:var(--mute);letter-spacing:.05em}
 .pbp ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .pbp li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
-.pbp li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.pbp li .tn{color:var(--tc);margin-right:2px}
-.pbp li.mu{color:var(--mute);font-size:13px}.pbp li.mu .tn{font-weight:600}
+.pbp li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.pbp li .pbt{color:var(--tc);margin-right:2px}
+.pbp li.mu{color:var(--mute);font-size:13px}.pbp li.mu .pbt{font-weight:600}
 .pbp li.sc{background:color-mix(in srgb,var(--tc) 9%,transparent)}
 .pbp li .s{font-family:"Barlow Condensed",sans-serif;font-size:19px;white-space:nowrap}.pbp li .s b{color:var(--tc)}
 @media(max-width:600px){.pbp li{grid-template-columns:2.9em minmax(0,1fr) auto;gap:6px;font-size:14px;padding:7px 2px}.pbp .pbqs button{padding:6px 10px}}
@@ -1124,7 +1124,7 @@ const dlists=()=>`<datalist id="leagues">${leagues().map(l=>`<option value="${es
 /* 文字直播: every play of one game, newest first, grouped by period; scoring plays show the score after the play */
 const PBK={'2m':'兩分球 進','2x':'兩分球 沒進','3m':'三分球 進','3x':'三分球 沒進','1m':'罰球 進','1x':'罰球 沒進',ast:'助攻',stl:'抄截',blk:'阻攻',to:'請求暫停'};
 function pbpWhat(g,e){const nm=ids=>(ids||[]).map(id=>pName(g,e.s,id)).filter(Boolean).join('、');
-  if(e.k==='start')return '先發：'+nm(e.ids);if(e.k==='sub')return `換人：${nm(e.in)} 上場，${nm(e.out)} 下場`;
+  if(e.k==='start')return '先發：'+nm(e.ids);if(e.k==='sub'){const i=nm(e.in),o=nm(e.out);return '換人：'+[i&&i+' 上場',o&&o+' 下場'].filter(Boolean).join('，')}
   if(e.k==='foul'||e.k==='cfoul')return ((e.k==='cfoul'?CB:FB)[e.b]||{}).l||'犯規';
   if(e.k==='reb')return e.r==='o'?'進攻籃板':'防守籃板';if(e.k==='tov')return e.off?'進攻犯規失誤':'失誤';return PBK[e.k]||''}
 function pbpView(g){const qs=Math.max(4,g.q||1),f=S.pbq&&S.pbq<=qs?S.pbq:0;let h=0,a=0;const grp={};
@@ -1132,7 +1132,7 @@ function pbpView(g){const qs=Math.max(4,g.q||1),f=S.pbq&&S.pbq<=qs?S.pbq:0;let h
     const w=pbpWhat(g,e);if(!w)continue;const who=e.p&&e.p!=='team'&&e.p!=='coach'?pName(g,e.s,e.p):e.p==='coach'?'教練':'';
     const cls=v?'sc':e.k==='sub'||e.k==='start'?'mu':'';
     const sc=v?(e.s==='H'?`<b>${h}</b> : ${a}`:`${h} : <b>${a}</b>`):'';
-    (grp[e.q]=grp[e.q]||[]).push(`<li class="${cls}" style="--tc:${e.s==='H'?'var(--home)':'var(--away)'}"><span class="t">${g.noclock?'':fmtT(e.t)}</span><span class="w"><b class="tn">${esc(g[e.s].name)}</b> ${esc(who)} ${v?`<b>${esc(w)}</b>`:esc(w)}</span><span class="s">${sc}</span></li>`)}
+    (grp[e.q]=grp[e.q]||[]).push(`<li class="${cls}" style="--tc:${e.s==='H'?'var(--home)':'var(--away)'}"><span class="t">${g.noclock?'':fmtT(e.t)}</span><span class="w"><b class="pbt">${esc(g[e.s].name)}</b> ${esc(who)} ${v?`<b>${esc(w)}</b>`:esc(w)}</span><span class="s">${sc}</span></li>`)}
   const qsel=`<div class="seg pbqs" role="toolbar" aria-label="選擇節次"><button class="${f?'':'on'}" data-act="pbq" data-n="0">全部</button>${Array.from({length:qs},(_,i)=>`<button class="${f===i+1?'on':''}" data-act="pbq" data-n="${i+1}">${i<4?'第 '+(i+1)+' 節':'延長 '+(i-3)}</button>`).join('')}</div>`;
   const ks=Object.keys(grp).map(Number).sort((x,y)=>y-x);
   const body=ks.length?ks.map(q=>`<h4>${qname(q)}</h4><ol>${grp[q].reverse().join('')}</ol>`).join(''):`<p class="note">${g.status==='live'||g.status==='final'?'這段還沒有紀錄。':'比賽還沒開始，開打後這裡會一球一球顯示。'}</p>`;
