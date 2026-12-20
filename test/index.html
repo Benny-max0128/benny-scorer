@@ -801,7 +801,7 @@ function vPre(g){const LU=lineup(g);const both=LU.st.H&&LU.st.A;let st=S.pg||2;
   const who=!API?'測試版不用登入，直接下一步。':S.own?'記錄台擁有者（這台裝置）':`${esc(AUTH.email||'')}（${isAdm()?'管理者':'記錄員'}）`;
   let body,foot;
   if(st===1){body=`<section class="card plog"><b>✓ 已登入</b><br>${who}<p class="note" style="margin:8px 0 0">不是你的帳號嗎？${API&&AUTH.tok&&!S.own?'<button data-act="pglo">換一個帳號</button>':''}</p></section>`;foot=`<button class="pri" data-act="pgo" data-n="2">下一步：檢錄 ▸</button>`}
-  else if(st===2){body=`<p class="note" style="margin:0 0 8px">點名字切換有沒有到場（紫色＝到場，白色＝沒到）。背號不一樣按「改背號」，名單上沒有的人按「＋」加入。只有到場的人會出現在記錄台。</p><div class="pcols">${['H','A'].map(s=>`<div class="sheet" style="--tc:${tc(s)}"><h3><span>${esc(g[s].name)}<small>${col(s)}・到場 ${present(g,s).length}/${(g[s].roster||[]).length}</small></span></h3>${attView(g,s)}</div>`).join('')}</div>`;
+  else if(st===2){body=`<p class="note" style="margin:0 0 8px">點名字：紫色＝到場。</p><div class="pcols">${['H','A'].map(s=>`<div class="sheet" style="--tc:${tc(s)}"><h3><span>${esc(g[s].name)}<small>${col(s)}・到場 ${present(g,s).length}/${(g[s].roster||[]).length}</small></span></h3>${attView(g,s)}</div>`).join('')}</div>`;
     foot=`<button class="pri" data-act="pgo" data-n="3">下一步：選先發 ▸</button>`}
   else{const done=s=>{const ids=[...LU.on[s]].map(id=>(g[s].roster||[]).find(p=>p.id===id)).filter(Boolean).sort((a,b)=>(+a.num||0)-(+b.num||0));
       return `<div class="pdone"><div class="lab" style="margin-top:0">✓ 先發已確認</div><div class="chips">${ids.map(p=>`<span class="chip on" style="cursor:default"><b>${esc(p.num)}</b><small>${esc(p.name)}</small></span>`).join('')}</div><div class="row"><button data-act="prst" data-s="${s}">重選先發</button></div></div>`};
@@ -846,7 +846,7 @@ function addNums(g,s,str){const nums=[...new Set(String(str).split(/[\s,，、.]
   const have=new Set((g[s].roster||[]).map(p=>p.num));const add=nums.filter(n=>!have.has(n)).map(n=>({id:uid(),num:n,name:''}));if(!add.length)return 0;
   const pr0=present(g,s);g[s].roster=[...(g[s].roster||[]),...add];g[s].present=[...new Set([...pr0,...add.map(p=>p.id)])];
   const t=isAdm()&&S.teams.find(x=>x.id===g[s].tid);if(t){const th=new Set((t.roster||[]).map(p=>p.num));t.roster=[...(t.roster||[]),...clone(add).filter(p=>!th.has(p.num))];saveTeam(t)}return add.length}
-function attView(g,s){const pr=present(g,s);const R=(g[s].roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0));return `<div style="padding:8px 12px;border-bottom:1px solid var(--line)"><div class="lab" style="margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">出席名單（點選切換）<button class="numbtn${S.numed===s?' on':''}" data-act="numed" data-s="${s}">${S.numed===s?'改完了':'改背號'}</button><span class="attall"><button data-act="attall" data-s="${s}" data-v="1" ${R.length&&pr.length>=R.length?'disabled':''}>全部到場</button><button data-act="attall" data-s="${s}" data-v="0" ${pr.length?'':'disabled'}>全部取消</button></span></div>
+function attView(g,s){const pr=present(g,s);const R=(g[s].roster||[]).slice().sort((a,b)=>(+a.num||0)-(+b.num||0));return `<div style="padding:8px 12px;border-bottom:1px solid var(--line)"><div class="lab" style="margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">出席名單<button class="numbtn${S.numed===s?' on':''}" data-act="numed" data-s="${s}">${S.numed===s?'改完了':'改背號'}</button><span class="attall"><button data-act="attall" data-s="${s}" data-v="1" ${R.length&&pr.length>=R.length?'disabled':''}>全選</button><button data-act="attall" data-s="${s}" data-v="0" ${pr.length?'':'disabled'}>全刪</button></span></div>
   ${S.numed===s?`<div class="numed"><p class="note" style="margin:0 0 6px">球衣不見、借穿別人的時候用。只改這一場，球隊名單不會變；改完點旁邊空白處就會存檔。</p><div class="numg">${R.map(p=>`<label><span>${esc(p.name)}</span><input data-ch="gpn" data-g="${esc(g.id)}" data-s="${s}" data-p="${esc(p.id)}" data-f="num" value="${esc(p.num)}" inputmode="numeric" maxlength="3" aria-label="${esc(p.name)} 這場的背號"></label>`).join('')}</div></div>`:''}
   <div class="seg">${R.map(p=>`<button class="${pr.includes(p.id)?'on':''}" data-act="att" data-s="${s}" data-p="${esc(p.id)}">#${esc(p.num)} ${esc(p.name)}</button>`).join('')}</div>
   ${S.apx===s?`<div class="apbox"><div class="aph"><b>新增球員</b><button data-act="apx" data-s="${s}">收起</button></div><form class="row" data-form="gaddq" data-s="${s}"><label style="flex:1">快速加入背號（用空白隔開，姓名可之後再補）<input name="nums" inputmode="numeric"></label><button class="pri">全部加入</button></form>
@@ -1813,7 +1813,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121926";
+const APPV="2026121927";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
