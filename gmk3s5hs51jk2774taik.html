@@ -1047,7 +1047,10 @@ function vSched(){const LD=S.L?lgDoc(S.L):null;const DV=lgDivs(LD);if(DV&&S.sdv&
   /* week tabs: 第 1 週 starts on the league's first day (set in the league), otherwise on its first scheduled week */
   const allW=[...new Set(mine.map(x=>wkKey(x.date)))].sort();const w0=LD&&LD.start?wkKey(LD.start):allW[0];
   const wn=k=>Math.round((new Date(k+'T00:00:00')-new Date(w0+'T00:00:00'))/6048e5)+1;
-  if(S.swk!=='all'&&!allW.includes(S.swk)){const tw=wkKey(tdy0);const upW=[...new Set(up.filter(x=>x.st!=='off').map(x=>wkKey(x.date)))].sort();const gW=new Set(mine.filter(x=>x.st!=='off').map(x=>wkKey(x.date)));S.swk=gW.has(tw)?tw:(upW.find(k=>k>=tw)||upW[0]||allW[allW.length-1]||'all')}
+  if(S.swk!=='all'&&!allW.includes(S.swk)){const tw=wkKey(tdy0);const upW=[...new Set(up.filter(x=>x.st!=='off').map(x=>wkKey(x.date)))].sort();const gW=new Set(mine.filter(x=>x.st!=='off').map(x=>wkKey(x.date)));/* a new week only takes over once its first game has started; until then last week's scores stay on screen */
+    const nowT=Date.now();const started=k=>mine.some(x=>x.st!=='off'&&wkKey(x.date)===k&&((g=>g&&(g.status==='final'||g.status==='live'))(sGame(x))||new Date(x.date+'T'+(x.time||'00:00')+':00').getTime()<=nowT));
+    const doneW=[...new Set(done.map(x=>wkKey(x.date)))].sort().filter(k=>k<tw);const lastDone=doneW[doneW.length-1];
+    S.swk=gW.has(tw)?(started(tw)||!lastDone?tw:lastDone):(lastDone||upW.find(k=>k>=tw)||upW[0]||allW[allW.length-1]||'all')}
   const wkSel=S.swk!=='all'&&allW.length>1;
   const byDate=arr=>{const m={};for(const x of arr)(m[x.date||'']=m[x.date||'']||[]).push(x);return Object.entries(m)};
   const today=todayStr();
@@ -1813,7 +1816,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121927";
+const APPV="2026121928";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
