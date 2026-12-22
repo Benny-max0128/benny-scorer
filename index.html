@@ -203,6 +203,7 @@ button.lnk{background:none;border:0;padding:0 0 0 6px;color:var(--fc);text-decor
 .sov-c.bench{background:color-mix(in srgb,var(--tc) 8%,#fff);border-color:color-mix(in srgb,var(--tc) 30%,#fff);color:var(--ink)}.sov-c.bench b{color:var(--tc)}
 .sov-c.pick{outline:4px solid var(--led);outline-offset:1px}
 .sov-c.bench:disabled{opacity:.4}
+.sov-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0}.sov-a button{min-height:36px;padding:2px 12px}.sov-s{flex:1;font-size:13px;color:var(--ink);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sov-s b{color:var(--tc)}.sov-s b.bad{color:var(--warn)}
 .sov-r{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}
 @media(max-width:700px){.sov{padding:0;place-items:stretch}.sov-box{border-radius:0;padding:10px}.sov-cols{grid-template-columns:minmax(0,1fr)}.sov-tip{font-size:12px}}
 .pdfsheet .pdff{margin-top:14px;font-size:12px;color:#777!important}
@@ -809,19 +810,23 @@ function vPre(g){const LU=lineup(g);const both=LU.st.H&&LU.st.A;let st=S.pg||2;
     foot=`<button class="pri" data-act="pgok" ${both?'':'disabled'}>${both?'開始記錄 ▸':'兩隊先發都確認後才能開始'}</button>${both?'':'<button data-act="pgok" data-skip="1">先不選先發，直接開始</button>'}`}
   return `<div class="pre"><div class="ph"><h2>賽前準備<small>${esc(g.H.name)}（淺）vs ${esc(g.A.name)}（深）・${gdate(g)}</small></h2><button data-act="leave">← 返回</button><button class="cxg" data-act="cxg" data-g="${esc(g.id)}">✕ 取消這場</button></div>
    <div class="psteps" role="tablist" aria-label="賽前步驟">${steps}</div>${body}<div class="pfoot">${foot}</div></div>`}
-/* substitution overlay: both teams, on court (solid) and bench (light); tap one on court and one on the bench to swap them */
-function subOverlay(g){const LU=lineup(g),P=S.sp2;
+/* substitution overlay: both teams, on court (solid) and bench (light). Tap as many players as needed on court (下) and on the bench (上), then 完成 swaps them all. 全清 marks the whole court as leaving, so the recorder just taps the new five */
+function subOverlay(g){const LU=lineup(g);S.ms=S.ms||{};
   const col=s=>{const tc=s==='H'?'var(--home)':'var(--away)';const pr=present(g,s);const ps=(g[s].roster||[]).filter(p=>pr.includes(p.id)).sort((a,b)=>(+a.num||0)-(+b.num||0));
     if(!LU.st[s])return `<section class="sov-t" style="--tc:${tc}"><h3>${esc(g[s].name)}<small>${s==='H'?'淺色':'深色'}</small></h3><p class="note">還沒設定先發。</p><button data-act="sovst" data-s="${s}">設定先發</button></section>`;
-    const onl=ps.filter(p=>LU.on[s].has(p.id)),bl=ps.filter(p=>!LU.on[s].has(p.id));
-    const ch=(p,w)=>{const o=pStat(g,p.id).out;const on=P&&P.s===s&&P.p===p.id;const f=pStat(g,p.id).fs.length;
-      return `<button class="sov-c ${w==='on'?'court':'bench'}${on?' pick':''}" data-act="sp2" data-s="${s}" data-p="${esc(p.id)}" data-w="${w}" ${w==='bench'&&o?'disabled':''}><b>${esc(p.num)}</b><span>${esc(p.name)}</span><small>${o?esc(o.startsWith('5')?'5犯離場':o.split(' ')[0]+' 離場'):f+' 犯'}</small></button>`};
+    const onl=ps.filter(p=>LU.on[s].has(p.id)),bl=ps.filter(p=>!LU.on[s].has(p.id));const M=S.ms[s]||{out:[],in:[]};const nn=x=>x.map(id=>'#'+((g[s].roster||[]).find(p=>p.id===id)||{}).num).join(' ');
+    /* court: tap and the player leaves the court list. bench: tap and the circle fills in (picked to go on). A player just taken off sits on the bench and goes back on with one tap */
+    const ch=(p,w)=>{const o=pStat(g,p.id).out;const pk=w==='bench'&&M.in.includes(p.id);const f=pStat(g,p.id).fs.length;
+      return `<button class="sov-c ${w==='on'||pk?'court':'bench'}" data-act="mp" data-s="${s}" data-p="${esc(p.id)}" data-w="${M.out.includes(p.id)?'back':w}" ${w==='bench'&&o?'disabled':''} aria-pressed="${pk}"><b>${esc(p.num)}</b><span>${esc(p.name)}</span><small>${pk?'⬆ 上場':M.out.includes(p.id)?'⬇ 剛下場':o?esc(o.startsWith('5')?'5犯離場':o.split(' ')[0]+' 離場'):f+' 犯'}</small></button>`};
+    const onV=onl.filter(p=>!M.out.includes(p.id)),bV=ps.filter(p=>!onV.includes(p));
+    const nNew=onl.length-M.out.length+M.in.length;const any=M.out.length||M.in.length;
     const recent=evs(g).filter(e=>e.s===s&&e.k==='sub').slice(-3).reverse().map(e=>{const n=ids=>(ids||[]).map(id=>'#'+(((g[s].roster||[]).find(p=>p.id===id)||{}).num||'?')).join(' ');return `<li>${e.q<=4?'Q'+e.q:'OT'+(e.q-4)} ${fmtT(e.t)}　${n(e.in)} 上，${n(e.out)} 下</li>`}).join('');
     return `<section class="sov-t" style="--tc:${tc}"><h3>${esc(g[s].name)}<small>${s==='H'?'淺色':'深色'}</small></h3>
-     <div class="lab">場上（${onl.length} 人）</div><div class="sov-g">${onl.map(p=>ch(p,'on')).join('')}</div>
-     <div class="lab">板凳（${bl.length} 人）</div><div class="sov-g">${bl.map(p=>ch(p,'bench')).join('')||'<span class="note">沒有板凳球員</span>'}</div>
+     <div class="sov-a"><button data-act="mpall" data-s="${s}">全清</button>${any?`<span class="sov-s">${M.out.length?'下 '+nn(M.out):''}${M.out.length&&M.in.length?'　':''}${M.in.length?'上 '+nn(M.in):''}<b class="${nNew===5?'':'bad'}">場上 ${nNew}/5</b></span><button data-act="mpclr" data-s="${s}">取消</button>`:''}</div>
+     <div class="lab">場上（${onV.length} 人）</div><div class="sov-g">${onV.map(p=>ch(p,'on')).join('')||'<span class="note">點下面的板凳球員補上 5 人</span>'}</div>
+     <div class="lab">板凳（${bV.length} 人）</div><div class="sov-g">${bV.map(p=>ch(p,'bench')).join('')||'<span class="note">沒有板凳球員</span>'}</div>
      ${recent?`<ol class="sov-r">${recent}</ol>`:''}</section>`};
-  const tip=P?`已選 <b>${esc(g[P.s].name)} ${esc(pName(g,P.s,P.p))}</b>，再點${P.w==='on'?'板凳':'場上'}的人就會對調`:'點場上的人，再點板凳的人，兩個就對調。可以連續換好幾組。';
+  const tip='點場上的人＝下場，點板凳的人＝上場，湊滿 5 人按完成。';
   return `<div class="sov" role="dialog" aria-modal="true" aria-label="換人"><div class="sov-box"><div class="sov-h"><b>換人</b><span class="sov-tip">${tip}</span><button class="pri" data-act="sovx">完成</button></div><div class="sov-cols">${col('H')}${col('A')}</div></div></div>`}
 function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${sheet(g,'A')}</div>${logView(g)}`;
   const t=S.ltab==='stats'?'stats':'log';
@@ -1614,7 +1619,7 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  shotpref:()=>{const on=!locOn();try{localStorage.setItem('scorer.shotloc',on?'1':'0')}catch(e){}if(!on)S.shot=null;toast(on?'已開啟：投籃後會請你點出手位置':'已關閉：這台裝置投籃後不會再問位置');render()},
  foff:()=>{S.foul.b='P';S.foul.off=true;S.foul.ft=0;render()},
  close:()=>{if((S.ngo||S.pre)&&!S.gid){S.ngo=false;S.pre=null;render();return}S.sel=null;S.act=null;S.fmode=false;render()},
- subx:d=>{const LU0=cur()&&lineup(cur());if(LU0&&LU0.st[d.s]&&!S.q5){S.subov=true;S.sp2=null;S.subm=null;S.subPick=null;S.sel=null;S.act=null;S.fmode=false;render();return}S.subWarn=null;S.q5=null;S.ltab=d.s;S.scrollSub=S.subm!==d.s;S.subm=S.subm===d.s?null:d.s;S.subPick=null;S.st5={};render()},
+ subx:d=>{const LU0=cur()&&lineup(cur());if(LU0&&LU0.st[d.s]&&!S.q5){S.subov=true;S.sp2=null;S.ms={};S.subm=null;S.subPick=null;S.sel=null;S.act=null;S.fmode=false;render();return}S.subWarn=null;S.q5=null;S.ltab=d.s;S.scrollSub=S.subm!==d.s;S.subm=S.subm===d.s?null:d.s;S.subPick=null;S.st5={};render()},
  pgo:d=>{S.pg=+d.n;S.st5={};render();const m=document.querySelector('.pre');if(m)m.scrollTop=0},
  pglo:()=>{apiOp('logout',{tok:AUTH.tok});setAuth(null);S.afterLogin=null;stopClock();const gid=S.gid;S.gid=null;S.view='sched';render();S.afterLogin=()=>{S.gid=gid;S.view='live';S.pg=2;render()};askLogin()},
  prst:d=>{const g=cur();if(!g||!needPre(g))return;evs(g).filter(e=>e.k==='start'&&e.s===d.s).forEach(e=>removeEv(g,e.id));S.st5={};render()},
@@ -1632,7 +1637,17 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  rflip:d=>{const g=cur();const e=evs(g).find(x=>x.id===d.e);if(!e)return;removeEv(g,e.id);const n={...e,id:uid(),r:e.r==='o'?'d':'o'};myLog(g.id).ev.push(n);saveLog(g.id);toast('已改為'+(n.r==='o'?'進攻籃板':'防守籃板'));render()},
  ce:()=>{stopClock();S.ce=true;render();const i=$('#ce-m');i&&(i.focus(),i.select())},cex:()=>{S.ce=false;render()},
  bench:d=>{S.bench[d.s]=!S.bench[d.s];render()},
- sovx:()=>{S.subov=false;S.sp2=null;render()},
+ sovx:()=>{const g=cur();const M=S.ms||{};const LU=g&&lineup(g);
+  for(const s of ['H','A']){const m=M[s];if(!m||!(m.out.length||m.in.length))continue;const n=LU.on[s].size-m.out.length+m.in.length;
+   if(n!==5&&n!==LU.on[s].size){toast(`${g[s].name}：場上會變 ${n} 人，要剛好 5 人`,1);return}}
+  const done=[];for(const s of ['H','A']){const m=M[s];if(!m||!(m.out.length||m.in.length))continue;addE({s,k:'sub',out:m.out,in:m.in},true);done.push(`${g[s].name}：${m.in.map(id=>pName(g,s,id)).join('、')||'—'} 上`)}
+  S.subov=false;S.sp2=null;S.ms={};if(done.length)toast(done.join('；'));render()},
+ mp:d=>{const g=cur();if(!g)return;S.ms=S.ms||{};const m=S.ms[d.s]=S.ms[d.s]||{out:[],in:[]};if(d.w==='back'){m.out=m.out.filter(x=>x!==d.p);render();return}const key=d.w==='on'?'out':'in';
+  if(m[key].includes(d.p)){m[key]=m[key].filter(x=>x!==d.p);render();return}
+  if(key==='in'){if(pStat(g,d.p).out){toast(pName(g,d.s,d.p)+' 已離場，不能上場',1);return}if(lineup(g).on[d.s].size-m.out.length+m.in.length>=5){toast('場上已經 5 人，先點要下場的人',1);return}}
+  m[key]=[...m[key],d.p];render()},
+ mpall:d=>{const g=cur();if(!g)return;S.ms=S.ms||{};S.ms[d.s]={out:[...lineup(g).on[d.s]],in:[]};render()},
+ mpclr:d=>{S.ms=S.ms||{};S.ms[d.s]={out:[],in:[]};render()},
  sovst:d=>{S.subov=false;S.sp2=null;S.subm=d.s;S.st5={};render()},
  sp2:d=>{const g=cur();if(!g)return;const P=S.sp2;
   if(P&&P.s===d.s&&P.p===d.p){S.sp2=null;render();return}
@@ -1816,7 +1831,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026121928";
+const APPV="2026121929";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
