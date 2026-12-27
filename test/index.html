@@ -637,9 +637,9 @@ button.sm{min-height:34px;padding:2px 12px;font-size:14px;border-radius:999px;fo
 .ldash .dt>small{color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.04em}
 .dbig{font-size:32px;font-weight:700;line-height:1}.dbig small{font:500 14px "Noto Sans TC";color:var(--mute)}
 .dbar{display:block;height:8px;border-radius:99px;background:var(--panel);overflow:hidden}.dbar i{display:block;height:100%;background:var(--fc);border-radius:99px}
-.dls{display:flex;flex-direction:column;gap:2px}.dl{display:flex;align-items:baseline;gap:6px;font-size:15px;overflow:hidden;white-space:nowrap}.dl small{color:var(--mute);font-size:12px;width:2.6em;flex:none}.dl b{overflow:hidden;text-overflow:ellipsis}
+.dls{display:flex;flex-direction:column;gap:2px}.dl{display:flex;align-items:baseline;gap:6px;font-size:15px;overflow:hidden;white-space:nowrap}.dl small{color:var(--mute);font-size:12px;min-width:1.2em;flex:none}.dl b{overflow:hidden;text-overflow:ellipsis}
 .dfx{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center;background:var(--panel);border:0;border-radius:10px;padding:6px 8px;min-height:0}
-.dfx span{display:flex;flex-direction:column;overflow:hidden}.dfx b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dfx i{font-style:normal;color:var(--mute);font-weight:700}.dfx>small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.dfx>span{display:flex;flex-direction:column;overflow:hidden}.dfx>span b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dfx>i{font-style:normal;color:var(--mute);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}.dfx>small{grid-column:1/-1;color:var(--mute);font-size:12px}
 @media(max-width:700px){.ldash{grid-template-columns:1fr 1fr}.ldash .dt:last-child{grid-column:1/-1}}
 /* drawer: a schedule slot, and the report picture */
 .sdrb{position:fixed;inset:0;z-index:70;background:rgba(10,12,18,.45)}
@@ -1368,7 +1368,7 @@ function lgDash(){const L=S.L;if(!L)return '';const LD=lgDoc(L);const today=toda
   const total=sl.length+gs.filter(g=>!(g.sid&&sids.has(g.sid))).length;if(!total)return '';
   const fin=gs.filter(g=>g.status==='final').length,lv=gs.filter(g=>g.status==='live');
   const ST=standings(gs,rankOf());const byK={};ST.forEach((r,i)=>{byK[r.k]=r});const DV=lgDivs(LD);
-  const lead=(DV?DV.map(d=>[d,ST.filter(r=>tdivOf(LD,r.k)===d)]):[['',ST]]).map(([d,rs])=>{const r=rs.filter(r=>r.gp)[0];return r?`<span class="dl">${d?`<small>${esc(d)}</small>`:''}<b>${esc(tShort(r.k)==='（球隊已刪除）'?r.name:tShort(r.k))}</b> <span class="num">${r.w}-${r.l}</span></span>`:''}).join('')||'<span class="note">還沒有戰績</span>';
+  const lead=(DV?DV.map(d=>[d,ST.filter(r=>tdivOf(LD,r.k)===d).filter(r=>r.gp).slice(0,1)]):[['',ST.filter(r=>r.gp).slice(0,3)]]).map(([d,rs])=>rs.map((r,i)=>`<span class="dl">${d?`<small>${esc(d)}</small>`:`<small>${i+1}</small>`}<b>${esc(tShort(r.k)==='（球隊已刪除）'?r.name:tShort(r.k))}</b> <span class="num">${r.w}-${r.l}</span></span>`).join('')).join('')||'<span class="note">還沒有戰績</span>';
   const wp=k=>{const r=byK[k];return r&&r.gp?r.w/r.gp:0};
   let fx=lv[0]?{x:gsch(lv[0]),g:lv[0]}:null;
   if(!fx){const tw=wkKey(today);const up=sl.filter(x=>!x.st&&x.H&&x.A&&!((g=>g&&g.status==='final')(sGame(x)))&&x.date>=today).sort(sOrd);const pool=up.filter(x=>wkKey(x.date)===tw);const cand=pool.length?pool:up.filter(x=>wkKey(x.date)===(up[0]&&wkKey(up[0].date)));
@@ -1414,10 +1414,10 @@ async function makeReport(gid){const g=S.games.find(x=>x.id===gid);if(!g)return;
     T(String(s==='H'?hs:as),cx[i],590,'700 250px "Barlow Condensed",sans-serif',col(s),'center');
     if(fin&&(s==='H'?hs>as:as>hs)){x.fillStyle='#f6c945';x.beginPath();x.moveTo(cx[i]-26,640);x.lineTo(cx[i]+26,640);x.lineTo(cx[i],668);x.closePath();x.fill()}});
   T(':',W/2,560,'700 140px "Barlow Condensed",sans-serif','rgba(255,255,255,.5)','center');
-  const qs=Math.max(4,g.q||1);const qp=(s,q)=>evs(g).reduce((n,e)=>n+(e.s===s&&e.q===q?(PTS[e.k]||0):0),0);const qw=Math.min(130,(W-340)/qs);const qx0=W/2-qw*qs/2+70;
+  const qs=Math.max(4,g.q||1);const qp=(s,q)=>evs(g).reduce((n,e)=>n+(e.s===s&&e.q===q?(PTS[e.k]||0):0),0);const qw=Math.min(120,(W-420)/(qs+1));const qx0=W-90-qw*(qs+1);
   x.fillStyle='rgba(255,255,255,.06)';mvpRR(x,60,705,W-120,190,22);x.fill();
-  for(let q=1;q<=qs;q++)T(q<=4?'Q'+q:'OT'+(q-4),qx0+qw*(q-.5),752,'600 30px "Barlow Condensed",sans-serif','rgba(255,255,255,.55)','center');
-  ['H','A'].forEach((s,i)=>{const y=812+i*58;T(g[s].name,90,y,fit(g[s].name,qx0-110,30,500),'rgba(255,255,255,.8)');for(let q=1;q<=qs;q++)T(String(qp(s,q)),qx0+qw*(q-.5),y,'600 40px "Barlow Condensed",sans-serif','#fff','center')});
+  for(let q=1;q<=qs;q++)T(q<=4?'Q'+q:'OT'+(q-4),qx0+qw*(q-.5),752,'600 30px "Barlow Condensed",sans-serif','rgba(255,255,255,.55)','center');T('總分',qx0+qw*(qs+.5),752,'500 26px "Noto Sans TC",sans-serif','rgba(255,255,255,.55)','center');
+  ['H','A'].forEach((s,i)=>{const y=812+i*58;T(g[s].name,90,y,fit(g[s].name,qx0-110,30,500),'rgba(255,255,255,.8)');for(let q=1;q<=qs;q++)T(String(qp(s,q)),qx0+qw*(q-.5),y,'600 40px "Barlow Condensed",sans-serif','#fff','center');T(String(score(g,s)),qx0+qw*(qs+.5),y,'700 44px "Barlow Condensed",sans-serif','#f6c945','center')});
   const L=gameLines(g);T('本場最佳',70,965,'700 34px "Noto Sans TC",sans-serif','#f6c945');
   ['H','A'].forEach((s,i)=>{const top=(g[s].roster||[]).filter(p=>L[p.id]).sort((a,b)=>L[b.id].pts-L[a.id].pts||effOf(L[b.id])-effOf(L[a.id])).slice(0,3);const x0=70+i*(W/2-20);
     T(g[s].name,x0,1020,fit(g[s].name,W/2-120,30,700),s==='H'?'#74a8ff':'#ff8a80');
@@ -2097,7 +2097,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122803";
+const APPV="2026122804";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
