@@ -1832,7 +1832,7 @@ body:not([data-role=admin]) input[data-ch=tname]{pointer-events:none;border-colo
 const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;render()},
  tmode:d=>{S.tmode=d.m;render()},tview:d=>{S.tview=d.m;render()},pmode:d=>{S.pmode=d.m;render()},lmode:d=>{S.lmode=d.m;render()},lcat:d=>{S.lcat=d.k;render()},
  who:()=>{if(window.SCORER_TEST&&!API){toast(canRec()?'測試版：網址加 ?as=viewer 可看一般人的畫面':'測試版：網址加 ?as=rec 可看記錄員的畫面');return}if(!AUTH.tok){askLogin();return}if(realAdm()){S.prev='';S.uu=null;S.uerr='';S.view='users';render();window.scrollTo(0,0);return}ask(`目前登入：${AUTH.email||''}（${isAdm()?'管理者':'記錄員'}）。要登出嗎？`,()=>A.logout())},
- lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','lead','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='live';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
+ lgo:d=>{enterL(d.all?defL():d.l);S.tsel='';if(!['teams','stand','players','lead','sched','live'].includes(S.view)||S.view==='live'&&S.gid)S.view='sched';S.gid=S.view==='live'?null:S.gid;render();window.scrollTo(0,0)},
  lgopen:d=>{const g=S.games.find(x=>x.id===d.g);if(g)enterL(g.league||'');A.open(d)},
  lgnew:()=>{S.lgnew=true;S.lgedit=null;S.view='home';render();window.scrollTo(0,0)},
  side:()=>{document.body.classList.add('sideopen');renderSide();setTimeout(()=>{const q=$('#side-q');q&&q.focus()},50)},
@@ -2097,7 +2097,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122802";
+const APPV="2026122803";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
