@@ -1361,7 +1361,7 @@ function lgsSec(){const names=leagues();const hasNone=S.games.some(g=>!g.league)
     const tot=S.sched.filter(x=>(x.league||'')===n&&x.st!=='off'&&x.st!=='cancelled').length;const nt=new Set([...(d&&d.teams||[]),...gs.map(g=>g.H.tid||g.H.name),...gs.map(g=>g.A.tid||g.A.name)]).size;
     return `<div class="lgc2" data-act="lgo" data-l="${esc(n)}" role="button" tabindex="0" aria-label="${esc(label)}"><span class="lgc2p">${cv?`<img src="${esc(cv)}" alt="" loading="lazy">`:genCov(label)}${lv?`<span class="lgc2l">${LVB}</span>`:''}</span><span class="lgc2t"><b>${esc(label)}</b><small>${nt} 隊・${fin}${tot>fin?'/'+tot:''} 場</small></span>${n?`<button class="ed" data-act="lged" data-l="${esc(n)}">編輯</button>`:''}</div>`};
   return `<section class="hsec lgs"><div class="hsh"><h3>所有聯盟</h3></div>${S.lgnew||S.lgedit?lgForm():''}<div class="lgrid2">${names.map(n=>card(n,n)).join('')}${hasNone?card('','友誼賽・未分聯盟'):''}<div class="lgc2 add" data-act="lgnew" role="button" tabindex="0">＋ 新增聯盟</div></div></section>`}
-function vHome(){return `<h2 class="vhid">賽事總覽</h2><div class="hgrid">${recSec()}${liveSec()}${folSec()}<div class="hcols"><div>${wkSec()}</div><div>${resSec()}${hiSec()}</div></div>${lgsSec()}</div>`}
+function vHome(){const fol=Object.values(folMap()).some(id=>S.teams.some(t=>t.id===id));return `<h2 class="vhid">賽事總覽</h2><div class="hgrid">${recSec()}${fol?folSec()+liveSec():liveSec()+folSec()}<div class="hcols"><div>${wkSec()}</div><div>${resSec()}${hiSec()}</div></div>${lgsSec()}</div>`}
 /* 盃賽進度儀表板 on top of a league's pages */
 function lgDash(){const L=S.L;if(!L)return '';const LD=lgDoc(L);const today=todayStr();
   const sl=S.sched.filter(x=>x.league===L&&x.st!=='off'&&x.st!=='cancelled');const sids=new Set(sl.map(x=>x.id));const gs=S.games.filter(g=>g.league===L);
@@ -2045,7 +2045,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bkfile')return;if
     const r=await uploadRescue({games:d.games||{},logs:d.logs||{},teams:d.teams||{}});toast(r.ok?`已匯入 ${r.ok} 筆資料 ✓`:r.fail?'匯入失敗：請確認網路或記錄密碼':'備份檔裡的比賽都已經在雲端了',!r.ok)}
   catch(err){toast('這不是記錄台的備份檔',1)}e.target.value=''});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(S.prev&&(ADMF.has(f.dataset.form)||RECF.has(f.dataset.form))){pvNo();return}if(ADMF.has(f.dataset.form)&&!isAdm()||RECF.has(f.dataset.form)&&!canRec()){noPerm(ADMF.has(f.dataset.form));return}FORMS[f.dataset.form]?.(f)});
-document.addEventListener('change',e=>{const t=e.target;if(S.prev&&(ADMC.has(t.dataset.ch)||RECC.has(t.dataset.ch)||t.dataset.ch==='urole')){pvNo();render();return}if(t.dataset.ch==='urole'){if(!isAdm()){noPerm(1);render();return}const em=t.dataset.e,v=t.value;ask(`把 ${em} 改成「${v==='admin'?'管理者':'記錄員'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role:v});if(r.ok)toast('已更新身分')},'改身分','先不要');return}if(t.dataset.ch==='fol'){const v=t.value.split('\u0001');if(v.length===2)folSet(v[0],v[1]);render();return}if(t.dataset.ch==='myt'){setMyTeam(t.value);S.mytOpen=false;render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
+document.addEventListener('change',e=>{const t=e.target;if(S.prev&&(ADMC.has(t.dataset.ch)||RECC.has(t.dataset.ch)||t.dataset.ch==='urole')){pvNo();render();return}if(t.dataset.ch==='urole'){if(!isAdm()){noPerm(1);render();return}const em=t.dataset.e,v=t.value;ask(`把 ${em} 改成「${v==='admin'?'管理者':'記錄員'}」？`,async()=>{const r=await loadUsers('setuser',{email:em,role:v});if(r.ok)toast('已更新身分')},'改身分','先不要');return}if(t.dataset.ch==='fol'){const v=t.value.split('\u0001');if(v.length===2){folSet(v[0],v[1]);S.fpick=false}render();return}if(t.dataset.ch==='myt'){setMyTeam(t.value);S.mytOpen=false;render();return}if(ADMC.has(t.dataset.ch)&&!isAdm()||RECC.has(t.dataset.ch)&&!canRec()){noPerm(ADMC.has(t.dataset.ch));render();return}
   if(t.dataset.ch==='gtn'||t.dataset.ch==='gpn'){const g=S.games.find(x=>x.id===t.dataset.g);if(!g)return;const v=t.value.trim();
     if(t.dataset.ch==='gtn'){if(v){g[t.dataset.s].name=v}}else{const R=g[t.dataset.s].roster||[],p=R.find(x=>x.id===t.dataset.p);if(!p)return;
       if(t.dataset.f==='num'){if(v===p.num)return;
@@ -2097,7 +2097,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122804";
+const APPV="2026122805";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
