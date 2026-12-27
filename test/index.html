@@ -659,6 +659,7 @@ button.sm{min-height:34px;padding:2px 12px;font-size:14px;border-radius:999px;fo
 .sbst .lvb{font-size:14px;padding:2px 9px}
 .shotg{display:grid;gap:12px}@media(min-width:900px){.shotg{grid-template-columns:1fr 1fr}}
 .shotg .shotc{max-width:420px;margin:0 auto 8px}
+body.app header .hbtn{display:none}
 </style>
 </head>
 <body>
@@ -2097,7 +2098,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122806";
+const APPV="2026122807";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
