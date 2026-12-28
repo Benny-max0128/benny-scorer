@@ -1,10 +1,10 @@
 // BallVerse 測試版：20 個模擬聯盟（每個 8 隊 × 20 人、100 場）。
 // 不連正式資料庫；一次只載入一個聯盟的比賽（約 3 MB），在聯盟列表點別的聯盟就會換成那個聯盟。
-// 在這裡的任何修改只存在這個分頁，重新整理就回到原始模擬資料。
+// 你在這裡新增或記錄的比賽會存在這台裝置，重新整理後還在；按橫幅上的「重設測試資料」回到原始模擬資料。
 window.SCORER_API='';
 window.SCORER_TEST=true;
 /* keep this test site's browser storage separate from the real site (same domain) */
-(function(){try{var ls=window.localStorage,P='bvtest.';var shim={getItem:function(k){return ls.getItem(P+k)},setItem:function(k,v){try{ls.setItem(P+k,String(v))}catch(e){}},removeItem:function(k){ls.removeItem(P+k)},clear:function(){},key:function(){return null},get length(){return 0}};
+(function(){try{var ls=window.localStorage,P='bvtest.';var shim={getItem:function(k){return ls.getItem(P+k)},setItem:function(k,v){try{ls.setItem(P+k,String(v))}catch(e){}},removeItem:function(k){ls.removeItem(P+k)},clear:function(){},_k:function(){var o=[];for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf(P)===0)o.push(k.slice(P.length))}return o},key:function(i){return this._k()[i]||null},get length(){return this._k().length}};
   Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return shim}})}catch(e){}})();
 (function(){
   var V='3',n=parseInt(new URLSearchParams(location.search).get('lg')||'1',10);if(!(n>=1&&n<=20))n=1;
@@ -40,5 +40,7 @@ window.SCORER_TEST=true;
   document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
   document.addEventListener('DOMContentLoaded',function(){var A=window.SCORER_SEED_ALL;var b=document.createElement('div');
     b.textContent='🧪 測試版：20 個模擬聯盟、共 2,000 場。目前載入第 '+n+' 個「'+(A?A.order[n-1]:'')+'」；在聯盟列表點別的聯盟就會換過去。這裡的資料不會影響正式網站。';
+    var r=document.createElement('button');r.textContent='重設測試資料';r.style.cssText='margin-left:10px;min-height:30px;padding:2px 10px;font-size:13px';
+    r.onclick=function(){if(!confirm('清掉你在測試網站新增或記錄的資料，回到原始模擬資料？'))return;try{var ls=window.localStorage;var ks=[];for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k)ks.push(k)}ks.forEach(function(k){if(/^scorer\.(tdelta|cur|clk|bk|bkg|bkt)\./.test(k)||k==='scorer.cur')ls.removeItem(k)})}catch(e){}location.reload()};b.appendChild(r);
     b.style.cssText='background:#fff4e5;color:#7d4e00;border-bottom:1px solid #f5d29b;padding:6px 14px;font-size:13px;font-weight:600;text-align:center';document.body.insertBefore(b,document.body.firstChild)});
 })();
