@@ -671,6 +671,7 @@ body.app header .hbtn{display:none}
 .attph{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
 .shotp.mini{display:flex;gap:10px;align-items:center;border:2px solid var(--fc);border-radius:12px;padding:6px;margin:0 0 8px}
 .shotp.mini .shotc{width:min(46vw,230px);flex:none}
+@media(orientation:landscape) and (min-width:700px){.live .shotp.mini{grid-column:2;grid-row:6;align-self:start;z-index:3;background:var(--bg,#fff);margin:0;box-shadow:0 4px 14px rgba(0,0,0,.15)}}
 .shotx{display:flex;flex-direction:column;gap:6px;font-size:14px}.shotx span{color:#666;font-size:13px}.shotx button{min-height:38px}
 </style>
 </head>
@@ -2133,7 +2134,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122901";
+const APPV="2026122902";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
