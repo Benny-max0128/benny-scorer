@@ -749,6 +749,10 @@ body.app #tbanner button{display:none}
 .chip.bt2 small{overflow:visible;max-width:none;letter-spacing:-.03em}
 .chip{padding:3px 1px}
 body.app main{overflow-y:auto}
+.live:not(.fin):not(.lx){grid-template-rows:auto auto minmax(164px,1fr) auto}
+.live .sc{font-size:32px}.live .tn{font-size:12px}.live .meta{font-size:10px;line-height:1.15}
+.live .ct{margin-bottom:2px}.live .ct .cbt button{min-height:32px;padding:2px 8px;font-size:13px}
+.live .padh{min-height:0;margin-bottom:2px}.live .hint{font-size:12px}
 .live .mid{grid-template-columns:auto auto;align-items:center;column-gap:6px}.live .mid .qq,.live .mid .arr{grid-column:1/-1}
 .live .tn{font-size:13px}
 .live .acts{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.live .acts .qa{font-size:13px;white-space:nowrap;padding:0 2px}.live .acts .qa.k-foul{grid-column:span 3}.live .acts .qa.k-reb{white-space:nowrap}
@@ -778,7 +782,7 @@ body.app main{overflow-y:auto}
 <main id="main"><p class="note">載入中…</p></main>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="modal"></div>
-<script src="config.js?v=12"></script>
+<script src="config.js?v=13"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2268,7 +2272,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122920";
+const APPV="2026122921";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
