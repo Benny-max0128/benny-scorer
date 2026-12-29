@@ -862,7 +862,7 @@ function local(){let d={teams:[],games:[]};const seed=window.SCORER_SEED;if(seed
       localStorage.setItem(TK(),JSON.stringify({games:S.games.filter(g=>ids.has(g.id)),logs,del:[...TT.del]}))}catch(e){}return}try{localStorage.setItem('scorer.v1',JSON.stringify({teams:S.teams,leagues:S.leagues,games:S.games,logs:S.logs,sched:S.sched}))}catch(e){}};
   return{set:async()=>persist(),del:async()=>persist()}}
 /* save status shown on the scorer screen: in flight / kept on this device only / saved */
-const SYNC={at:0};
+const SYNCK=(window.SCORER_TEST?'scorerT.':'scorer.')+'syncAt';const SYNC={at:(()=>{try{return +localStorage.getItem(SYNCK)||0}catch(e){return 0}})()};
 const hms=t=>new Date(t).toTimeString().slice(0,8);
 function syncTxt(){const at=SYNC.at?' '+hms(SYNC.at):'';if(S.mode==='local')return ['ok','✓ 已存在這台裝置'+at];
   const f=FAILED.size,q=Object.keys(Q).length;if(f)return ['bad',`⚠ ${f} 筆只存在這台，連上網路會補傳${SYNC.at?'（上次存雲端 '+hms(SYNC.at)+'）':''}`];if(q)return ['busy',`⏳ 同步中 ${q} 筆`];
@@ -870,7 +870,7 @@ function syncTxt(){const at=SYNC.at?' '+hms(SYNC.at):'';if(S.mode==='local')retu
 function drawSync(){const e=$('#sync');if(!e)return;const [c,t]=syncTxt();e.className='sync '+c;e.textContent=t}
 async function put(path,obj){if(!store)return;const data=clone(obj);
   if(Q[path]){Q[path].next=data;return}Q[path]={next:null};drawSync();let d=data;
-  while(d){let tries=0;for(;;){try{await store.set(path,d);SYNC.at=Date.now();FAILED.delete(path);break}catch(err){if(err&&err.code==='busy'&&tries++<3){await new Promise(r=>setTimeout(r,800*tries));continue}if(err&&(err.code==='auth'||err.code==='forbidden'||path.startsWith('sched/')&&err.code==='bad_path')){if(err.code==='auth'&&AUTH.tok){setAuth(null);render()}else if(err.code==='bad_path')toast('賽程還不能存：請管理者先更新 Google Apps Script',1);failed(err);break}FAILED.add(path);failed(err);break}}d=Q[path].next;Q[path].next=null}
+  while(d){let tries=0;for(;;){try{await store.set(path,d);SYNC.at=Date.now();try{localStorage.setItem(SYNCK,SYNC.at)}catch(e){}FAILED.delete(path);break}catch(err){if(err&&err.code==='busy'&&tries++<3){await new Promise(r=>setTimeout(r,800*tries));continue}if(err&&(err.code==='auth'||err.code==='forbidden'||path.startsWith('sched/')&&err.code==='bad_path')){if(err.code==='auth'&&AUTH.tok){setAuth(null);render()}else if(err.code==='bad_path')toast('賽程還不能存：請管理者先更新 Google Apps Script',1);failed(err);break}FAILED.add(path);failed(err);break}}d=Q[path].next;Q[path].next=null}
   delete Q[path];drawSync()}
 async function remove(path){if(!store)return;try{await store.del(path)}catch(err){failed(err)}}
 function failed(err){const c=err&&err.code;
@@ -2234,7 +2234,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122916";
+const APPV="2026122917";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
