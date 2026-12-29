@@ -40,7 +40,7 @@ window.SCORER_TEST=true;
   /* entering another simulated league loads that league's games */
   window.SCORER_TEST_GO=function(name){var A=window.SCORER_SEED_ALL;if(!A||name==null||name==='')return false;var i=A.order.indexOf(name);if(i<0||i+1===n)return false;location.href=location.pathname+'?lg='+(i+1);return true};
   document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
-  document.addEventListener('DOMContentLoaded',function(){var A=window.SCORER_SEED_ALL;var b=document.createElement('div');
+  document.addEventListener('DOMContentLoaded',function(){var A=window.SCORER_SEED_ALL;var b=document.createElement('div');b.id='tbanner';
     b.textContent='🧪 測試版：20 個模擬聯盟、共 2,000 場。目前載入第 '+n+' 個「'+(A?A.order[n-1]:'')+'」；在聯盟列表點別的聯盟就會換過去。這裡的資料不會影響正式網站。';
     var r=document.createElement('button');r.textContent='重設測試資料';r.style.cssText='margin-left:10px;min-height:30px;padding:2px 10px;font-size:13px';
     r.onclick=function(){if(!confirm('清掉你在測試網站新增或記錄的資料，回到原始模擬資料？'))return;try{var ls=window.localStorage;var ks=[];for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k)ks.push(k)}ks.forEach(function(k){if(/^scorer\.(tdelta|cur|clk|bk|bkg|bkt)\./.test(k)||k==='scorer.cur')ls.removeItem(k)})}catch(e){}location.reload()};b.appendChild(r);
