@@ -766,6 +766,23 @@ body.app main{overflow-y:auto}
 .live #calert{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 16px));z-index:70;margin:0!important;pointer-events:none;grid-column:auto;grid-row:auto;gap:4px}
 .live #calert .ca{background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);border-left-width:4px}
 .live #calert .ca.w{background:color-mix(in srgb,var(--warn) 22%,var(--bg));border-color:var(--warn)}
+
+/* alerts: tap to dismiss */
+#calert .ca{display:flex;align-items:center;gap:8px}#calert .ca>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#calert .cax{font-style:normal;opacity:.6;flex:none}
+.live #calert .ca{pointer-events:auto;cursor:pointer}
+/* phone: recording line keeps one fixed-height row */
+@media(max-width:600px){
+.live .padh:not(.q5){height:32px;min-height:32px;flex-wrap:nowrap;overflow:hidden;gap:6px}
+.live .padh:not(.q5) .hint{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .padh:not(.q5) b{flex:none;font-size:inherit}
+.live .padh:not(.q5) button{flex:none;min-height:30px;height:30px;padding:0 10px;font-size:13px}
+}
+/* sub dialog on narrow screens: tip/warning get a full-width row of fixed height */
+@media(max-width:700px){
+.sov-h{flex-wrap:wrap;row-gap:6px}
+.sov-h .sov-tip{order:9;flex:1 1 100%;height:2.7em;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sov-h>b{flex:1}
+}
 </style>
 </head>
 <body>
@@ -935,8 +952,8 @@ const delLeague=id=>{S.leagues=S.leagues.filter(l=>l.id!==id);S.mode==='local'?s
 const delTeam=id=>{S.teams=S.teams.filter(t=>t.id!==id);S.mode==='local'?store.del():remove('teams/'+id)};
 
 /* ---------- toasts / modal ---------- */
-const AL=[];const alHTML=()=>{const n=Date.now();return AL.filter(a=>a.u>n).slice(0,2).map(a=>`<div class="ca${a.w?' w':''}">${esc(a.m)}</div>`).join('')};
-const drawAl=()=>{const ca=$('#calert');if(ca)ca.innerHTML=alHTML()};
+const AL=[];const alHTML=()=>{const n=Date.now();return AL.filter(a=>a.u>n).slice(0,2).map(a=>`<div class="ca${a.w?' w':''}" data-u="${a.u}" title="點一下關掉"><span>${esc(a.m)}</span><i class="cax" aria-hidden="true">✕</i></div>`).join('')};
+const drawAl=()=>{const ca=$('#calert');if(ca){ca.innerHTML=alHTML();ca.onclick=e=>{const d=e.target.closest('.ca');if(!d)return;const u=+d.dataset.u;AL.forEach(a=>{if(a.u===u)a.u=0});drawAl()}}};
 function toast(msg,w){if(S.view==='live'&&cur()&&cur().status!=='final'){AL.unshift({m:msg,w,u:Date.now()+(w?8000:4000)});AL.length=Math.min(AL.length,6);drawAl();setTimeout(drawAl,(w?8000:4000)+50);return}
   const d=document.createElement('div');d.className='toast'+(w?' w':'');d.textContent=msg;const box=$('#toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),w?6500:3500)}
 function ask(text,fn,yl,nl){S.confirm={text,fn,yl,nl};drawModal()}
@@ -1079,8 +1096,8 @@ function subOverlay(g){const LU=lineup(g);S.ms=S.ms||{};
      ${recent?`<ol class="sov-r">${recent}</ol>`:''}</section>`};
   const tip='點場上的人＝下場，點板凳的人＝上場，湊滿 5 人按完成。';
   const bad=['H','A'].map(s=>{const m=S.ms[s];if(!m||!(m.out.length||m.in.length))return null;const n=LU.on[s].size-m.out.length+m.in.length;return n===5||n===LU.on[s].size?null:{s,n}}).filter(Boolean);
-  const why=bad.map(b=>`${esc(g[b.s].name)} 場上 ${b.n}/5，${b.n<5?'還要選 '+(5-b.n)+' 人上場':'要再點 '+(b.n-5)+' 人下場'}`).join('；');
-  return `<div class="sov" role="dialog" aria-modal="true" aria-label="換人"><div class="sov-box"><div class="sov-h"><b>換人</b><span class="sov-tip">${bad.length?`<b class="sov-bad">${why}，湊滿 5 人才能按完成。</b>`:tip}</span>${bad.length?'<button data-act="sovq">放棄這次換人</button>':''}<button class="pri" data-act="sovx" ${bad.length?'disabled aria-disabled="true"':''}>完成</button></div><div class="sov-cols">${col('H')}${col('A')}</div></div></div>`}
+  const why=bad.map(b=>`${esc(g[b.s].name)} 場上 ${b.n}/5，${b.n<5?'還差 '+(5-b.n)+' 人':'多 '+(b.n-5)+' 人'}`).join('；');
+  return `<div class="sov" role="dialog" aria-modal="true" aria-label="換人"><div class="sov-box"><div class="sov-h"><b>換人</b><span class="sov-tip">${bad.length?`<b class="sov-bad">${why}，${bad.length>1?'都要':''}湊滿 5 人才能按完成。</b>`:tip}</span>${bad.length?'<button data-act="sovq">放棄這次換人</button>':''}<button class="pri" data-act="sovx" ${bad.length?'disabled aria-disabled="true"':''}>完成</button></div><div class="sov-cols">${col('H')}${col('A')}</div></div></div>`}
 function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${sheet(g,'A')}</div>${logView(g)}`;
   const t=S.ltab==='stats'?'stats':'log';
   const tabs=[['log','紀錄'],['stats','即時數據']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="ltab" data-t="${k}">${l}</button>`).join('');
@@ -1186,7 +1203,7 @@ function pad(g){if(g.status==='final')return '';
   const ftNow=sel&&le&&le.s===sel.s&&le.p===sel.p&&(le.k==='1m'||le.k==='1x')&&S.ftk;
   const hint=S.q5&&S.subm?`<b style="color:var(--fc)">${qname(g.q)}開始：${esc(g[S.subm].name)}</b> 點這節上場的 5 人`:S.subm?`<b style="color:var(--gold2)">${LU.st[S.subm]?'換人':'設定先發'}中：${esc(g[S.subm].name)}</b>，${LU.st[S.subm]?'可直接點'+(S.subm==='H'?'左':'右')+'邊的球員':'點號碼選先發'}`:ftNow?`<span class="last">✓ 已記錄：<b>${esc(g[sel.s].name)} ${esc(pName(g,sel.s,sel.p))} ${le.k==='1m'?'罰進':'罰沒進'}</b>（${esc(S.ftk)}）</span>　下一球直接按「罰進／罰沒進」，罰完點別人或按取消`:sel?`已選 <b>${esc(g[sel.s].name)} ${esc(pName(g,sel.s,sel.p))}</b> → 點動作`:S.act?`動作 <b>${esc(QA.find(x=>x[0]===S.act)[1])}</b> → 點背號`:cue||lastTxt||'點背號再點動作（順序可以反過來）';
   const acts=QA.map(([k,l])=>{const dim=sel&&!okFor(sel.p,k);return `<button class="qa k-${QK[k]}${PTS[k]?' m':''}${S.act===k||(k==='foul'&&S.fmode)?' on':''}" data-act="qa" data-k="${k}" ${dim?'disabled':''}>${l}</button>`}).join('');
-  return `<section class="pad con${S.fmode&&sel?' fm':''}" aria-label="快速記錄"><div id="calert" role="status" aria-live="polite">${alHTML()}</div><div class="padh${S.subm&&(S.q5||!LU.st[S.subm])?' q5':''}"><span class="hint">${hint}</span>${S.q5&&S.subm?(()=>{const g0=g,s0=S.q5.s;const ok=(g0[s0].roster||[]).filter(p=>present(g0,s0).includes(p.id)&&!pStat(g0,p.id).out).length;const need=Math.min(5,ok);return `<span class="row" style="margin:0;gap:6px"><button class="pri" data-act="q5ok" data-s="${s0}" ${S.q5.ids.length===need?'':'disabled'}>確認（${S.q5.ids.length}/${need}）</button><button data-act="q5same" data-s="${s0}">跟上一節一樣</button><button data-act="q5skip">略過</button></span>`})():S.subm&&!LU.st[S.subm]?(()=>{const s0=S.subm;const n0=(g[s0].roster||[]).filter(p=>present(g,s0).includes(p.id)).length;const need=Math.min(5,n0);const k=(S.st5[s0]||[]).length;return `<span class="row" style="margin:0;gap:6px"><button class="pri" data-act="s5ok" data-s="${s0}" ${k===need?'':'disabled'}>確認先發（${k}/${need}）</button><button data-act="subx" data-s="${s0}">取消</button></span>`})():sel||S.act||S.fmode?'<button data-act="close">取消</button>':le&&!S.subm?'<button data-act="undo">↶ 撤銷這筆</button>':''}</div>
+  return `<section class="pad con${S.fmode&&sel?' fm':''}" aria-label="快速記錄"><div id="calert" role="status" aria-live="polite">${alHTML()}</div><div class="padh${S.subm&&(S.q5||!LU.st[S.subm])?' q5':''}"><span class="hint">${hint}</span>${S.q5&&S.subm?(()=>{const g0=g,s0=S.q5.s;const ok=(g0[s0].roster||[]).filter(p=>present(g0,s0).includes(p.id)&&!pStat(g0,p.id).out).length;const need=Math.min(5,ok);return `<span class="row" style="margin:0;gap:6px"><button class="pri" data-act="q5ok" data-s="${s0}" ${S.q5.ids.length===need?'':'disabled'}>確認（${S.q5.ids.length}/${need}）</button><button data-act="q5same" data-s="${s0}">跟上一節一樣</button><button data-act="q5skip">略過</button></span>`})():S.subm&&!LU.st[S.subm]?(()=>{const s0=S.subm;const n0=(g[s0].roster||[]).filter(p=>present(g,s0).includes(p.id)).length;const need=Math.min(5,n0);const k=(S.st5[s0]||[]).length;return `<span class="row" style="margin:0;gap:6px"><button class="pri" data-act="s5ok" data-s="${s0}" ${k===need?'':'disabled'}>確認先發（${k}/${need}）</button><button data-act="subx" data-s="${s0}">取消</button></span>`})():sel||S.act||S.fmode?'<button data-act="close">取消</button>':le&&!S.subm?'<button data-act="undo" title="撤銷剛記錄的這筆">↶ 撤銷</button>':''}</div>
    ${S.shot&&S.shot.g===g.id?shotPanel(g):''}<div class="cgrid">${chips('H')}${chips('A')}</div>${S.fmode&&sel?foulPanel(g):`<div class="acts">${acts}</div>`}</section>`}
 function foulPanel(g){const {s,p}=S.sel,coach=p==='coach',F=S.foul;
   const tc=s==='H'?'var(--home)':'var(--away)';const tf=teamFouls(g,s,g.q);const opts=coach?CB:FB;
@@ -2277,7 +2294,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122923";
+const APPV="2026122924";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
