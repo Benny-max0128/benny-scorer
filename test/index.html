@@ -860,7 +860,8 @@ function local(){let d={teams:[],games:[]};const seed=window.SCORER_SEED;if(seed
   S.teams=(d.teams||[]).filter(t=>t.kind!=='league');S.sched=d.sched||[];S.leagues=(d.leagues||[]).concat((d.teams||[]).filter(t=>t.kind==='league'));S.games=d.games||[];S.logs=d.logs||{};VER++;
   const persist=()=>{if(seed){try{const ids=new Set([...TT.g].filter(id=>S.games.some(g=>g.id===id))),logs={};Object.keys(S.logs).forEach(k=>{if(ids.has(S.logs[k].gid))logs[k]=S.logs[k]});
       localStorage.setItem(TK(),JSON.stringify({games:S.games.filter(g=>ids.has(g.id)),logs,del:[...TT.del]}))}catch(e){}return}try{localStorage.setItem('scorer.v1',JSON.stringify({teams:S.teams,leagues:S.leagues,games:S.games,logs:S.logs,sched:S.sched}))}catch(e){}};
-  return{set:async()=>persist(),del:async()=>persist()}}
+  const done=()=>{SYNC.at=Date.now();try{localStorage.setItem(SYNCK,SYNC.at)}catch(e){}setTimeout(drawSync,0)};
+  return{set:async()=>{persist();done()},del:async()=>{persist();done()}}}
 /* save status shown on the scorer screen: in flight / kept on this device only / saved */
 const SYNCK=(window.SCORER_TEST?'scorerT.':'scorer.')+'syncAt';const SYNC={at:(()=>{try{return +localStorage.getItem(SYNCK)||0}catch(e){return 0}})()};
 const hms=t=>new Date(t).toTimeString().slice(0,8);
@@ -2234,7 +2235,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122917";
+const APPV="2026122918";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
