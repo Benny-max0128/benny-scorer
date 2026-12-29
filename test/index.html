@@ -916,7 +916,7 @@ function loadClock(g){clearInterval(C.timer);C.run=false;C.left=g.left??qlen(g,g
   try{const k=JSON.parse(localStorage.getItem('scorer.clk.'+g.id)||'null');if(k&&k.q===g.q&&g.status!=='final'&&(k.base===(g.left??null)||(k.b0!=null&&k.b0===(g.left??null)))&&(k.left<=C.left||k.run)){const gap=Math.round((Date.now()-(k.at||0))/1000);let L=k.left;if(k.run&&gap>0&&gap<=120)L=Math.max(0,L-gap);else if(k.run)L=k.left;
     C.left=L;C.shot=Math.min(24,Math.max(0,(k.shot??24)-(k.run&&gap<=120?gap:0)));if(k.run&&!g.noclock&&C.left>0)C.ask={gap:k.run&&gap<=120?gap:0}}}catch(e){}}
 /* after a reload while the clock ran: ask once whether to carry on */
-function clkPrompt(){if(!C.ask)return;const a=C.ask;C.ask=null;setTimeout(()=>{if(!cur()||C.run)return;ask(`重新整理前時鐘正在跑。${a.gap?`已扣掉中間的 ${a.gap} 秒，`:''}現在是 ${fmtT(C.left)}。要繼續計時嗎？`,()=>startClock(),'▶ 繼續計時','先不要')},450)}
+function clkPrompt(){if(!C.ask)return;const a=C.ask;C.ask=null;/* the clock is paused until they choose, so keep it that way if the page reloads again */clkSave();setTimeout(()=>{if(!cur()||C.run)return;ask(`重新整理前時鐘正在跑。${a.gap?`已扣掉中間的 ${a.gap} 秒，`:''}現在是 ${fmtT(C.left)}。要繼續計時嗎？`,()=>startClock(),'▶ 繼續計時','先不要')},450)}
 /* leaving the page while the clock runs: keep the time on this device and in the cloud */
 addEventListener('pagehide',()=>{if(C.run){const g=cur();if(g){const b0=g.left??null;g.left=Math.round(C.left);clkSave(b0);saveGame(g)}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&C.run){const g=cur();if(g){const b0=g.left??null;g.left=Math.round(C.left);clkSave(b0);saveGame(g)}}});
@@ -2173,7 +2173,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122905";
+const APPV="2026122906";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
