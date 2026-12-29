@@ -707,8 +707,7 @@ html{touch-action:manipulation}
 .bwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
 .bback{min-height:34px;padding:2px 12px;font-size:14px;border-radius:999px;background:var(--bg);color:var(--mute);border:1px solid var(--line);font-weight:600}
-.live>.bwrap{grid-column:2;grid-row:1}
-.live.fin .bwrap{grid-column:1/-1}
+@media(orientation:landscape) and (min-width:700px){.live>.bwrap{grid-column:2;grid-row:1}.live.fin .bwrap{grid-column:1/-1}}
 .live .ctl.cg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
 .live .ctl.cg>*{grid-column:span 2}.live .ctl.cg>#go{grid-column:span 4}.live .ctl.cg>[data-act="q"]{grid-column:span 3}
 .live .ctl.cg button{min-height:52px;padding:2px 4px;font-size:clamp(13px,3.6vw,17px);font-weight:600;white-space:nowrap;line-height:1.1;min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -2224,7 +2223,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122914";
+const APPV="2026122915";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
