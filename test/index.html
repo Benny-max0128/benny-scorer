@@ -246,7 +246,7 @@ body[data-view=home] #nav{display:none}
 .rules td{white-space:normal;text-align:left;vertical-align:top}
 .rules td:first-child{font:700 20px "Barlow Condensed";white-space:nowrap;width:5em}
 .rules td:first-child:not(:empty){min-width:5em}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:80;padding:16px}
 .modal>div{background:var(--bg);border-radius:12px;padding:20px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 #toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:30;width:min(92vw,520px);pointer-events:none}
 .toast{background:#1b1f27;border:1px solid #1b1f27;color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-weight:500}
@@ -2078,8 +2078,8 @@ const FORMS={
    const v={date:$('#s-d').value,time:$('#s-t').value,court:$('#s-c').value,div:($('#s-v')||{}).value||'',H:h,A:a,st:$('#s-st').value,no:$('#s-no').value.trim(),note:$('#s-n').value.trim()};
    let x=S.sedit==='new'?null:S.sched.find(y=>y.id===S.sedit);if(!x){x={id:'s'+uid(),league:S.sformL||S.L||'',created:Date.now()};S.sched.push(x)}Object.assign(x,v,{by:AUTH.email||'',updated:Date.now()});S.slast={date:v.date,time:v.time,court:v.court,div:v.div};VER++;saveSched(x);S.sedit=null;toast('已儲存預約');render()},
  newgame:()=>{const h=$('#g-h').value,a=$('#g-a').value;if(h===a){toast('主隊和客隊不能相同',1);return}
-  {const no=$('#g-no').value.trim(),lg=$('#g-l').value.trim();const dd=$('#g-d').value,tt=(($('#g-t')||{}).value||''),hh=$('#g-h').value,aa=$('#g-a').value;const dup=!S.ngDup&&dd&&S.games.find(x=>(x.league||'')===lg&&x.date===dd&&(no&&String(gno(x)||'')===no||tt&&(x.time||'')===tt&&[x.H.id,x.A.id].sort().join()===[hh,aa].sort().join()));
-   if(dup){const dn=gno(dup),same=no&&String(dn||'')===no;ask(`${dlabel(dup.date)}${dup.time?' '+dup.time:''} 已經有一場${dn?'第 '+dn+' 場':''}：${dup.H.name} ${score(dup,'H')}:${score(dup,'A')} ${dup.A.name}（${dup.status==='live'?'進行中':'已結束'}）。${same?'場次相同，':'時間和隊伍都相同，'}還是要新增這場嗎？`,()=>{S.ngDup=1;FORMS.newgame();S.ngDup=0},'照用','回去改');return}}
+  {const no=$('#g-no').value.trim(),lg=$('#g-l').value.trim();const dd=$('#g-d').value,tt=(($('#g-t')||{}).value||''),hh=$('#g-h').value,aa=$('#g-a').value;const dup=!S.ngDup&&dd&&S.games.find(x=>(x.league||'')===lg&&x.date===dd&&(no&&String(gno(x)||'')===no||tt&&(gtime(x)||'')===tt&&[x.H.id,x.A.id].sort().join()===[hh,aa].sort().join()));
+   if(dup){const dn=gno(dup),same=no&&String(dn||'')===no;ask(`${gdate(dup)} 已經有一場${dn?'第 '+dn+' 場':''}：${dup.H.name} ${score(dup,'H')}:${score(dup,'A')} ${dup.A.name}（${dup.status==='live'?'進行中':'已結束'}）。${same?'場次相同，':'時間和隊伍都相同，'}還是要新增這場嗎？`,()=>{S.ngDup=1;FORMS.newgame();S.ngDup=0},'照用','回去改');return}}
   const th=S.teams.find(t=>t.id===h),ta=S.teams.find(t=>t.id===a),qm=+$('#g-m').value;
   const snap=t=>({tid:t.id,name:t.name,roster:clone(t.roster||[])});
   const g={id:uid(),league:$('#g-l').value.trim(),div:$('#g-v').value.trim(),no:$('#g-no').value.trim(),loc:$('#g-loc').value.trim(),name:$('#g-n').value.trim(),date:$('#g-d').value,time:($('#g-t')&&$('#g-t').value)||(S.pre&&(S.sched.find(x=>x.id===S.pre)||{}).time)||new Date().toTimeString().slice(0,5),qmin:qm,status:'live',q:1,arrow:'',left:qm*60,created:Date.now(),H:snap(th),A:snap(ta),events:[]};g.H.present=[];g.A.present=[];
@@ -2174,7 +2174,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122908";
+const APPV="2026122909";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
