@@ -11,6 +11,8 @@ window.SCORER_TEST=true;
   window.SCORER_TEST_LG=n;
   /* ?as=viewer|rec|admin : try the site as a visitor, a scorer or an admin */
   var as=new URLSearchParams(location.search).get('as');if(as){window.SCORER_TEST_ROLE=as==='viewer'?'':as==='rec'?'rec':'admin'}
+  /* without ?as you start as a visitor; 記錄台入口 lets you in as admin (remembered on this device) */
+  else{var tr=null;try{tr=window.localStorage.getItem('scorer.trole')}catch(e){}window.SCORER_TEST_ROLE=tr==='admin'||tr==='rec'?tr:''}
   /* three weeks of upcoming games (Mon/Wed/Thu/Fri, 12:10 and 13:10, courts A and C) plus one holiday */
   function mkSched(A){var lg=A.leagues[n-1],T=lg.teams,out=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((8-d.getDay())%7||7));var k=0,id=0;
     function ymd(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
