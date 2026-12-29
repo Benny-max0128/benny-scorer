@@ -748,6 +748,14 @@ body.app #tbanner button{display:none}
 .chip.ex b{font-size:14px;white-space:nowrap;letter-spacing:-.02em}
 .chip.bt2 small{overflow:visible;max-width:none;letter-spacing:-.03em}
 .chip{padding:3px 1px}
+body.app main{overflow-y:auto}
+.live .mid{grid-template-columns:auto auto;align-items:center;column-gap:6px}.live .mid .qq,.live .mid .arr{grid-column:1/-1}
+.live .tn{font-size:13px}
+.live .acts{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.live .acts .qa{font-size:13px;white-space:nowrap;padding:0 2px}.live .acts .qa.k-foul{grid-column:span 3}.live .acts .qa.k-reb{white-space:nowrap}
+.live .log li{grid-template-columns:3.2em minmax(0,1fr) auto 76px;gap:6px;font-size:14px}
+.live .log li>:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .log li .t{font-size:12px}.live .log li .flip{padding:0 6px;font-size:12px;min-height:30px}
+.live .log li .lact button{width:36px}
 }
 </style>
 </head>
@@ -2260,7 +2268,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122919";
+const APPV="2026122920";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
