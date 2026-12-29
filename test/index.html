@@ -717,6 +717,13 @@ html{touch-action:manipulation}
 .live .ctl.cg .moremenu{left:auto;right:0}
 @media(orientation:landscape) and (min-width:700px){.live .ctl.cg button{font-size:clamp(13px,1.45vw,18px)}.live .ctl.cg #go{font-size:clamp(15px,1.8vw,21px)}}
 @media(orientation:landscape) and (max-height:500px){.live .ctl.cg button{min-height:44px}.bbar{min-height:30px}.bback{min-height:30px;font-size:13px}}
+
+/* next phase batch 3 */
+.glmore{text-align:center;margin:12px 0}.glmore button{min-height:44px;padding:4px 18px}.glmore[hidden]{display:none}
+.glcnt{margin:8px 0 0}.glcnt:empty{display:none}
+.sbupi{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:13px;color:var(--mute);white-space:nowrap;vertical-align:middle}
+.sbupi i{font-style:normal;display:inline-block;animation:sbspin 2s linear infinite}@keyframes sbspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sbupi i{animation:none}}
 </style>
 </head>
 <body>
@@ -856,9 +863,10 @@ function local(){let d={teams:[],games:[]};const seed=window.SCORER_SEED;if(seed
   return{set:async()=>persist(),del:async()=>persist()}}
 /* save status shown on the scorer screen: in flight / kept on this device only / saved */
 const SYNC={at:0};
-function syncTxt(){if(S.mode==='local')return ['ok','✓ 已存在這台裝置'];
-  const f=FAILED.size,q=Object.keys(Q).length;if(f)return ['bad',`⚠ ${f} 筆只存在這台，連上網路會補傳`];if(q)return ['busy',`⏳ 同步中 ${q} 筆`];
-  if(S.stale)return ['bad','⚠ 連不上雲端，先存在這台'];return ['ok','✓ 已存雲端'+(SYNC.at?' '+new Date(SYNC.at).toTimeString().slice(0,8):'')]}
+const hms=t=>new Date(t).toTimeString().slice(0,8);
+function syncTxt(){const at=SYNC.at?' '+hms(SYNC.at):'';if(S.mode==='local')return ['ok','✓ 已存在這台裝置'+at];
+  const f=FAILED.size,q=Object.keys(Q).length;if(f)return ['bad',`⚠ ${f} 筆只存在這台，連上網路會補傳${SYNC.at?'（上次存雲端 '+hms(SYNC.at)+'）':''}`];if(q)return ['busy',`⏳ 同步中 ${q} 筆`];
+  if(S.stale)return ['bad','⚠ 連不上雲端，先存在這台'+(SYNC.at?'（上次存雲端 '+hms(SYNC.at)+'）':'')];return ['ok','✓ 已存雲端'+at]}
 function drawSync(){const e=$('#sync');if(!e)return;const [c,t]=syncTxt();e.className='sync '+c;e.textContent=t}
 async function put(path,obj){if(!store)return;const data=clone(obj);
   if(Q[path]){Q[path].next=data;return}Q[path]={next:null};drawSync();let d=data;
@@ -1035,7 +1043,7 @@ function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${she
   const tabs=[['log','紀錄'],['stats','即時數據']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="ltab" data-t="${k}">${l}</button>`).join('');
   const LU=lineup(g),top=S.subm&&!S.subov?`<div class="sheet" style="--tc:${S.subm==='H'?'var(--home)':'var(--away)'}"><h3><span>${esc(g[S.subm].name)}</span></h3>${subView(g,S.subm,LU)}</div>`:'';
   const body=top+(t==='log'?logView(g):liveStats(g));
-  return `<div class="lxbar"><button class="lxb" data-act="lx">${S.lx?'▾ 收合':'▴ 展開'}</button><span class="ltabs">${tabs}</span></div>${body}`}
+  return `<div class="lxbar"><button class="lxb" data-act="lx" aria-expanded="${S.lx?'true':'false'}" title="${S.lx?'把清單縮回原本大小，記錄按鈕會回來':'把下面的清單放大到整個中間區域，記錄按鈕會暫時收起'}">${S.lx?'▾ 縮回清單':'▴ 放大清單'}</button><span class="ltabs">${tabs}</span></div>${body}`}
 function liveStats(g){const L=gameLines(g),LU=lineup(g);const sign=v=>v>0?'+'+v:''+(v||0);
   const team=s=>{const on=LU.on[s];const ps=(g[s].roster||[]).filter(p=>on.has(p.id)||L[p.id]||LU.min[p.id]>0)
      .sort((a,b)=>(on.has(b.id)-on.has(a.id))||((L[b.id]?.pts||0)-(L[a.id]?.pts||0))||(+a.num||0)-(+b.num||0));
@@ -1319,15 +1327,17 @@ function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().
    <label>每節分鐘<select id="g-m"><option>10</option><option>12</option><option>8</option></select></label><button class="pri">下一步：檢錄、選先發 ▸</button></form></div></div>`:'')):recNote()}
   <h2 style="margin-top:28px">比賽列表${S.L!==null?` <span class="note" style="font-weight:400;font-size:15px">${esc(lgName())}</span>`:''}</h2>${canRec()?'<p><button data-act="nav" data-v="rescue">🛟 資料救援：找回這台裝置上沒存進雲端的比賽</button></p>':''}${games.length?`${glBar()}<ul class="glist">${gfil(games).map(g=>`<li data-q="${esc((g.H.name+' '+g.A.name+' '+(g.date||'')+' 第'+gno(g)+'場 '+(g.loc||'')).toLowerCase())}"><span class="g"><b>${mline(g)}</b><br><span class="note">${gdate(g)}${ginfo(g,1)?'・'+ginfo(g,1):''}</span>${gloc(g)?`<br><span class="note gloc">📍 ${esc(gloc(g))}</span>`:''} ${glinks(g)}</span>
    <span class="tag ${g.status==='live'?'glive':''}">${g.status==='live'?'進行中・'+qname(g.q):'已結束'}</span>${g.sample?'<span class="tag">範例</span>':''}
-   ${canRec()?`<button data-act="open" data-g="${esc(g.id)}">${g.status==='live'?'繼續記錄':'比賽紀錄'}</button>`:''}<button data-act="box" data-g="${esc(g.id)}">${canRec()?'本場數據':g.status==='live'?'看即時數據':'本場數據'}</button>${isAdm()?`<button data-act="delgame" data-g="${esc(g.id)}">刪除</button>`:''}</li>`).join('')}</ul>`:'<p class="note">這個聯盟還沒有比賽。</p>'}`}
+   ${canRec()?`<button data-act="open" data-g="${esc(g.id)}">${g.status==='live'?'繼續記錄':'比賽紀錄'}</button>`:''}<button data-act="box" data-g="${esc(g.id)}">${canRec()?'本場數據':g.status==='live'?'看即時數據':'本場數據'}</button>${isAdm()?`<button data-act="delgame" data-g="${esc(g.id)}">刪除</button>`:''}</li>`).join('')}</ul><p class="glmore" hidden><button data-act="glmore">再顯示</button></p>`:'<p class="note">這個聯盟還沒有比賽。</p>'}`}
 /* game list: search box (filters as you type) and quick filters */
 const tdyS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const GLN=20;
 function gfil(gs){const f=S.gf||'';return f==='live'?gs.filter(g=>g.status==='live'):f==='today'?gs.filter(g=>g.date===tdyS()):f==='fin'?gs.filter(g=>g.status==='final'):gs}
-function glBar(){return `<div class="glf"><input id="glq" type="search" placeholder="🔍 搜尋隊名、日期或場次" value="${esc(S.glq||'')}" aria-label="搜尋比賽"><div class="seg2">${[['','全部'],['live','進行中'],['today','今天'],['fin','已結束']].map(([k,l])=>`<button class="${(S.gf||'')===k?'on':''}" data-act="gf" data-f="${k}">${l}</button>`).join('')}</div></div><p class="note glnone" hidden>沒有符合的比賽。</p>`}
-function applyGlq(){const q=(S.glq||'').trim().toLowerCase();const li=document.querySelectorAll('.glist>li[data-q]');let n=0;li.forEach(e=>{const ok=!q||q.split(/\s+/).every(w=>e.dataset.q.includes(w));e.hidden=!ok;if(ok)n++});const z=document.querySelector('.glnone');if(z)z.hidden=!!n||!li.length&&!q}
+function glBar(){return `<div class="glf"><input id="glq" type="search" placeholder="🔍 搜尋隊名、日期或場次" value="${esc(S.glq||'')}" aria-label="搜尋比賽"><div class="seg2">${[['','全部'],['live','進行中'],['today','今天'],['fin','已結束']].map(([k,l])=>`<button class="${(S.gf||'')===k?'on':''}" data-act="gf" data-f="${k}">${l}</button>`).join('')}</div></div><p class="note glnone" hidden>沒有符合的比賽。</p><p class="note glcnt"></p>`}
+function applyGlq(){const q=(S.glq||'').trim().toLowerCase();const li=document.querySelectorAll('.glist>li[data-q]');const N=S.gln||GLN;let n=0;li.forEach(e=>{const ok=!q||q.split(/\s+/).every(w=>e.dataset.q.includes(w));e.hidden=!ok||n>=N;if(ok)n++});
+  {const m=document.querySelector('.glmore'),left=Math.max(0,n-N);if(m){m.hidden=!left;const b=m.querySelector('button');if(b)b.textContent=`再顯示 ${Math.min(GLN,left)} 場（還有 ${left} 場）`}const c=document.querySelector('.glcnt');if(c)c.textContent=n?(n>N?`共 ${n} 場，先列出前 ${N} 場`:`共 ${n} 場`):''}const z=document.querySelector('.glnone');if(z)z.hidden=!!n||!li.length&&!q}
 /* the ⋯ 更多 menu closes after a choice or a tap elsewhere */
 document.addEventListener('click',e=>{if(!S.more)return;if(e.target.closest('.moremenu button')){S.more=false;setTimeout(()=>{if(!S.more)render()},0);return}if(!e.target.closest('.morew')){S.more=false;render()}},true);
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='glq'){S.glq=e.target.value;applyGlq()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='glq'){S.glq=e.target.value;S.gln=GLN;applyGlq()}});
 function career(list=S.games){const names={};for(const t of S.teams)for(const p of t.roster||[])names[p.id]={name:p.name,num:p.num,team:t.name,tid:t.id};
   const m={};for(const g of list)for(const s of ['H','A']){const L=gameLines(g),pr=present(g,s);for(const p of g[s].roster||[]){
     const c=m[p.id]||(m[p.id]={id:p.id,name:names[p.id]?.name||p.name,num:names[p.id]?.num||p.num,team:names[p.id]?.team||g[s].name,tid:names[p.id]?.tid||g[s].tid||g[s].name,gp:0,tg:0,games:[],...line()});
@@ -1633,7 +1643,7 @@ function vBox(){const g=S.games.find(x=>x.id===S.boxg);if(!g)return '<p class="n
   const st=live?`${LVB} ${qname(g.q)}${g.noclock?'':'・剩 '+fmtT(gLeft(g))}`:fin?(hs===as?'和局':`<b class="win">${esc(hs>as?g.H.name:g.A.name)} 勝</b>`):'';
   return `<div id="boxp">
    <h2 class="vhid">${g.H.name&&esc(g.H.name)} ${hs} : ${as} ${esc(g.A.name)}</h2><div class="sb${live?' sblive':''}" aria-hidden="true"><div class="sbt sbh"><span>${esc(g.H.name)}</span><small>淺色</small></div><div class="sbs"><b${winCls(g,'H',hs,as)}>${hs}</b><i>:</i><b${winCls(g,'A',hs,as)}>${as}</b></div><div class="sbt sba"><span>${esc(g.A.name)}</span><small>深色</small></div></div>
-   <p class="sbst">${st}</p>${live?`<p class="note sbup">更新於 ${new Date(S.dataAt||Date.now()).toTimeString().slice(0,8)}<span data-ago="${S.dataAt||Date.now()}"></span></p>${lvInfo(g)}`:''}
+   <p class="sbst">${st}${live?` <span class="sbupi" title="比賽進行中，頁面會自己更新，不用重新整理"><i aria-hidden="true">⟳</i> 自動更新・${new Date(S.dataAt||Date.now()).toTimeString().slice(0,8)}<span data-ago="${S.dataAt||Date.now()}"></span></span>`:''}</p>${live?lvInfo(g):''}
    <p class="note sbm">${gdate(g)}${ginfo(g)?'・'+ginfo(g):''} <span class="nopdf">${glinks(g)}</span></p>
    ${S.gedit===g.id?gEdit(g):''}
    ${S.mvp===g.id?(queueMicrotask(drawMvp),mvpPanel(g)):''}
@@ -1984,7 +1994,8 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  qa:d=>{if(S.shot)S.shot=null;if(!S.sel&&S.lastE&&S.lastE.k===d.k&&Date.now()-S.lastAt<700&&d.k!=='1m'&&d.k!=='1x')return;arm();if(S.subm){S.subm=null;S.subPick=null;S.st5={};S.subWarn=null}const k=d.k;S.q5=null;if(!S.sel){S.act=S.act===k?null:k;render();return}
   if(!okFor(S.sel.p,k))return;if(k==='foul'){if(C.run){stopClock();toast('犯規，已停錶')}S.fmode=true;render();return}
   const {s,p}=S.sel;if(!(k==='1m'||k==='1x')){S.sel=null;addE({s,p,k});return}ftRec(s,p,k)},
- gf:d=>{S.gf=d.f||'';render()},
+ gf:d=>{S.gf=d.f||'';S.gln=GLN;render()},
+ glmore:()=>{S.gln=(S.gln||GLN)+GLN;applyGlq()},
  more:()=>{S.more=!S.more;render()},
  shotskip:()=>{S.shot=null;render()},
  shotpref:()=>{const on=!locOn();try{localStorage.setItem('scorer.shotloc',on?'1':'0')}catch(e){}if(!on)S.shot=null;toast(on?'已開啟：投籃後會請你點出手位置':'已關閉：這台裝置投籃後不會再問位置');render()},
@@ -2223,7 +2234,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122915";
+const APPV="2026122916";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
