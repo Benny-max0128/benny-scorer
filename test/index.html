@@ -698,6 +698,25 @@ button.edit2{border:2px solid var(--tc,#6d3fd6);color:var(--tc,#6d3fd6);backgrou
 .lvi{border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}
 .lvi .lvn{color:var(--tc)}.lvi b.hot{color:#b42318}.lvi .lvon{color:#555}
 body[data-role=view] header .who.ent{font-size:12px;font-weight:600;min-height:30px;padding:2px 10px;background:none;border:1px solid transparent;color:#8a8a99;box-shadow:none}
+
+/* next phase batch 2: back button above the scoreboard, bigger control buttons in a fixed grid, sub dialog block, no tap delay */
+html{touch-action:manipulation}
+.modal,.modal *{animation:none!important;transition:none!important}
+.sov-bad{color:#b42318;font-weight:700}
+.sov-h button[disabled]{opacity:.4;cursor:not-allowed}
+.bwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+.bback{min-height:34px;padding:2px 12px;font-size:14px;border-radius:999px;background:var(--bg);color:var(--mute);border:1px solid var(--line);font-weight:600}
+.live>.bwrap{grid-column:2;grid-row:1}
+.live.fin .bwrap{grid-column:1/-1}
+.live .ctl.cg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.live .ctl.cg button{min-height:52px;padding:2px 4px;font-size:clamp(13px,3.6vw,17px);font-weight:600;white-space:normal;line-height:1.1;min-width:0;width:100%}
+.live .ctl.cg #go{min-width:0;font-size:clamp(15px,4.2vw,20px);font-weight:800}
+.live .ctl.cg .morew{grid-column:span 2;display:block}
+.live .ctl.cg .morebtn{width:100%}
+.live .ctl.cg .moremenu{left:auto;right:0}
+@media(orientation:landscape) and (min-width:700px){.live .ctl.cg button{font-size:clamp(13px,1.45vw,18px)}.live .ctl.cg #go{font-size:clamp(15px,1.8vw,21px)}}
+@media(orientation:landscape) and (max-height:500px){.live .ctl.cg button{min-height:44px}.bbar{min-height:30px}.bback{min-height:30px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -963,12 +982,12 @@ function vLive(){const g=cur();if(!g)return vSetup();const fin=g.status==='final
     <div class="meta"><span>團隊犯規 <span class="dots">${[1,2,3,4].map(i=>`<i class="${i<=tf?'f':''}"></i>`).join('')}</span></span>${tf>=4?'<span class="pen">罰球</span>':''}
     <span>暫停 <span class="dots t">${Array.from({length:ti.lim},(_,i)=>`<i class="${i<ti.used?'f':''}"></i>`).join('')}</span> ${Math.max(0,ti.lim-ti.used)}</span></div></div>`};
   const arr=g.arrow==='H'?`◀ ${esc(g.H.name)}`:g.arrow==='A'?`${esc(g.A.name)} ▶`:'球權箭頭：未設定';
-  return `<div class="live${fin?' fin':''}${S.fmode&&S.sel&&!fin?' fm':''}${S.lx&&!fin?' lx':''}"><section class="board" aria-label="記分板">${side('H')}
+  return `<div class="live${fin?' fin':''}${S.fmode&&S.sel&&!fin?' fm':''}${S.lx&&!fin?' lx':''}"><div class="bwrap"><div class="bbar"><button class="bback" data-act="leave">← 返回比賽列表</button>${fin?'':`<span id="sync" class="sync ${syncTxt()[0]}" role="status">${syncTxt()[1]}</span>`}</div><section class="board" aria-label="記分板">${side('H')}
    <div class="mid"><div class="qq">${qname(g.q)}${fin?'・已結束':''}</div>${S.ce&&!fin?`<form class="ce" data-form="clk"><input id="ce-m" value="${fmtT(C.left)}" inputmode="decimal" aria-label="比賽時間 分:秒"><input id="ce-s" value="${Math.ceil(C.shot)}" inputmode="numeric" aria-label="進攻時限秒數"><button class="pri">設定</button><button type="button" data-act="cex">取消</button></form>`:
    g.noclock?'<div class="nclk">不計時</div>':`<button class="clk" id="clk" data-act="ce" title="點一下可以直接設定時間" ${fin?'disabled':''}>${fmt(C.left)}</button><div class="shot" id="shot" title="進攻時限">${Math.ceil(C.shot)}</div>`}
-   <button class="arr" data-act="arrow" ${fin?'disabled':''}>${arr}</button></div>${side('A')}</section>
-  <div class="ctl"><button data-act="leave">← 返回</button>${fin?'':`<span id="sync" class="sync ${syncTxt()[0]}" role="status">${syncTxt()[1]}</span>`}${fin?`<span class="warnline">這場比賽已結束，只能查看。</span><button data-act="reopen" data-g="${esc(g.id)}">重新開啟</button><button data-act="box" data-g="${esc(g.id)}">本場數據</button>`:
-   (g.noclock?`<button data-act="undo">↶ 復原</button><button data-act="redo" ${(S.redo[g.id]||[]).length?'':'disabled'} title="把剛剛復原的那筆加回來">↷ 重做</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="q" data-d="1">下一節 ▸</button>`:`<button class="pri" id="go" data-act="clk" data-c="go">${C.run?'⏸ 暫停計時':'▶ 開始計時'}</button><button data-act="clk" data-c="24" title="進攻時限重設為 24 秒">重設24</button><button data-act="clk" data-c="14" title="進攻時限重設為 14 秒">重設14</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="undo">↶ 復原</button><button data-act="redo" ${(S.redo[g.id]||[]).length?'':'disabled'} title="把剛剛復原的那筆加回來">↷ 重做</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="q" data-d="1">下一節 ▸</button>`)+
+   <button class="arr" data-act="arrow" ${fin?'disabled':''}>${arr}</button></div>${side('A')}</section></div>
+  <div class="ctl${fin?'':g.noclock?' cg nc':' cg'}">${fin?`<span class="warnline">這場比賽已結束，只能查看。</span><button data-act="reopen" data-g="${esc(g.id)}">重新開啟</button><button data-act="box" data-g="${esc(g.id)}">本場數據</button>`:
+   (g.noclock?`<button data-act="undo">↶ 復原</button><button data-act="redo" ${(S.redo[g.id]||[]).length?'':'disabled'} title="把剛剛復原的那筆加回來">↷ 重做</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="q" data-d="1">下一節 ▸</button>`:`<button class="pri" id="go" data-act="clk" data-c="go" style="grid-column:span 2">${C.run?'⏸ 暫停計時':'▶ 開始計時'}</button><button data-act="clk" data-c="24" title="進攻時限重設為 24 秒">重設24</button><button data-act="clk" data-c="14" title="進攻時限重設為 14 秒">重設14</button><button data-act="clk" data-c="m">−1秒</button><button data-act="clk" data-c="p">+1秒</button><button data-act="undo">↶ 復原</button><button data-act="redo" ${(S.redo[g.id]||[]).length?'':'disabled'} title="把剛剛復原的那筆加回來">↷ 重做</button><button data-act="q" data-d="-1">◂ 上一節</button><button data-act="q" data-d="1">下一節 ▸</button>`)+
    `<span class="morew"><button class="morebtn${S.more?' on':''}" data-act="more" aria-expanded="${S.more?'true':'false'}">⋯ 更多</button>${S.more?`<div class="moremenu" role="menu"><button data-act="box" data-g="${esc(g.id)}">📊 本場數據</button><button data-act="shotpref">📍 位置記錄：${locOn()?'開':'關'}</button><button data-act="ncx">${g.noclock?'⏱ 改用計時':'⏱ 不計時'}</button><button data-act="end" class="mwarn">🏁 結束比賽</button><button class="cxg" data-act="cxg" data-g="${esc(g.id)}">✕ 取消這場</button></div>`:''}</span>`}</div>
   <div class="list">${listBody(g,fin)}</div>${pad(g)}</div>${S.subov&&!fin?subOverlay(g):''}${S.edv&&!fin?edOverlay(g):''}`}
 /* pre-game: 登入 → 檢錄（到場、背號、臨時加人）→ 兩隊先發, then the recording screen */
@@ -1008,7 +1027,9 @@ function subOverlay(g){const LU=lineup(g);S.ms=S.ms||{};
      <div class="lab">板凳（${bV.length} 人）</div><div class="sov-g">${bV.map(p=>ch(p,'bench')).join('')||'<span class="note">沒有板凳球員</span>'}</div>
      ${recent?`<ol class="sov-r">${recent}</ol>`:''}</section>`};
   const tip='點場上的人＝下場，點板凳的人＝上場，湊滿 5 人按完成。';
-  return `<div class="sov" role="dialog" aria-modal="true" aria-label="換人"><div class="sov-box"><div class="sov-h"><b>換人</b><span class="sov-tip">${tip}</span><button class="pri" data-act="sovx">完成</button></div><div class="sov-cols">${col('H')}${col('A')}</div></div></div>`}
+  const bad=['H','A'].map(s=>{const m=S.ms[s];if(!m||!(m.out.length||m.in.length))return null;const n=LU.on[s].size-m.out.length+m.in.length;return n===5||n===LU.on[s].size?null:{s,n}}).filter(Boolean);
+  const why=bad.map(b=>`${esc(g[b.s].name)} 場上 ${b.n}/5，${b.n<5?'還要選 '+(5-b.n)+' 人上場':'要再點 '+(b.n-5)+' 人下場'}`).join('；');
+  return `<div class="sov" role="dialog" aria-modal="true" aria-label="換人"><div class="sov-box"><div class="sov-h"><b>換人</b><span class="sov-tip">${bad.length?`<b class="sov-bad">${why}，湊滿 5 人才能按完成。</b>`:tip}</span>${bad.length?'<button data-act="sovq">放棄這次換人</button>':''}<button class="pri" data-act="sovx" ${bad.length?'disabled aria-disabled="true"':''}>完成</button></div><div class="sov-cols">${col('H')}${col('A')}</div></div></div>`}
 function listBody(g,fin){if(fin)return `<div class="sheets">${sheet(g,'H')}${sheet(g,'A')}</div>${logView(g)}`;
   const t=S.ltab==='stats'?'stats':'log';
   const tabs=[['log','紀錄'],['stats','即時數據']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="ltab" data-t="${k}">${l}</button>`).join('');
@@ -1987,6 +2008,7 @@ const A={back:()=>{if(NAV.i>0)history.back()},mytog:()=>{S.mytOpen=!S.mytOpen;re
  rflip:d=>{const g=cur();const e=evs(g).find(x=>x.id===d.e);if(!e)return;removeEv(g,e.id);const n={...e,id:uid(),r:e.r==='o'?'d':'o'};myLog(g.id).ev.push(n);saveLog(g.id);toast('已改為'+(n.r==='o'?'進攻籃板':'防守籃板'));render()},
  ce:()=>{stopClock();S.ce=true;render();const i=$('#ce-m');i&&(i.focus(),i.select())},cex:()=>{S.ce=false;render()},
  bench:d=>{S.bench[d.s]=!S.bench[d.s];render()},
+ sovq:()=>{S.subWarn=null;S.subov=false;S.sp2=null;S.ms={};toast('已放棄這次換人，場上名單沒有改');render()},
  sovx:()=>{S.subWarn=null;const g=cur();const M=S.ms||{};const LU=g&&lineup(g);
   for(const s of ['H','A']){const m=M[s];if(!m||!(m.out.length||m.in.length))continue;const n=LU.on[s].size-m.out.length+m.in.length;
    if(n!==5&&n!==LU.on[s].size){toast(`${g[s].name}：場上會變 ${n} 人，要剛好 5 人`,1);return}}
@@ -2201,7 +2223,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122912";
+const APPV="2026122913";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
