@@ -412,6 +412,8 @@ body.app main>.warnline{flex:none;margin:0 0 6px;padding:4px 10px;font-size:13px
 .live .ca:nth-child(n+2){display:none}
 .con{-webkit-user-select:none;user-select:none}
 @media not ((orientation:landscape) and (min-width:700px)){.live.lx .pad{display:none}.live.lx .list{grid-row:auto}}
+/* portrait: keep the record list's bar and a couple of rows on screen, so a record can be opened, edited or deleted */
+@media not ((orientation:landscape) and (min-width:700px)){.live:not(.fin):not(.lx){grid-template-rows:auto auto minmax(140px,1fr) auto}}
 .chip i{display:none;font-style:normal}
 .ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ctn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cbt{display:flex;gap:4px}.cbt button{min-height:34px;padding:2px 8px;font-size:13px;font-weight:500;color:var(--ink)}
@@ -2199,7 +2201,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122911";
+const APPV="2026122912";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
