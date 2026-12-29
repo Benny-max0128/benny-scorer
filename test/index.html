@@ -152,7 +152,7 @@ button.clk{background:transparent;border:0;padding:0;min-height:0;cursor:pointer
 .log li .flip{width:auto;padding:0 8px;font-size:13px;font-family:inherit}
 .log li button{min-height:36px;padding:0;width:40px}
 .log .lact{display:flex;gap:4px;justify-content:flex-end}
-.edbox{width:min(560px,100%)}.edbox .seg{flex-wrap:wrap}.edbox .lab{margin:12px 0 6px;font-weight:600}.edbox .edrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.edbox{width:min(560px,100%)}.edbox button[disabled],.ctl button[disabled]{opacity:.4;cursor:not-allowed}.edbox .seg{flex-wrap:wrap}.edbox .lab{margin:12px 0 6px;font-weight:600}.edbox .edrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.06)}
 .card h3{display:flex;gap:8px;align-items:center}
@@ -1128,7 +1128,7 @@ const edT=e=>e.k==='reb'?(e.r==='o'?'oreb':'dreb'):e.k;
 const edOK=e=>!e.off&&(e.k==='foul'||ETY[edT(e)]!==undefined);
 function edDesc(g,e){return `${esc(g[e.s].name)} ${esc(e.p?pName(g,e.s,e.p):'')} ${e.k==='foul'?'犯規 '+esc(code(e)):esc(ETY[edT(e)]||KL[e.k]||e.k)}`}
 function edOverlay(g){const E=S.edv,e=evs(g).find(x=>x.id===E.id);if(!e){S.edv=null;return ''}const foul=e.k==='foul';
-  const ids=[...new Set([...present(g,E.s),...(E.s===e.s&&e.p&&e.p!=='team'?[e.p]:[])])];const ros=(g[E.s].roster||[]).filter(p=>ids.includes(p.id));
+  const ids=[...new Set([...present(g,E.s),...(E.s===e.s&&e.p&&e.p!=='team'?[e.p]:[])])];const nk=n=>String(n)==='00'?-1:(+n||0);const ros=(g[E.s].roster||[]).filter(p=>ids.includes(p.id)).sort((a,b)=>nk(a.num)-nk(b.num));
   const teamOK=!foul&&(E.t==='oreb'||E.t==='dreb'||E.t==='tov');
   const ok=E.p&&(E.p!=='team'||teamOK)&&(E.s!==e.s||E.p!==e.p||(!foul&&E.t!==edT(e)));
   return `<div class="sov" role="dialog" aria-modal="true" aria-label="修改紀錄"><div class="sov-box edbox"><div class="sov-h"><b>修改這筆紀錄</b><span class="sov-tip">${e.q<=4?'Q'+e.q:'OT'+(e.q-4)} ${fmtT(e.t)}・原本：${edDesc(g,e)}</span><button data-act="edx">取消</button></div>
@@ -2199,7 +2199,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122910";
+const APPV="2026122911";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
