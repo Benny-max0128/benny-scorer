@@ -242,7 +242,7 @@ body[data-view=home] #nav{display:none}
 .star{color:var(--fc);font-weight:800;margin-left:2px}
 .tag{font-size:12px;border-radius:4px;padding:1px 6px;background:var(--panel);white-space:nowrap}
 .glist .tag{white-space:nowrap;flex:none;font-size:13px;border-radius:4px;padding:1px 6px;background:var(--panel)}
-.glist .tag.live{background:var(--warn);color:#111;font-weight:700}
+.glist .tag.glive{background:var(--warn);color:#111;font-weight:700}
 .rules td{white-space:normal;text-align:left;vertical-align:top}
 .rules td:first-child{font:700 20px "Barlow Condensed";white-space:nowrap;width:5em}
 .rules td:first-child:not(:empty){min-width:5em}
@@ -1279,7 +1279,7 @@ function vSetup(){const LT=lgTeams();const t=LT||S.teams;const today=new Date().
    <label style="flex-direction:row;display:flex;align-items:center;gap:8px;color:var(--ink)"><input id="g-nc" type="checkbox" style="width:24px;height:24px;min-height:0"> 這場不用計時（場館有計時員，只記數據）</label>
    <label>每節分鐘<select id="g-m"><option>10</option><option>12</option><option>8</option></select></label><button class="pri">下一步：檢錄、選先發 ▸</button></form></div></div>`:'')):recNote()}
   <h2 style="margin-top:28px">比賽列表${S.L!==null?` <span class="note" style="font-weight:400;font-size:15px">${esc(lgName())}</span>`:''}</h2>${canRec()?'<p><button data-act="nav" data-v="rescue">🛟 資料救援：找回這台裝置上沒存進雲端的比賽</button></p>':''}${games.length?`${glBar()}<ul class="glist">${gfil(games).map(g=>`<li data-q="${esc((g.H.name+' '+g.A.name+' '+(g.date||'')+' 第'+gno(g)+'場 '+(g.loc||'')).toLowerCase())}"><span class="g"><b>${mline(g)}</b><br><span class="note">${gdate(g)}${ginfo(g,1)?'・'+ginfo(g,1):''}</span>${gloc(g)?`<br><span class="note gloc">📍 ${esc(gloc(g))}</span>`:''} ${glinks(g)}</span>
-   <span class="tag ${g.status==='live'?'live':''}">${g.status==='live'?'進行中・'+qname(g.q):'已結束'}</span>${g.sample?'<span class="tag">範例</span>':''}
+   <span class="tag ${g.status==='live'?'glive':''}">${g.status==='live'?'進行中・'+qname(g.q):'已結束'}</span>${g.sample?'<span class="tag">範例</span>':''}
    ${canRec()?`<button data-act="open" data-g="${esc(g.id)}">${g.status==='live'?'繼續記錄':'比賽紀錄'}</button>`:''}<button data-act="box" data-g="${esc(g.id)}">${canRec()?'本場數據':g.status==='live'?'看即時數據':'本場數據'}</button>${isAdm()?`<button data-act="delgame" data-g="${esc(g.id)}">刪除</button>`:''}</li>`).join('')}</ul>`:'<p class="note">這個聯盟還沒有比賽。</p>'}`}
 /* game list: search box (filters as you type) and quick filters */
 const tdyS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -2174,7 +2174,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026122907";
+const APPV="2026122908";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
