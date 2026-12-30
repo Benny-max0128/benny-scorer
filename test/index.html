@@ -829,7 +829,7 @@ body.app main{padding:4px 8px 4px}
 @media(orientation:landscape) and (min-width:700px){.live .shotp.mini{position:relative}}
 @media(orientation:landscape) and (min-width:700px) and (max-height:539px){.live .shotp.mini{grid-row:1/5;align-self:start;padding:4px}.live .shotp.mini .shotc{width:min(150px,30vw)}}
 @media(orientation:landscape) and (min-width:700px) and (min-height:540px){
-.live:not(.lx):not(.fin) .log>h3,.live:not(.lx):not(.fin) .log>.note{display:none}
+.live:not(.lx):not(.fin) .log>h3,.live:not(.lx):not(.fin) .log>.note{display:none}.live:not(.lx):not(.fin) .list .log{margin-top:0}
 .live:not(.lx):not(.fin) .lxbar{padding-bottom:3px;position:sticky;top:0;z-index:1;background:var(--bg)}.live:not(.lx):not(.fin) .lxb{min-height:32px}
 .live:not(.lx):not(.fin) .list{border:1px solid var(--line);padding:4px 6px;background:var(--bg)}
 .live:not(.lx):not(.fin) .log ol li{padding-top:4px;padding-bottom:4px}
@@ -2367,7 +2367,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026123005";
+const APPV="2026123006";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
