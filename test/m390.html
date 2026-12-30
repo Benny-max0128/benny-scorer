@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>390 預覽</title>
-<style>body{margin:0;background:#888}iframe{width:390px;border:0;background:#fff;display:block}.l{position:absolute;left:0;width:390px;border-top:2px dashed red;pointer-events:none}</style>
-<iframe id="f"></iframe><div class="l" style="top:844px"></div>
-<script>var q=new URLSearchParams(location.search),h=+q.get('h')||844,f=document.getElementById('f');f.style.height=h+'px';q.delete('h');f.src='./?'+q.toString()</script>
+<!doctype html><meta charset="utf-8"><title>手機尺寸預覽</title>
+<style>body{margin:0;background:#888}iframe{border:0;background:#fff;display:block}.l{position:absolute;left:0;border-top:2px dashed red;pointer-events:none}</style>
+<iframe id="f"></iframe><div class="l" id="l"></div>
+<script>var q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||844,f=document.getElementById('f'),l=document.getElementById('l');f.style.width=w+'px';f.style.height=h+'px';l.style.top=h+'px';l.style.width=w+'px';q.delete('h');q.delete('w');f.src='./?'+q.toString()</script>
