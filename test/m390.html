@@ -1,4 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>手機尺寸預覽</title>
 <style>body{margin:0;background:#888}iframe{border:0;background:#fff;display:block}.l{position:absolute;left:0;border-top:2px dashed red;pointer-events:none}</style>
 <iframe id="f"></iframe><div class="l" id="l"></div>
-<script>var q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||844,f=document.getElementById('f'),l=document.getElementById('l');f.style.width=w+'px';f.style.height=h+'px';l.style.top=h+'px';l.style.width=w+'px';q.delete('h');q.delete('w');f.src='./?'+q.toString()</script>
+<script>var q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||844,act=q.get('do'),f=document.getElementById('f'),l=document.getElementById('l');f.style.width=w+'px';f.style.height=h+'px';l.style.top=h+'px';l.style.width=w+'px';q.delete('h');q.delete('w');q.delete('do');f.src='./?'+q.toString();
+/* test helper: ?do=shot taps 2分進 then the first home player, the same taps a recorder makes */
+if(act==='shot')f.onload=function(){setTimeout(function(){var d=f.contentDocument,b=[].slice.call(d.querySelectorAll('.acts .qa')).filter(function(x){return x.textContent.trim()==='2分進'})[0];if(!b)return;b.click();setTimeout(function(){var c=d.querySelector('.cside .chip.pl');if(c)c.click()},400)},3500)}</script>
