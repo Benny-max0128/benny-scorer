@@ -803,7 +803,19 @@ body.app main{padding:4px 8px 4px}
 .live .ctl.cg{gap:4px}.live .ctl.cg button{min-height:38px;padding:0 2px;font-size:12px}.live .ctl.cg #go{font-size:15px}
 .live .padh{min-height:30px!important;height:30px}.live .padh button{min-height:28px!important;height:28px;padding:0 8px;font-size:12px}
 .live .hint{font-size:12px}
-.live .acts{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.live .acts .qa{min-height:38px;font-size:12px}
+.live .acts{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.live .acts .qa{min-height:38px;font-size:12px}.live .acts .qa.k-foul{grid-column:auto}
+.live .chip.pl small{grid-column:2;grid-row:1;align-self:end}
+.live .chip.pl i{grid-column:2;grid-row:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.live .chip.pl .cpt{grid-column:3}
+}
+@media(orientation:landscape) and (min-width:700px) and (max-width:799px) and (max-height:500px){
+.live .ctl.cg button{font-size:11px;padding:0}.live .ctl.cg #go{font-size:13px}
+.live .acts .qa{font-size:11px}
+}
+@media(orientation:landscape) and (min-width:700px) and (max-height:360px){
+.live .ctl.cg button{min-height:34px}.live .acts .qa{min-height:34px}
+.live .chip.pl{min-height:34px}.live .chip.ex{min-height:32px}
+.live .board{padding:2px 10px}
 }
 </style>
 </head>
