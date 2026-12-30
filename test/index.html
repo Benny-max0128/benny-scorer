@@ -908,7 +908,8 @@ body.app main{padding-top:6px;padding-bottom:6px}
 .live:not(.lx):not(.fin) .list>.lxbar{grid-column:1;grid-row:1/50;flex-direction:column;gap:3px;align-self:start;padding:2px 0}
 .live:not(.lx):not(.fin) .list>:not(.lxbar){grid-column:2;min-width:0}
 .live:not(.lx):not(.fin) .lxb{min-height:22px;font-size:12px;padding:0 4px}
-.live:not(.lx):not(.fin) .ltabs{flex:none;padding:1px;gap:2px}.live:not(.lx):not(.fin) .ltabs button{min-height:20px;font-size:10px;padding:0 2px}}
+.live:not(.lx):not(.fin) .ltabs{flex:none;padding:1px;gap:2px}.live:not(.lx):not(.fin) .ltabs button{min-height:20px;font-size:10px;padding:0 1px;text-overflow:clip}
+.live:not(.lx):not(.fin) .list{padding-top:0;padding-bottom:0;grid-template-columns:100px minmax(0,1fr)}.live:not(.lx):not(.fin) .log ol li{padding-top:0;padding-bottom:0;line-height:1.15}.live:not(.lx):not(.fin) .log li button{min-height:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -2422,7 +2423,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026123011";
+const APPV="2026123012";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
