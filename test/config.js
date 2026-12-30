@@ -36,10 +36,12 @@ window.SCORER_TEST=true;
       SD.logs=Object.assign({},SD.logs);
       cp(fin[fin.length-3],1,'18:30','A',false);cp(fin[fin.length-1],2,'19:40','A',true,3,252);cp(fin[fin.length-2],3,'19:40','C',true,2,95);
       [['21:00','A',0,5],['21:00','C',2,7]].forEach(function(r,i){SD.sched.push({id:'tdemo'+(9+i),league:lg.name,date:td,time:r[0],court:r[1],H:T[r[2]],A:T[r[3]],st:'',no:'',note:'',created:1})})}
+    /* ELITE 範例（elite-demo.js）：一場只有 box score 的真實比賽，每個模擬聯盟都看得到（?elite=0 關掉） */
+    var X=window.SCORER_TEST_EXTRA;if(X&&new URLSearchParams(location.search).get('elite')!=='0'){var SE=window.SCORER_SEED;SE.leagues=SE.leagues.concat([X.league]);SE.teams=SE.teams.concat(X.teams);SE.games=SE.games.concat(X.games);SE.logs=Object.assign({},SE.logs,X.logs)}
     try{localStorage.setItem('scorer.L',JSON.stringify(A.order[n-1]))}catch(e){}};
   /* entering another simulated league loads that league's games */
   window.SCORER_TEST_GO=function(name){var A=window.SCORER_SEED_ALL;if(!A||name==null||name==='')return false;var i=A.order.indexOf(name);if(i<0||i+1===n)return false;location.href=location.pathname+'?lg='+(i+1);return true};
-  document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
+  document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script src="elite-demo.js?v=1"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
   document.addEventListener('DOMContentLoaded',function(){var A=window.SCORER_SEED_ALL;var b=document.createElement('div');b.id='tbanner';
     b.textContent='🧪 測試版：20 個模擬聯盟、共 2,000 場。目前載入第 '+n+' 個「'+(A?A.order[n-1]:'')+'」；在聯盟列表點別的聯盟就會換過去。這裡的資料不會影響正式網站。';
     var r=document.createElement('button');r.textContent='重設測試資料';r.style.cssText='margin-left:10px;min-height:30px;padding:2px 10px;font-size:13px';
