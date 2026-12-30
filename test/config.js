@@ -41,7 +41,7 @@ window.SCORER_TEST=true;
     try{localStorage.setItem('scorer.L',JSON.stringify(A.order[n-1]))}catch(e){}};
   /* entering another simulated league loads that league's games */
   window.SCORER_TEST_GO=function(name){var A=window.SCORER_SEED_ALL;if(!A||name==null||name==='')return false;var i=A.order.indexOf(name);if(i<0||i+1===n)return false;location.href=location.pathname+'?lg='+(i+1);return true};
-  document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script src="elite-demo.js?v=1"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
+  document.write('<script src="seed-common.js?v='+V+'"><\/script><script src="lg/'+(n<10?'0':'')+n+'.js?v='+V+'"><\/script><script src="elite-demo.js?v=2"><\/script><script>window.SCORER_TEST_BUILD()<\/script>');
   document.addEventListener('DOMContentLoaded',function(){var A=window.SCORER_SEED_ALL;var b=document.createElement('div');b.id='tbanner';
     b.textContent='🧪 測試版：20 個模擬聯盟、共 2,000 場。目前載入第 '+n+' 個「'+(A?A.order[n-1]:'')+'」；在聯盟列表點別的聯盟就會換過去。這裡的資料不會影響正式網站。';
     var r=document.createElement('button');r.textContent='重設測試資料';r.style.cssText='margin-left:10px;min-height:30px;padding:2px 10px;font-size:13px';
