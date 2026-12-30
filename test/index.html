@@ -817,6 +817,17 @@ body.app main{padding:4px 8px 4px}
 .live .chip.pl{min-height:34px}.live .chip.ex{min-height:32px}
 .live .board{padding:2px 10px}
 }
+
+/* tablet held sideways: latest records always visible across the bottom, shot-location court over the clock area */
+@media(orientation:landscape) and (min-width:700px) and (min-height:540px){
+.live:not(.lx):not(.fin) .cside:nth-child(1),.live:not(.lx):not(.fin) .cside:nth-child(2){grid-row:1/6}
+.live:not(.lx):not(.fin) .list{grid-column:1/-1;grid-row:6}
+.live .acts{grid-template-columns:repeat(7,minmax(0,1fr))}.live .acts .qa.k-foul{grid-column:auto}
+.live .acts .qa{font-size:clamp(12px,1.25vw,16px)}.live .acts .qa.k-reb{white-space:normal;line-height:1.15}
+.live .shotp.mini{grid-row:1/4;align-self:start}
+}
+@media(orientation:landscape) and (min-width:700px){.live .shotp.mini{position:relative}}
+@media(orientation:landscape) and (min-width:700px) and (max-height:539px){.live .shotp.mini{grid-row:1/5;align-self:start;padding:4px}.live .shotp.mini .shotc{width:min(150px,30vw)}}
 </style>
 </head>
 <body>
@@ -1989,7 +2000,9 @@ function render(){if(VER!==S._ver){S._ver=VER;S.dataAt=Date.now()}if(S.mode!=='l
   S.ro=false;const PVN={'':'管理者',rec:'記錄員',view:'一般人'};const pvbar=realAdm()&&API?`<div class="pvbar${S.prev?' on':''}"><span>預覽身分：</span>${['','rec','view'].map(r=>`<button data-act="pv" data-r="${r}" class="${(S.prev||'')===r?'pri':''}">${PVN[r]}</button>`).join('')}${S.prev?`<span class="note">現在看到的是「${PVN[S.prev]}」的畫面，只能看，不會改到資料。</span>`:''}</div>`:'';const banner=pvbar+(S.own?'<p class="warnline own">這是<b>你自己的記錄台</b>：所有功能都能用，資料存在這台裝置的瀏覽器裡，不會影響原本擁有者的資料。（想和擁有者共用同一份資料，請擁有者用 Email 邀請你為編輯者。）</p>':S.ro?'<p class="warnline ro"><b>你正在即時觀看這份記錄台。</b>要一起記錄，請記錄台擁有者在「Share」用你的 Email 邀請你為「Editor」，接受邀請後重新打開即可。</p>':window.SCORER_TEST?'':S.mode==='local'&&!API?'<p class="warnline">還沒設定 Google 試算表網址（config.js），資料只會存在這台裝置。</p>':S.mode==='local'?'<p class="warnline">目前無法連上雲端資料庫，資料只會存在這個瀏覽器裡。</p>':S.stale?'<p class="warnline">資料庫暫時連不上，畫面上的資料可能不是最新的。</p>':'');
   const KS=['.pre','.list','.cside:nth-child(1)','.cside:nth-child(2)','.fp','.live .ctl','#main'],keep=KS.map(q=>{const e=document.querySelector(q);return e?[e.scrollTop,e.scrollLeft]:null}),wy=window.scrollY,kv=S.view+'|'+(S.gid||'')+'|'+(S.boxg||''),same=render._kv===kv;render._kv=kv;
   $('#main').innerHTML=S.mode==='loading'?'<p class="note">載入中…</p>':banner+({live:vLive,stand:vStand,box:vBox,players:vPlayers,lead:vLead,teams:vTeams,rules:vRules,rescue:vRescue,users:vUsers,home:vHome,sched:vSched}[S.view]||vLive)()+(S.sdr?sDrawer():'')+(S.rpt?rptView():'');KS.forEach((q,i)=>{const e=document.querySelector(q);if(e&&keep[i]&&(q!=='#main'||same)){e.scrollTop=keep[i][0];e.scrollLeft=keep[i][1]}});if(same&&window.scrollY!==wy)window.scrollTo(0,wy);
-  if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();applyGlq();drawClock();navSync();curSync()}
+  if(S.scrollSub){const sv=document.querySelector('.subv');S.scrollSub=false;if(sv)sv.scrollIntoView({block:'nearest',behavior:'smooth'})}applySorts();applyPlq();applyGlq();drawClock();navSync();curSync();fitMore()}
+/* keep the 更多 menu inside the screen: open upward when there is more room above, scroll inside when neither side fits */
+function fitMore(){const m=document.querySelector('.moremenu');if(!m)return;m.style.top='';m.style.bottom='';m.style.maxHeight='';m.style.overflowY='';const vh=window.innerHeight,r=m.getBoundingClientRect();if(r.bottom<=vh-6)return;const b=m.parentElement.getBoundingClientRect(),up=b.top-10,dn=vh-b.bottom-10;if(up>dn){m.style.top='auto';m.style.bottom='calc(100% + 4px)';if(r.height>up){m.style.maxHeight=up+'px';m.style.overflowY='auto'}}else{m.style.maxHeight=dn+'px';m.style.overflowY='auto'}}
 
 /* ---------- back / forward: every change of screen (tab, league, group, week, player, team, game) becomes a browser
    history step, so the phone's swipe-back, the browser's back button and our own "← 返回" all return to the last screen ---------- */
