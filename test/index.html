@@ -845,6 +845,15 @@ body.app main{padding-top:6px;padding-bottom:6px}
 .live .chip.pl{min-height:46px;padding:2px 10px}.live .chip.pl b{font-size:24px}.live .chip.pl .cpt{font-size:24px}
 .live .chips,.live .chips.bench{gap:5px}.live .chip.ex{min-height:40px}
 }
+@media(orientation:landscape) and (min-width:700px) and (min-height:540px) and (max-height:760px){
+.live .board{padding:2px 12px}.live .board .sc{font-size:34px}.live .board .clk{font-size:32px}.live .board .tn{font-size:14px}
+.live .ctl.cg button{min-height:40px}
+.live .acts .qa{min-height:42px}
+.live .chip.pl{min-height:41px;padding:1px 10px}.live .chip.pl small{font-size:15px}.live .chip.pl i{font-size:11px}.live .chip.ex{min-height:36px}.live .chip.ex b{font-size:16px}
+.live .ct .cbt button{min-height:30px}
+.live:not(.lx):not(.fin) .lxbar{padding-bottom:2px}.live:not(.lx):not(.fin) .lxb{min-height:30px;font-size:13px;padding:0 10px}.live:not(.lx):not(.fin) .ltabs{padding:2px}.live:not(.lx):not(.fin) .ltabs button{min-height:26px;font-size:13px}
+.live:not(.lx):not(.fin) .log ol li{padding:1px 0;font-size:14px}.live:not(.lx):not(.fin) .log li button{min-height:30px}
+}
 </style>
 </head>
 <body>
@@ -2358,7 +2367,7 @@ function applyDocs(docs){let ch=false;
   if(ch)VER++;return ch}
 /* auto update: version.txt is fetched without cache; when it differs from APPV the page reloads itself
    (never in the middle of a live game being recorded on this device). Bump APPV and version.txt on every release. */
-const APPV="2026123004";
+const APPV="2026123005";
 function checkUpdate(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=String(v).trim();if(!v||v===APPV)return;
   const g=cur();const busy=S.view==='live'&&g&&g.status==='live';const key='scorer.upd.'+v;
   if(busy){if(!S.updNote){S.updNote=1;toast('有新版本：這場比賽結束後重新整理就會更新')}return}
